@@ -31,12 +31,12 @@ jobs:
         id: version
         run: echo "value=$(git describe --tags --always)" >> $GITHUB_OUTPUT
 
-      - name: pnpm
-        uses: pnpm/action-setup@v5
-      - name: Use Node.js 24.x
+      - name: Use Node.js 26.x
         uses: actions/setup-node@v6
         with:
-          node-version: '24'
+          node-version: '26'
+      - name: pnpm
+        uses: pnpm/action-setup@v5
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
