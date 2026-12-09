@@ -4,6 +4,7 @@ import { wayfinder } from '@laravel/vite-plugin-wayfinder'
 import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
 import laravel from 'laravel-vite-plugin'
+import { fontsource } from 'laravel-vite-plugin/fonts'
 import { defineConfig } from 'vite'
 import VueDevTools from 'vite-plugin-vue-devtools'
 
@@ -20,6 +21,17 @@ export default defineConfig({
     laravel({
       input: ['resources/ts/app.ts'],
       refresh: true,
+      fonts: [
+        fontsource('Instrument Sans', {
+          weights: [400, 500, 600],
+        }),
+        fontsource('DM Serif Display', {
+          weights: [400],
+        }),
+        fontsource('IBM Plex Mono', {
+          weights: [400, 500],
+        }),
+      ],
     }),
     tailwindcss(),
     vue({
