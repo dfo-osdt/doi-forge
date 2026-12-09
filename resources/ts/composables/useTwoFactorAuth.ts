@@ -99,7 +99,10 @@ export function useTwoFactorAuth(): UseTwoFactorAuthReturn {
   const fetchSetupData = async (): Promise<void> => {
     try {
       clearErrors()
-      await Promise.all([fetchQrCode(), fetchSetupKey()])
+      await Promise.all([
+        fetchQrCode(),
+        fetchSetupKey(),
+      ])
     }
     catch {
       qrCodeSvg.value = null

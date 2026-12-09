@@ -38,7 +38,9 @@ export default defineConfig({
     VueI18nPlugin({
       runtimeOnly: true,
       compositionOnly: true,
-      include: [resolve(__dirname, 'resources/ts/locales/**')],
+      include: [
+        resolve(__dirname, 'resources/ts/locales/**'),
+      ],
     }),
   ],
 })

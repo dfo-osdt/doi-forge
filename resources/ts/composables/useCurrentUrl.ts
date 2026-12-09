@@ -43,7 +43,9 @@ export function useCurrentUrl(): UseCurrentUrlReturn {
     const urlString = toUrl(urlToCheck)
 
     const comparePath = (path: string): boolean =>
-      startsWith ? urlToCompare.startsWith(path) : path === urlToCompare
+      startsWith
+        ? urlToCompare.startsWith(path)
+        : path === urlToCompare
 
     if (!urlString.startsWith('http')) {
       return comparePath(urlString)
@@ -71,7 +73,9 @@ export function useCurrentUrl(): UseCurrentUrlReturn {
     ifTrue: any,
     ifFalse: any = null,
   ) {
-    return isCurrentUrl(urlToCheck) ? ifTrue : ifFalse
+    return isCurrentUrl(urlToCheck)
+      ? ifTrue
+      : ifFalse
   }
 
   return {

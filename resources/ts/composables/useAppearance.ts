@@ -111,16 +111,30 @@ export function useAppearance(): UseAppearanceReturn {
 
   const resolvedAppearance = computed<ResolvedAppearance>(() => {
     if (appearance.value === 'system') {
-      return prefersDark() ? 'dark' : 'light'
+      return prefersDark()
+        ? 'dark'
+        : 'light'
     }
 
     return appearance.value
   })
 
   const options = computed<AppearanceOption[]>(() => [
-    { value: 'light', Icon: Sun, label: t('appearance.light') },
-    { value: 'dark', Icon: Moon, label: t('appearance.dark') },
-    { value: 'system', Icon: Monitor, label: t('appearance.system') },
+    {
+      value: 'light',
+      Icon: Sun,
+      label: t('appearance.light'),
+    },
+    {
+      value: 'dark',
+      Icon: Moon,
+      label: t('appearance.dark'),
+    },
+    {
+      value: 'system',
+      Icon: Monitor,
+      label: t('appearance.system'),
+    },
   ])
 
   const activeIcon = computed<Component>(
