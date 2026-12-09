@@ -121,6 +121,14 @@
     "allow-plugins": {
       "pestphp/pest-plugin": true,
       "php-http/discovery": true
+    },
+    "policy": {
+      "cooldown": {
+        "period": "3 days",
+        "ignore": {
+          "vincentauger/datacite-php-sdk": "First-party package"
+        }
+      }
     }
   },
   "minimum-stability": "stable",
