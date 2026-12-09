@@ -11,7 +11,7 @@ import VueDevTools from 'vite-plugin-vue-devtools'
 export default defineConfig({
   resolve: {
     alias: {
-      '@': resolve(__dirname, 'resources/ts'),
+      '@': resolve(import.meta.dirname, 'resources/ts'),
     },
   },
   plugins: [
@@ -24,12 +24,15 @@ export default defineConfig({
       fonts: [
         fontsource('Instrument Sans', {
           weights: [400, 500, 600],
+          optimizedFallbacks: false,
         }),
         fontsource('DM Serif Display', {
           weights: [400],
+          optimizedFallbacks: false,
         }),
         fontsource('IBM Plex Mono', {
           weights: [400, 500],
+          optimizedFallbacks: false,
         }),
       ],
     }),
@@ -51,7 +54,7 @@ export default defineConfig({
       runtimeOnly: true,
       compositionOnly: true,
       include: [
-        resolve(__dirname, 'resources/ts/locales/**'),
+        resolve(import.meta.dirname, 'resources/ts/locales/**'),
       ],
     }),
   ],
