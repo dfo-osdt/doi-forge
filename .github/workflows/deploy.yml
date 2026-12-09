@@ -10,9 +10,13 @@ on:
     paths-ignore:
       - '*.md'
 
+permissions: {}
+
 jobs:
   build-release:
     runs-on: self-hosted
+    permissions:
+      contents: read
     env:
       VITE_IDLE_TIMER_MIN: 30
       VITE_MAX_UPLOAD_SIZE_MB: 200
@@ -61,6 +65,7 @@ jobs:
     runs-on: self-hosted
     needs: build-release
     environment: staging
+    permissions: {}
     steps:
       - name: Upload to staging server
         uses: appleboy/scp-action@v1
@@ -120,6 +125,7 @@ jobs:
     runs-on: self-hosted
     needs: deploy-on-staging
     environment: production
+    permissions: {}
     steps:
       - name: Upload to production server
         uses: appleboy/scp-action@v1
