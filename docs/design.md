@@ -18,7 +18,7 @@ By linking datasets, publications, and other research objects through well-maint
 
 ### 1.1 Problem Statement
 
-DataCite Fabrica provides one account per repository with no user-level access control and no audit logging. Institutions with multiple staff, multiple workflows, or multiple resource types have no way to enforce governance over who can mint or publish DOIs, or to demonstrate compliance with access control requirements.
+DataCite Fabrica provides one account per repository with no user-level access control and no audit logging. Institutions with multiple staff, multiple workflows, or multiple resource types have no way to enforce governance over who can create or publish DOIs, or to demonstrate compliance with access control requirements.
 
 Dedicated repository platforms (Dataverse, DSpace, Zenodo etc.) solve this problem well — but only for institutions that can standardise on a single platform. Institutions with five or six heterogeneous publishing processes, or those constrained by infrastructure policy, need a lighter governance layer that works with their existing workflows rather than replacing them.
 
@@ -135,7 +135,7 @@ PHP controllers & routes
 
 **Why not Wayfinder `next`?** The `next` branch promises the same TypeScript generation for models, enums, form requests, and Inertia props — but as of March 2026 it remains in beta with known performance issues and an unstable API. This can be revisited when it reaches a stable release.
 
-The SDK enums (`DoiState`, `RelationType`, `ResourceTypeGeneral` etc.) are PHP enums — TypeScript Transformer generates their TypeScript counterparts automatically.
+DOI Forge's `DoiRecordState` and the DataCite enums (`RelationType`, `ResourceTypeGeneral` etc.) are PHP enums — TypeScript Transformer generates their TypeScript counterparts automatically.
 
 **Form state mirrors DataCite schema:**
 
@@ -155,9 +155,9 @@ DOI Forge deliberately stores only what is needed for governance. It does not mi
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `repositories`                          | DataCite repository config, encrypted credentials, validator assignment                                                                                      |
 | `profiles`                              | Metadata profiles — seed data (DoiData DTO), per repository (soft-deleted). No FK from DOIs — profile usage is recorded in the activity log at creation time |
-| `doi_reviews`                           | Review history — decisions, notes, validator snapshots, acknowledged warnings                                                                                |
+| `doi_record_reviews`                           | Review history — decisions, notes, validator snapshots, acknowledged warnings                                                                                |
 | `validators`                            | Seeded registry of available metadata standard validators (stable IDs, slugs, class references)                                                              |
-| `dois`                                  | Full DOI lifecycle from composing through publication — DataCite-shaped `form_data` autosaved incrementally                                                  |
+| `doi_records`                                  | Full DOI lifecycle from composing through publication — DataCite-shaped `form_data` autosaved incrementally                                                  |
 | `users`                                 | Local user records, created on first Entra login                                                                                                             |
 | `personal_access_tokens`                | Sanctum API tokens (Spatie managed)                                                                                                                          |
 | `repository_integrations`               | Optional external metadata source configs per repository                                                                                                     |
@@ -273,7 +273,7 @@ For tests that verify the full SDK path, Saloon's `MockClient` is used with reco
 
 A DataCite repository (one-to-one with a DataCite prefix). Holds encrypted credentials and is the top-level scope for all permissions, profiles, and metadata quality enforcement.
 
-Each repository is assigned a single metadata standard validator — the quality gate for every DOI minted under that prefix. This keeps governance simple: one prefix, one set of credentials, one standard. Institutions that publish across different resource types (publications, data, maps) should use separate repositories with separate prefixes, each enforcing the appropriate standard.
+Each repository is assigned a single metadata standard validator — the quality gate for every DOI published under that prefix. This keeps governance simple: one prefix, one set of credentials, one standard. Institutions that publish across different resource types (publications, data, maps) should use separate repositories with separate prefixes, each enforcing the appropriate standard.
 
 **Key fields:**
 
@@ -303,7 +303,7 @@ Profiles are managed via the admin UI — no code changes required to create, mo
 - `data` — JSON, a serialized `DoiData` DTO that seeds `form_data` when a new DOI is created
 - `active` — boolean
 
-**The `data` column is a `DoiData` DTO.** It holds DataCite-shaped JSON — the same structure as `form_data` on the `dois` table and the same DTO passed to the DataCite SDK. When a user starts a new DOI, the profile's `data` is copied directly into the DOI's `form_data`. From that point the user owns the data entirely.
+**The `data` column is a `DoiData` DTO.** It holds DataCite-shaped JSON — the same structure as `form_data` on the `doi_records` table and the same DTO passed to the DataCite SDK. When a user starts a new DOI, the profile's `data` is copied directly into the DOI's `form_data`. From that point the user owns the data entirely.
 
 The seed data also implicitly controls which form sections are shown — sections present in the seed appear in the form, sections absent are hidden by default.
 
@@ -345,11 +345,11 @@ The seed data also implicitly controls which form sections are shown — section
 **DOI creation from a profile:**
 
 ```php
-$doi = Doi::create([
+$doi = DoiRecord::create([
     'repository_id' => $profile->repository_id,
     'form_data'     => $profile->data,
-    'state'         => DoiState::Composing,
-    'submitted_by'  => $user->id,
+    'state'         => DoiRecordState::Composing,
+    'requester_id'  => $user->id, // the Primary Requester
 ]);
 
 // The activity log records which profile was used at creation time
@@ -363,7 +363,7 @@ The profile participates at one moment: when a new DOI is created (`data` seeds 
 
 ### 4.3 Validators
 
-Validators express metadata quality rules that must pass before a DOI can be published. They are distinct from `required()` — required fields are a submission gate enforced by the editor, validators are a publication gate enforced at approval time.
+Validators express metadata quality rules. They run at both gates (ADR-0004): at submission they tell the Requester what must be fixed (an `error` blocks the Submission), and at approval they show the Approver what is still missing. Every validator includes DataCite's Mandatory Properties as errors. A validator always judges against the repository's current validator, so changing it affects new Submissions and Revisions but is not applied retroactively to published DOIs. The same check runs when an Approver edits a DOI under review: an error they introduce blocks their own approval.
 
 Each repository is assigned a single validator — one metadata standard per prefix. This keeps governance simple and avoids conflicting or overlapping rules. Institutions that publish across different resource types (publications, data, maps) use separate repositories with separate validators, matching how DataCite provisions prefixes.
 
@@ -375,7 +375,7 @@ Each repository declares its validator via a `validator_id` FK on the `repositor
 
 **Three severity levels:**
 
-- `error` — hard block. The approver cannot publish until the condition is resolved. The DOI must be rejected back to the editor.
+- `error` — hard block. It stops a Submission, and the Approver cannot approve until the condition is resolved: they fix it themselves or reject the DOI back to the Requesters.
 - `warning` — should be addressed but not required. The approver sees the issue and must explicitly acknowledge it before approving. Does not block publication on its own.
 - `info` — recommended best practice. Shown to the editor and approver as advisory guidance. Never blocks submission or approval. Represents the ideal metadata quality target.
 
@@ -499,7 +499,7 @@ final class ValidatorService
      *
      * @return ValidationResult[]
      */
-    public function run(Doi $doi, DoiData $data): array
+    public function run(DoiRecord $doi, DoiData $data): array
     {
         $validator = $doi->repository->validator;
 
@@ -564,31 +564,31 @@ The approval view shows a validator results panel. Errors are listed with a clea
 
 **Activity log:**
 
-Validator results and acknowledged warnings are captured in two places: the `doi_reviews` table (structured, queryable) and the Spatie activity log (unified audit trail). The `doi_review` record stores the full `validator_results` snapshot and `acknowledged_warnings` at the time of the decision. The activity log entry references the review ID for cross-referencing (see §4.7).
+Validator results and acknowledged warnings are captured in two places: the `doi_record_reviews` table (structured, queryable) and the Spatie activity log (unified audit trail). The `doi_record_review` record stores the full `validator_results` snapshot and `acknowledged_warnings` at the time of the decision. The activity log entry references the review ID for cross-referencing (see §4.7).
 
 ### 4.4 User
 
-Created automatically on first Entra ID login. No roles are assigned on creation — an admin must explicitly grant repository access and assign a role (observer by default). In local/dev mode, Breeze-style authentication is used with the same user model.
+Created automatically on first Entra ID login. On creation the user is given the `submitter` role on every active repository (ADR-0011); an administrator can remove it, or add `observer`, `editor` and `approver`, per repository. In local/dev mode, Breeze-style authentication is used with the same user model.
 
 ### 4.5 DOI Record
 
-A DOI record tracks the full lifecycle from initial form composition through publication. The `form_data` column holds DataCite-shaped JSON and is the single source of truth for the metadata — it is autosaved incrementally and passed directly to the SDK on submission.
+A DOI record tracks the governance lifecycle from initial form composition through publication. The `form_data` column holds DataCite-shaped JSON. Until publication it is the working metadata, autosaved incrementally and passed directly to the SDK; after publication DataCite is the system of record (ADR-0001), and `form_data` holds at most the proposed changes of a pending Revision.
 
 **Key fields:**
 
 - `repository_id`
 - `form_data` — JSON, full DataCite-shaped metadata, autosaved incrementally
 - `doi` — null until DataCite confirms draft creation
-- `state` — `DoiState` enum cast: `composing | draft | pending_approval | published | rejected | withdrawn`
-- `submitted_by` — FK to users (resolved from email for API submissions)
+- `state` — `DoiRecordState` enum cast: `composing | draft | pending_approval | published | rejected | withdrawn`
+- `requester_id` — FK to users, the Primary Requester: who started the record (resolved from email for API submissions). Can be reassigned, rarely, and every change is logged. Other Requesters are invited onto the record and held separately. Who submitted each round is recorded on that round's review, not here
 - `external_reference` — string, nullable, unique per repository. Provided by external systems via the API to enable idempotent draft creation and traceability back to the source system (e.g. `osp_pub_id_1234`)
-- `published_at` — timestamp, nullable, set on first publication (used to detect re-approval vs first approval)
+- `published_at` — timestamp, nullable, set on publication
 - `url_resolves` — boolean, set by background URL verification job
 - `url_resolves_checked_at` — timestamp, nullable
 - `url_resolves_error` — nullable, populated if verification fails
 - `last_autosaved_at` — timestamp, shown in form UI ("Last saved X ago")
 
-Approval history (who approved, when, with what notes) is tracked in the `doi_reviews` table (see §4.7), not inline on the DOI record.
+Approval history (who approved, when, with what notes) is tracked in the `doi_record_reviews` table (see §4.7), not inline on the DOI record.
 
 ### 4.6 DOI State Machine & Autosave
 
@@ -600,17 +600,21 @@ DOI Forge maintains its own application state machine that maps onto — but is 
 | ------------------ | --------------------- | ------------------------------------------------------------------------------------------------------- |
 | `composing`        | none                  | Local only, nothing in DataCite                                                                         |
 | `draft`            | `draft`               | DOI exists, deletable, not indexed                                                                      |
-| `pending_approval` | `draft` or `findable` | Internal governance state — DataCite state unchanged while awaiting approval                            |
-| `published`        | `findable`            | We triggered the transition                                                                             |
-| `rejected`         | `draft` or `findable` | Returned to editor for corrections, resubmittable — DataCite state unchanged                            |
+| `pending_approval` | `draft`               | Internal governance state — DataCite state unchanged while awaiting approval                            |
+| `published`        | `findable` or `registered` | The Approver chooses at approval (findable by default); imported `registered` DOIs too (§17.2). Never left |
+| `rejected`         | `draft`               | Returned to the Requesters for corrections, resubmittable — DataCite state unchanged                    |
 | `withdrawn`        | none                  | User-initiated cancellation of an unpublished DOI — DataCite draft deleted, record soft-deleted locally |
 
-`pending_approval` is purely internal. When a new DOI is submitted for first publication, DataCite remains `draft`. When a published DOI is edited and resubmitted, DataCite remains `findable` with the previous metadata — DOI Forge holds the pending changes in `form_data` and only pushes to DataCite on approval. The approval handler always issues a metadata update; for first publication this includes the `event: "publish"` flag to transition DataCite from `draft` to `findable`.
+`pending_approval` is purely internal: while a DOI awaits its first approval, DataCite remains `draft`. On approval the Approver chooses findable (the default) or registered, and the handler issues a metadata update with the `event: "publish"` or `event: "register"` flag.
 
-The `DoiState` PHP enum makes this explicit:
+**Hide and Make Findable.** An Approver can move a published DOI from `findable` to `registered` (**Hide**, DataCite's `hide` event: it still resolves but is no longer discoverable, e.g. for a retraction or sensitive data) or back (**Make Findable**). Both are applied directly, not through a Revision, because they change visibility rather than metadata. Both require a written reason and are recorded in the activity log. The DOI stays `published` either way.
+
+**A published DOI never leaves `published` (ADR-0012).** Changes to it are a **Revision**: the proposed metadata is held in `form_data` and goes through its own submissions and reviews (pending → approved or rejected), while DataCite stays `findable` with the previously approved metadata. Approving a Revision pushes a metadata update to DataCite. A rejected Revision can be corrected and resubmitted, or abandoned with **Discard Revision**, which resets `form_data` from DataCite. A published DOI can never be withdrawn. Changes from an Authoritative Source (§16, ADR-0013) are applied directly and are not Revisions.
+
+The `DoiRecordState` PHP enum makes this explicit:
 
 ```php
-enum DoiState: string
+enum DoiRecordState: string
 {
     case Composing       = 'composing';
     case Draft           = 'draft';
@@ -639,71 +643,66 @@ enum DoiState: string
 }
 ```
 
-Re-approval detection (`$doi->published_at !== null`) lives on the `Doi` model, not the enum — it queries the record, not the state value.
+Because `pending_approval` and `rejected` only ever describe DOIs that were never published, `canWithdraw()` can never reach a `findable` DOI.
 
 **State machine:**
 
 ```
-[New DOI started — profile defaults pre-fill form]
+[New DOI record started — Metadata Profile pre-fills the form]
         |
         v
-    composing  ←──────────────────────── [Rejected: back with notes]
-    (autosaved)                                        ↑
-        |  \                                           |
-        |  [Withdraw] → withdrawn                      |
-        |               (soft-deleted)                 |
- [Create Draft]                                        |
+    composing ──────────────────── [Withdraw] ──→ withdrawn
+    (autosaved)                                   (record soft-deleted;
+        |                                          DataCite draft deleted
+ [Create Draft]                                    if one exists)
+ (DataCite API: create draft)                          ↑
         |                                              |
         v                                              |
- (DataCite API: create draft)                          |
+      draft ────────────────────── [Withdraw] ─────────┤
+   (editable, autosaved)                               |
+        |                                              |
+ [Submit for approval]                                 |
+ (validators run: errors block;                        |
+  VerifyUrlJob queued, advisory)                       |
         |                                              |
         v                                              |
-      draft ──── [Submit for approval]                 |
-      (editable,        |                              |
-       autosaved)       v                              |
-        |       VerifyUrlJob (queued)                   |
-        |       sets url_resolves flag                  |
-        |       (advisory, not a state)                 |
-   [Withdraw]          |                               |
-        |              v                               |
-        v       pending_approval                       |
-    withdrawn   (form locked,                          |
-  (DataCite     review created)                        |
-   draft             |    \                            |
-   deleted)    [Approve]  [Reject] ────────────────────┘
-                     |
-              validators run
-              (errors block,
-               warnings require
-               acknowledgement)
-                     |
-                     v
-               published  ──── [Edit published DOI] ───┐
-            (DataCite: findable)                       |
-                 ↑                                     v
-                 |                              pending_approval
-                 |                              (DataCite stays findable,
-                 |                               form_data holds changes)
-                 |                                   /    \
-                 |                            [Approve]  [Reject] → editor fixes
-                 |                                 |            and resubmits
-                 |                          validators run
-                 └──────────── (pass) ──────(update metadata
-                                             in DataCite)
+  pending_approval ←──── [Resubmit] ──────┐            |
+  (only an Approver edits;                |            |
+   review created)                        |            |
+     |          \                         |            |
+ [Approve]    [Reject] ──→ rejected ──────┘            |
+     |                     (editable) ── [Withdraw] ───┘
+ validators run
+ (errors block, warnings
+  require acknowledgement)
+     |
+     v
+ published   (DataCite: findable or registered — never leaves this state)
+     |   ↕ [Hide] / [Make Findable]  (Approver only, reason required)
+     |
+ [Propose Revision]
+     |
+     v
+ Revision pending ── [Approve] ──→ metadata updated in DataCite
+     |      \
+     |    [Reject] ──→ Revision rejected ── [Resubmit] ──→ Revision pending
+     |                       |
+ [Discard Revision] ←────────┘
+ (form_data reset from DataCite)
 ```
 
 **States:**
 
 - `composing` — local only, nothing in DataCite, autosaved via debounced PATCH
 - `draft` — DOI exists in DataCite (deletable, not indexed), form still editable and autosaved
-- `pending_approval` — awaiting human review, form locked. DataCite state is unchanged (remains `draft` for new DOIs, `findable` for published DOIs being edited)
-- `published` — DOI is findable in DataCite, permanent, cannot be deleted. Can be edited, which triggers re-approval
-- `rejected` — returned to editor with notes, expected to be corrected and resubmitted. DataCite state unchanged
-- `withdrawn` — user-initiated cancellation of an unpublished DOI (composing, draft, or rejected). DataCite draft deleted if it existed. Record soft-deleted locally but retained for audit. Only applies to DOIs that have never been published — a published DOI cannot be withdrawn. Distinct from `rejected` — withdrawn is the editor choosing to abandon, rejected is the approver sending it back
+- `pending_approval` — awaiting human review; only an Approver can edit. DataCite state is unchanged (`draft`)
+- `published` — DOI is permanent in DataCite (`findable` or `registered`), cannot be deleted, and never leaves this state. Metadata changes go through a Revision; visibility changes are Hide / Make Findable
+- `rejected` — returned to the Requesters with notes, expected to be corrected and resubmitted. DataCite state unchanged (`draft`)
+- `withdrawn` — user-initiated cancellation of an unpublished DOI (composing, draft, or rejected). DataCite draft deleted if it existed. Record soft-deleted locally but retained for audit. Only applies to DOIs that have never been published — a published DOI cannot be withdrawn. Distinct from `rejected` — withdrawn is a Requester choosing to abandon, rejected is the Approver sending it back
 
-**URL verification** runs as a queued job when a DOI is submitted for approval. The result is stored as a flag (`url_resolves`, `url_resolves_checked_at`, `url_resolves_error`) on the DOI record — it is not a state transition. If the target URL returns a non-2xx response, the editor is notified. Because some institutional URLs sit behind auth or VPN, an approver can override the URL check and approve regardless — the verification result is advisory, not a hard block.
+**URL verification** runs as a queued job when a DOI is submitted for approval. The result is stored as a flag (`url_resolves`, `url_resolves_checked_at`, `url_resolves_error`) on the DOI record — it is not a state transition. If the target URL returns a non-2xx response, the Requesters are notified. Because some institutional URLs sit behind auth or VPN, an approver can override the URL check and approve regardless — the verification result is advisory, not a hard block.
 
-**Autosave:** The Vue form debounces a PATCH to `dois/{id}/autosave` two seconds after the last change. No validation runs on autosave — only on explicit "Create Draft" or "Submit for Approval" actions. The form can be closed and resumed at any point.
+**Autosave:** The Vue form debounces a PATCH to `doi-records/{id}/autosave` two seconds after the last change. No validation runs on autosave — only on explicit "Create Draft" or "Submit for Approval" actions. The form can be closed and resumed at any point.
 
 **Data flow to DataCite:**
 
@@ -725,21 +724,22 @@ DataCiteService::getDoi($doi)
 DoiData (Spatie Data — typed props for Inertia / form_data for storage)
 ```
 
-The Data classes mirror the DataCite shape exactly. The `DataCiteService` is the single seam where Spatie Data meets the SDK (see §3.5). The `existsInDatacite()` check on `DoiState` guards every DataCite API call.
+The Data classes mirror the DataCite shape exactly. The `DataCiteService` is the single seam where Spatie Data meets the SDK (see §3.5). The `existsInDatacite()` check on `DoiRecordState` guards every DataCite API call.
 
 ### 4.7 DOI Reviews
 
-Review history is tracked in a dedicated `doi_reviews` table rather than inline fields on the DOI record. This preserves the full approval history across multiple submission rounds and provides a natural extension point for multi-step approval workflows.
+Review history is tracked in a dedicated `doi_record_reviews` table rather than inline fields on the DOI record. This preserves the full approval history across multiple submission rounds and provides a natural extension point for multi-step approval workflows.
 
 **Schema:**
 
 ```php
 $table->id();
-$table->foreignId('doi_id')->constrained('dois')->cascadeOnDelete();
+$table->foreignId('doi_record_id')->constrained('doi_records')->cascadeOnDelete();
+$table->foreignId('submitted_by')->nullable()->constrained('users')->nullOnDelete(); // who submitted this round
 $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete(); // assigned reviewer
 $table->string('role');                    // reviewer's role in this review: 'approver' (v1), future: 'recommender', 'section_lead'
 $table->string('decision')->nullable();    // approved | rejected — null while pending
-$table->text('notes')->nullable();         // reviewer's note to editor (rejection reason, approval comment)
+$table->text('notes')->nullable();         // reviewer's note to the Requesters (rejection reason, approval comment)
 $table->json('validator_results')->nullable(); // snapshot of validation results at review time
 $table->json('acknowledged_warnings')->nullable(); // warnings the reviewer explicitly accepted
 $table->timestamp('completed_at')->nullable(); // null = pending, set when decided
@@ -763,15 +763,15 @@ Reviews are ordered by `created_at`. Within a single submission round, there is 
 
 **Flow (v1 — single approver):**
 
-1. Editor submits DOI for approval → a `doi_review` row is created with `role: 'approver'`, `decision: null`, `completed_at: null`
+1. A Requester (or an Editor) submits the DOI for approval → a `doi_record_review` row is created with `role: 'approver'`, `submitted_by` set, `decision: null`, `completed_at: null`
 2. Approver acts → `decision` is set (`approved` or `rejected`), `completed_at` is set, `validator_results` captures the validation snapshot
-3. If rejected: editor fixes and resubmits → a new `doi_review` row is created
+3. If rejected: a Requester fixes and resubmits → a new `doi_record_review` row is created
 4. If approved with warnings: `acknowledged_warnings` records exactly which gaps the approver knowingly accepted
 
 **Flow (future — multi-step):**
 
-1. Editor submits → `doi_review` created with `role: 'recommender'`
-2. Recommender approves → `doi_review` created with `role: 'approver'`
+1. A Requester submits → `doi_record_review` created with `role: 'recommender'`
+2. Recommender approves → `doi_record_review` created with `role: 'approver'`
 3. Approver approves → DOI advances to `published`
 
 The full review chain is preserved — if a DOI goes through three rounds of reject-fix-resubmit before approval, all reviews and their notes are in the audit trail.
@@ -796,18 +796,21 @@ activity()
 
 ## 5. Permissions
 
-Built on Spatie Laravel Permission with the Teams feature enabled. Teams map directly to repositories — a user's roles are always scoped to a specific repository.
+Built on Spatie Laravel Permission with the Teams feature enabled. Teams map directly to repositories — a user's roles are always scoped to a specific repository. See ADR-0011.
 
 ### 5.1 Roles
 
-| Role       | Scope          | Capabilities                                                             |
-| ---------- | -------------- | ------------------------------------------------------------------------ |
-| `admin`    | Global         | Manage repositories, assign roles, issue API tokens, full backend access |
-| `approver` | Per repository | Review and approve/reject DOIs, plus all editor capabilities             |
-| `editor`   | Per repository | Create, edit, and submit DOIs for approval                               |
-| `observer` | Per repository | View DOIs and activity on the repository (default role on assignment)    |
+A role is a named collection of permissions. Roles are independent, not a ladder: a user can hold several roles on the same repository, and their permissions there are the union of those roles.
 
-A user can hold different roles on different repositories (e.g. approver on publications, editor on data). Roles are cumulative — an approver inherits all editor capabilities. Observers are the starting point when a user is granted access to a repository; an admin upgrades them to editor or approver as needed.
+| Role        | Scope          | Capabilities                                                                                        |
+| ----------- | -------------- | --------------------------------------------------------------------------------------------------- |
+| `admin`     | Global         | Manage repositories, assign roles, issue API tokens, full backend access                            |
+| `submitter` | Per repository | Start DOI records and submit them for approval. Given to every user on every repository by default |
+| `editor`    | Per repository | Modify any DOI record in the repository, except while it is pending approval                       |
+| `approver`  | Per repository | Review, edit while pending approval, and approve or reject DOIs                                    |
+| `observer`  | Per repository | View all DOI records and activity on the repository                                                |
+
+A user can hold different roles on different repositories (e.g. approver on publications, editor on data), and several on one (e.g. editor and approver). New users get `submitter` on every active repository, and every user gets it on a newly added repository; an admin can remove it per user per repository. An approver may approve a DOI on which they are also a Requester: they are accountable for every DOI they approve.
 
 ### 5.2 Permission Events (Activity Log)
 
@@ -831,7 +834,7 @@ A focused REST API for specific integration scenarios. Not a full DataCite proxy
 Sanctum personal access tokens, issued by a global admin and scoped to a repository and ability set.
 
 ```
-POST /api/v1/repositories/{repository}/dois/draft
+POST /api/v1/repositories/{repository}/doi-records/draft
 Authorization: Bearer {token}
 ```
 
@@ -840,7 +843,7 @@ Tokens are scoped with abilities, limiting blast radius if credentials are compr
 ```php
 $token = $user->createToken(
     name: 'Publication System Integration',
-    abilities: ['dois:draft'],
+    abilities: ['doi-records:draft'],
 );
 ```
 
@@ -849,7 +852,7 @@ $token = $user->createToken(
 #### Create Draft DOI
 
 ```
-POST /api/v1/repositories/{repository}/dois/draft
+POST /api/v1/repositories/{repository}/doi-records/draft
 ```
 
 API-created DOIs skip the `composing` state entirely — the calling system already has a complete metadata payload, so there is no interactive form-filling phase. The DOI goes directly to DataCite as a `draft`.
@@ -875,7 +878,7 @@ API-created DOIs skip the `composing` state entirely — the calling system alre
 **Fields:**
 
 - `profile_id` — required. Which profile's seed data to use as the base.
-- `submitted_by` — required. Email of the person who authored the submission. Must match an allowed email domain configured per deployment (e.g. `@dfo-mpo.gc.ca`, `@ec.gc.ca`). The email is resolved to an existing user record — if no user exists with that email, the request is rejected. This ensures attribution integrity without creating shadow user records.
+- `submitted_by` — required. Email of the person the DOI is created for; they become its Primary Requester (`requester_id`). Must match an allowed email domain configured per deployment (e.g. `@dfo-mpo.gc.ca`, `@ec.gc.ca`). The email is resolved to an existing user record — if no user exists with that email, the request is rejected. This ensures attribution integrity without creating shadow user records.
 - `external_reference` — optional. A caller-supplied identifier for idempotent draft creation. Unique per repository — if a second request arrives with the same `external_reference`, the existing DOI is returned instead of creating a duplicate. Also provides audit traceability back to the source system.
 - `metadata` — optional. DataCite JSON shape, merged on top of the profile's seed data.
 
@@ -968,8 +971,8 @@ Email notifications via Laravel Mail / queued jobs:
 | Trigger                                        | Recipients                      |
 | ---------------------------------------------- | ------------------------------- |
 | Submission sent for approval                   | All approvers on the repository |
-| Submission approved                            | Editor who submitted            |
-| Submission rejected (with notes)               | Editor who submitted            |
+| Submission approved                            | The DOI's Requesters            |
+| Submission rejected (with notes)               | The DOI's Requesters            |
 | DataCite API failure (after retries exhausted) | Admin                           |
 
 ---
@@ -1078,7 +1081,7 @@ The SDK packages (`datacite-php-sdk`, `sierra-php-sdk`) own their own test suite
 
 ### 14.2 Test Layers
 
-**Unit tests** — domain logic in isolation. Profile defaults, state machine transitions, `DoiState` enum behaviour, Spatie Data object construction from `form_data`. No database, no HTTP, very fast.
+**Unit tests** — domain logic in isolation. Profile defaults, state machine transitions, `DoiRecordState` enum behaviour, Spatie Data object construction from `form_data`. No database, no HTTP, very fast.
 
 **Feature tests** — full HTTP tests through Laravel's test client. Session auth for web routes, Sanctum token auth for API endpoints. DataCite and Sierra API calls are intercepted via mocked service interfaces. These form the bulk of the test suite.
 
@@ -1166,7 +1169,7 @@ tests/
     DataCiteFixtures.php     ← typed fixture accessors (DOIData instances)
     SierraFixtures.php       ← typed fixture accessors (BibObject instances)
     RepositoryFactory.php    ← creates repository + credentials in one call
-    DoiFactory.php           ← creates dois in specific states
+    DoiRecordFactory.php     ← creates DOI records in specific states
     ProfileHelpers.php       ← returns profile instances for test scenarios
   Fixtures/
     datacite/
@@ -1294,7 +1297,7 @@ GitHub Actions with a self-hosted runner on the same on-prem VM. Pipeline:
 
 DOI Forge supports optional integrations per repository that connect to external metadata sources. Integrations fall into two categories based on how they interact with DOIs:
 
-- **Batch integrations** run on a schedule against published DOIs, compare metadata with an external source, and surface conflicts for human resolution. Sierra is the first implementation.
+- **Batch integrations** run on a schedule against published DOIs and compare metadata with an external source. Sierra is the first implementation. **Superseded in part by ADR-0013:** the library catalogue is an Authoritative Source for named fields (keywords) and applies them directly in DataCite, audited, without conflicts or review. The conflict model below (§16.2 `integration_sync_conflicts`, §16.3, §16.5) needs rewriting to match.
 - **Lookup integrations** are triggered during form editing or submission, enriching a single record by querying an external service. ORCID verification and ROR org lookup are future examples.
 
 Both categories share the same `repository_integrations` table for credentials and configuration. The distinction is in the PHP interface and when they run.
@@ -1382,7 +1385,7 @@ $table->unique(['repository_id', 'type']); // one instance per type per reposito
 
 ```php
 $table->id();
-$table->foreignId('doi_id')->constrained('dois');
+$table->foreignId('doi_record_id')->constrained('doi_records');
 $table->foreignId('integration_id')
       ->constrained('repository_integrations')
       ->cascadeOnDelete();
@@ -1399,7 +1402,7 @@ $table->foreignId('resolved_by')
 $table->timestamp('resolved_at')->nullable();
 $table->timestamps();
 
-$table->unique(['doi_id', 'integration_id'], 'unique_pending_conflict')
+$table->unique(['doi_record_id', 'integration_id'], 'unique_pending_conflict')
       ->where('status', 'pending'); // only one pending conflict per DOI per integration
 ```
 
@@ -1420,10 +1423,10 @@ final class SierraIntegration implements BatchIntegrationInterface
             clientSecret: $integration->credentials['client_secret'],
         );
 
-        Doi::where('repository_id', $integration->repository_id)
-            ->where('state', DoiState::Published)
+        DoiRecord::where('repository_id', $integration->repository_id)
+            ->where('state', DoiRecordState::Published)
             ->chunkById(100, function ($dois) use ($sierra, $integration) {
-                $dois->each(function (Doi $doi) use ($sierra, $integration) {
+                $dois->each(function (DoiRecord $doi) use ($sierra, $integration) {
                     $results = $sierra->send(
                         new GetSearchBib('https://doi.org/' . $doi->doi)
                     );
@@ -1437,7 +1440,7 @@ final class SierraIntegration implements BatchIntegrationInterface
                     if (! empty($diff)) {
                         IntegrationSyncConflict::updateOrCreate(
                             [
-                                'doi_id'         => $doi->id,
+                                'doi_record_id'         => $doi->id,
                                 'integration_id' => $integration->id,
                                 'status'         => 'pending',
                             ],
@@ -1456,7 +1459,7 @@ final class SierraIntegration implements BatchIntegrationInterface
     }
 
     /** Compare a DOI's form_data with a Sierra bib record and return field-level diffs. */
-    private function compare(Doi $doi, BibObject $bib): array
+    private function compare(DoiRecord $doi, BibObject $bib): array
     {
         // Sierra-specific field mapping and comparison logic
         // Returns an array of field-level diffs, empty if metadata matches
@@ -1488,9 +1491,11 @@ Conflicts are surfaced in the DOI Forge UI as a per-repository inbox. A user wit
 - **Accept local** — keep current values, mark conflict ignored
 - **Ignore** — dismiss without resolution
 
-All resolutions are recorded in the activity log with full attribution. Automated conflict resolution is intentionally not supported — published DOIs should not be silently overwritten.
+All resolutions are recorded in the activity log with full attribution.
 
-Conflicts are deduplicated on `(doi_id, integration_id)` — only one pending conflict can exist per DOI per integration. If a sync run detects a diff for a DOI that already has an unresolved conflict, the existing conflict is updated with the latest external data rather than creating a duplicate.
+> **Superseded by ADR-0013 for the library catalogue:** its named fields (keywords) are applied automatically, audited, because the library is trusted as authoritative for them. Any other field, or any new batch integration, still needs a decision before it may skip review.
+
+Conflicts are deduplicated on `(doi_record_id, integration_id)` — only one pending conflict can exist per DOI per integration. If a sync run detects a diff for a DOI that already has an unresolved conflict, the existing conflict is updated with the latest external data rather than creating a duplicate.
 
 ### 16.6 Scheduling (Batch Integrations)
 
@@ -1525,12 +1530,12 @@ The architecture supports import naturally because `form_data` is pure DataCite 
 $datacite = app(DataCiteService::class)->for($repository);
 $data = $datacite->getDoi('10.1234/existing-doi');
 
-$doi = Doi::create([
+$doi = DoiRecord::create([
     'repository_id' => $repository->id,
     'form_data'     => $data->toArray(),
     'doi'           => '10.1234/existing-doi',
-    'state'         => DoiState::Published, // mapped from DataCite state
-    'submitted_by'  => $importingAdmin->id,
+    'state'         => DoiRecordState::Published, // mapped from DataCite state
+    'requester_id'  => $importingAdmin->id,
     'published_at'  => now(), // or preserved from DataCite registered date
 ]);
 
@@ -1577,7 +1582,7 @@ Also available as an admin UI action on the repository page ("Import from DataCi
 
 After the bulk import, the institution's previous system (e.g. OSP) must stop creating DOIs directly against DataCite. From this point forward:
 
-- The OSP uses the DOI Forge API (`POST /api/v1/repositories/{repository}/dois/draft`) with `external_reference` for traceability
+- The OSP uses the DOI Forge API (`POST /api/v1/repositories/{repository}/doi-records/draft`) with `external_reference` for traceability
 - All new DOIs go through DOI Forge's approval workflow before publication
 - DOI Forge is the single gateway to the repository — this is the governance contract
 
@@ -1674,10 +1679,10 @@ erDiagram
     bool active
     timestamp deleted_at
   }
-  dois {
+  doi_records {
     int id PK
     int repository_id FK
-    int submitted_by FK
+    int requester_id FK
     string doi
     string state
     json form_data
@@ -1689,9 +1694,10 @@ erDiagram
     timestamp last_autosaved_at
     timestamp deleted_at
   }
-  doi_reviews {
+  doi_record_reviews {
     int id PK
-    int doi_id FK
+    int doi_record_id FK
+    int submitted_by FK
     int user_id FK
     string role
     string decision
@@ -1712,7 +1718,7 @@ erDiagram
   }
   integration_sync_conflicts {
     int id PK
-    int doi_id FK
+    int doi_record_id FK
     int integration_id FK
     int resolved_by FK
     string external_id
@@ -1755,15 +1761,15 @@ erDiagram
   }
   validators ||--o{ repositories : "enforces"
   repositories ||--o{ profiles : "has"
-  repositories ||--o{ dois : "has"
+  repositories ||--o{ doi_records : "has"
   repositories ||--o{ repository_integrations : "has"
-  dois ||--o{ doi_reviews : "reviewed-by"
-  users ||--o{ doi_reviews : "reviews"
-  users ||--o{ dois : "submits"
+  doi_records ||--o{ doi_record_reviews : "reviewed-by"
+  users ||--o{ doi_record_reviews : "reviews"
+  users ||--o{ doi_records : "requests"
   users ||--o{ model_has_roles : "assigned"
   roles ||--o{ model_has_roles : "defines"
   repository_integrations ||--o{ integration_sync_conflicts : "produces"
-  dois ||--o{ integration_sync_conflicts : "flagged-in"
+  doi_records ||--o{ integration_sync_conflicts : "flagged-in"
 ```
 
 ---
