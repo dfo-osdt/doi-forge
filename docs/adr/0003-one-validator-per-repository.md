@@ -1,0 +1,3 @@
+# One validator per repository, not per profile or per DOI
+
+Each repository is assigned exactly one metadata standard validator. A repository maps one-to-one with a DataCite prefix, which represents a single collection type with a single metadata standard. Attaching validators to profiles would repeat the same standard across every profile or introduce merge/ordering rules for overrides, and attaching them to individual DOIs would create a governance escape hatch, defeating the point of DOI Forge: individuals cannot bypass institutional policy. Institutions publishing different resource types should use separate repositories with separate prefixes, matching how DataCite provisions accounts.

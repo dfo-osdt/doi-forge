@@ -1,0 +1,3 @@
+# Validators are registered by a database seeder, not auto-discovered
+
+Available validators live in a `validators` table maintained by a seeder with stable IDs, rather than being auto-discovered from the filesystem. Convention-based discovery (slugs derived from class names) is fragile: renaming a class silently changes its slug and breaks every repository assignment that referenced it. Explicit seeded rows give rename safety, versioning (a v2 standard is a new row coexisting with v1 during transition) and a concrete list for the admin UI dropdown, at the cost of one seeder row per validator; deployments will only ever have a handful (typically 2–5).
