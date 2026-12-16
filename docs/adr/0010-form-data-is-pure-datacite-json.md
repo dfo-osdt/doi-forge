@@ -1,0 +1,3 @@
+# `form_data` holds pure DataCite JSON
+
+The `form_data` column on the `dois` table contains DataCite-shaped JSON only; no internal identifiers (OSP author IDs etc.) are stored there. `form_data` is passed directly to `CreateDOIInput::fromArray()` with no translation layer, so mixing in internal identifiers would require stripping logic before every API call and couple the DataCite schema to DOI Forge internals. Integration-specific data (OSP author links etc.) belongs in tables owned by the relevant integration handler. This is also what makes DOI import straightforward: a DOI fetched from DataCite maps directly onto `form_data`.

@@ -1519,7 +1519,7 @@ When an institution adopts DOI Forge, existing DOIs under their DataCite prefix 
 
 ### 17.1 Import Model
 
-The architecture supports import naturally because `form_data` is pure DataCite JSON (§23.9) and the `DataCiteService` (§3.5) handles conversion in both directions. The service fetches a DOI from DataCite, returns a `DoiData` instance, and its `toArray()` output maps directly to `form_data`.
+The architecture supports import naturally because `form_data` is pure DataCite JSON ([ADR-0010](adr/0010-form-data-is-pure-datacite-json.md)) and the `DataCiteService` (§3.5) handles conversion in both directions. The service fetches a DOI from DataCite, returns a `DoiData` instance, and its `toArray()` output maps directly to `form_data`.
 
 ```php
 $datacite = app(DataCiteService::class)->for($repository);
@@ -1770,62 +1770,15 @@ erDiagram
 
 ## 23. Design Decisions & Rationale
 
-This section records key decisions made during design, and why, to prevent future contributors from relitigating settled questions.
+Key design decisions, and why they were made, are recorded as Architecture Decision Records in [`docs/adr/`](adr/), so future contributors don't relitigate settled questions. Add new decisions there, not here.
 
-### 23.1 No Retroactive Author Sync
-
-**Decision:** DOI Forge does not attempt to retroactively sync author metadata (including ORCID) from the OSP or any other external system after a DOI is published.
-
-**Rationale:** A DOI record is a metadata snapshot at publication time. Without a reliable shared unique identifier between systems, author matching relies on name comparison — which fails on common names (two John Does), name changes, transliterations, and hyphenation differences. Unreliable sync is worse than no sync because it introduces silent errors into published metadata.
-
-The correct approach is to capture the best available metadata at submission time. If an author has an ORCID, it should be provided then. The OSP integration supports this by pushing author data at DOI creation time and by offering a typeahead lookup in the submission form. Nothing more.
-
-**If this is revisited:** A reliable implementation requires a stable shared author identifier (e.g. a ULID on OSP author records) established at submission time and stored in an `integration_author_links` table owned by the OSP integration handler. This is a non-trivial feature that should be driven by demonstrated post-launch user need, not speculative design.
-
-### 23.2 One Validator Per Repository, Not Per Profile or Per DOI
-
-**Decision:** Each repository is assigned a single metadata standard validator. Validators are not configured at the profile or DOI level.
-
-**Rationale:** A repository maps one-to-one with a DataCite prefix, which represents a single collection type (publications, data, maps). Each collection type has one metadata standard. Attaching validators to profiles would require repeating the same standard across every profile in a repository, or introduce merge/ordering complexity if profiles could override the repository standard. Attaching validators to individual DOIs would create a governance escape hatch — the whole point of DOI Forge is that individuals cannot bypass institutional policy. Institutions that publish across different resource types should use separate repositories with separate prefixes, matching how DataCite provisions accounts.
-
-### 23.3 Three Severity Levels (Error, Warning, Info)
-
-**Decision:** Validators return results at three severity levels: error (hard block), warning (must acknowledge), and info (advisory, never blocks).
-
-**Rationale:** Two levels (error/warning) force a binary choice — either a metadata gap blocks publication or it doesn't. In practice, metadata standards have three tiers: mandatory fields, strongly recommended fields, and best-practice guidance. The `info` level captures "this would improve your metadata" without burdening the approver with acknowledgement checkboxes for every nice-to-have. Running validators at submission catches errors early — the editor cannot submit with errors. Warnings and info surface at both stages. At approval, errors block, warnings require acknowledgement, and info is shown for awareness only.
-
-### 23.4 Validators Registered via Database Seeder, Not Auto-Discovery
-
-**Decision:** Available validators are stored in a `validators` database table maintained by a seeder with stable IDs, rather than auto-discovered from the filesystem.
-
-**Rationale:** Convention-based auto-discovery (deriving slugs from class names) is fragile — renaming a class silently changes its slug, breaking every repository assignment that referenced the old slug. A database seeder with explicit stable IDs provides: rename safety (the ID and slug survive class renames), versioning (a v2 standard is a new row, coexisting with v1 during transition), and a concrete list for the admin UI dropdown. The cost is one seeder row per validator — trivial given that the total number of metadata standards in any deployment will be small (typically 2–5).
-
-### 23.5 PostgreSQL over SQLite
-
-**Decision:** PostgreSQL 18 is the database engine.
-
-**Rationale:** DOI Forge runs queue workers (Horizon) alongside web request handlers concurrently. SQLite's file-level write lock creates contention under that pattern — a background URL verification job and an autosave request will collide. PostgreSQL handles concurrent writers cleanly. It also provides proper JSON operators for querying `form_data`, full-text search if needed later, and production parity that prevents the class of bugs where SQLite's more permissive type coercion and case-insensitive `LIKE` mask issues that surface in production. Spatie Laravel Backup handles PostgreSQL dumps natively, so operational complexity is equivalent.
-
-### 23.6 No Event Sourcing
-
-**Decision:** Standard Eloquent models with Spatie Activity Log, not event sourcing.
-
-**Rationale:** The audit requirements are real but well served by Spatie Activity Log combined with DataCite's own activity log. Event sourcing was considered (Laravel Verbs) but rejected because: the domain is simple, replay is never needed independently of DataCite, externally minted DOIs have no event history creating an impedance mismatch, and the operational and contribution overhead is not justified by the benefits.
-
-### 23.7 Profiles as Data, Not Code
-
-**Decision:** Metadata profiles are database records containing DataCite-shaped JSON, not PHP classes.
-
-**Rationale:** A profile is just a seed — a standard DataCite JSON object that pre-fills the form when a new DOI is started. Storing it in the database means profiles can be created and modified via the admin UI without code changes, PRs, or deployments. The same Vue components used to compose DOI metadata can be reused to build a profile's seed data, keeping the experience consistent. Validators — which do require logic — remain as PHP classes registered via the `validators` database table (see §4.3.1); repositories reference them by FK.
-
-### 23.8 Spatie Laravel Data + Wayfinder Stable for Type Safety
-
-**Decision:** Use Spatie Laravel Data for typed Data objects with colocated validation and auto-generated TypeScript (via TypeScript Transformer). Use Wayfinder stable for typed route/action functions. The SDK (`datacite-php-sdk`) remains framework-agnostic — Data classes live in DOI Forge only.
-
-**Rationale:** The DataCite metadata shape is deeply nested. Writing validation as flat FormRequest rule arrays is verbose and error-prone for structures like `creators[].nameIdentifiers[]` and `relatedItems[].contributors[]`. Data classes provide colocated validation on each nested structure, clean controller type-hints, and auto-generated TypeScript for all page props, form payloads, and API responses — not just the DataCite shape. This eliminates manually maintained TypeScript files entirely. Wayfinder `next` was considered but rejected because as of March 2026 it remains in beta with an unstable API and known performance issues. This can be revisited when it reaches a stable release.
-
-### 23.9 form_data as Pure DataCite JSON
-
-**Decision:** The `form_data` column on the `dois` table contains DataCite-shaped JSON only. No internal identifiers (OSP author IDs etc.) are stored there.
-
-**Rationale:** `form_data` is passed directly to `CreateDOIInput::fromArray()` with no translation layer. Mixing internal identifiers into the DataCite shape would require stripping logic before every API call and would couple the DataCite schema to DOI Forge internals. Integration-specific data (OSP author links etc.) belongs in tables owned by the relevant integration handler.
+- [ADR-0001](adr/0001-datacite-is-the-system-of-record.md): DataCite is the system of record; DOI Forge does not mirror DOIs
+- [ADR-0002](adr/0002-no-retroactive-author-sync.md): No retroactive author sync
+- [ADR-0003](adr/0003-one-validator-per-repository.md): One validator per repository, not per profile or per DOI
+- [ADR-0004](adr/0004-three-validation-severity-levels.md): Three validation severity levels (error, warning, info)
+- [ADR-0005](adr/0005-validators-registered-by-seeder.md): Validators registered by a database seeder, not auto-discovered
+- [ADR-0006](adr/0006-postgresql-over-sqlite.md): PostgreSQL over SQLite
+- [ADR-0007](adr/0007-no-event-sourcing.md): No event sourcing
+- [ADR-0008](adr/0008-profiles-as-data.md): Metadata profiles are data, not code
+- [ADR-0009](adr/0009-spatie-data-and-wayfinder-stable.md): Spatie Laravel Data and Wayfinder 0.1.x for type safety
+- [ADR-0010](adr/0010-form-data-is-pure-datacite-json.md): `form_data` holds pure DataCite JSON

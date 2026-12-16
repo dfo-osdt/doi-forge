@@ -1,0 +1,3 @@
+# Three validation severity levels: error, warning, info
+
+Validators return results at three levels: error (hard block), warning (must be acknowledged) and info (advisory, never blocks). Two levels force every metadata gap into "blocks" or "doesn't", but metadata standards actually have three tiers: mandatory fields, strongly recommended fields and best-practice guidance. `info` captures the third without burdening approvers with an acknowledgement checkbox for every nice-to-have. Errors are caught at submission (an editor cannot submit with errors); at approval, errors block, warnings require acknowledgement and info is shown for awareness only.
