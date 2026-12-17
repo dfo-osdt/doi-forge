@@ -30,17 +30,17 @@ function signOut(data: { idle: boolean }, onFinish?: () => void): void {
   router.post(logout().url, data, { onFinish })
 }
 
-const { isWarning, secondsLeft, staySignedIn } = useIdleSignOut(props.idleSignOut, {
+const { isWarning, secondsLeft, restartIdleTimer } = useIdleSignOut(props.idleSignOut, {
   signOut: () => new Promise(resolve => signOut({ idle: true }, resolve)),
   signedOutElsewhere: () => router.visit(login()),
 })
 
 /**
- * Keeps the client timer and the server session going: the request also restarts the
+ * Restarts the idle timer in every tab and the server session: the request restarts the
  * session lifetime, which only requests extend.
  */
-function keepSignedIn(): void {
-  staySignedIn()
+function staySignedIn(): void {
+  restartIdleTimer()
   router.reload({
     only: ['auth'],
   })
@@ -56,7 +56,7 @@ const timeLeft = computed(() => {
 /** Closing the warning, with Escape for one, shows the User is there: it keeps them signed in. */
 function onOpenChange(isOpen: boolean): void {
   if (!isOpen) {
-    keepSignedIn()
+    staySignedIn()
   }
 }
 </script>
@@ -74,7 +74,7 @@ function onOpenChange(isOpen: boolean): void {
         <Button variant="outline" @click="signOut({ idle: false })">
           {{ t('idle-sign-out.sign-out') }}
         </Button>
-        <Button @click="keepSignedIn">
+        <Button @click="staySignedIn">
           {{ t('idle-sign-out.stay-signed-in') }}
         </Button>
       </DialogFooter>
