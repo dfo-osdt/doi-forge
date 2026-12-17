@@ -30,6 +30,7 @@ yarn-error.log
 /.zed
 /.agents
 /.claude
+/skills-lock.json
 /.mcp.json
 /opencode.json
 CLAUDE.md
