@@ -33,7 +33,7 @@ const breadcrumbItems = computed<BreadcrumbItem[]>(() => [
     </h1>
 
     <SettingsLayout>
-      <div class="flex flex-col space-y-6">
+      <div class="flex flex-col gap-6">
         <Heading
           variant="small"
           :title="t('settings.account-security.access-title')"
@@ -47,7 +47,7 @@ const breadcrumbItems = computed<BreadcrumbItem[]>(() => [
         </p>
       </div>
 
-      <div class="flex flex-col space-y-6">
+      <div class="flex flex-col gap-6">
         <Heading
           variant="small"
           :title="t('settings.account-security.history-title')"

@@ -22,7 +22,7 @@ const { t } = useI18n()
 const column = dataTableColumnHelper<SignIn>()
 
 /**
- * Green for a sign-in, red for a refused or failed one, grey for a sign-out. The
+ * Primary for a sign-in, destructive for a refused or failed one, muted for a sign-out. The
  * label beside it carries the meaning; the icon is decoration.
  */
 function eventIcon(signIn: SignIn): { icon: Component, class: string } {
@@ -31,7 +31,7 @@ function eventIcon(signIn: SignIn): { icon: Component, class: string } {
   }
 
   return signIn.event === 'sign_in'
-    ? { icon: LogIn, class: 'text-emerald-600 dark:text-emerald-400' }
+    ? { icon: LogIn, class: 'text-primary' }
     : { icon: LogOut, class: 'text-muted-foreground' }
 }
 
