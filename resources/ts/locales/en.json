@@ -9,6 +9,26 @@
   "language": {
     "label": "Language"
   },
+  "time-ago": {
+    "ago": "{0} ago",
+    "day": "day | days",
+    "hour": "hour | hours",
+    "in": "in {0}",
+    "just-now": "just now",
+    "last-month": "last month",
+    "last-week": "last week",
+    "last-year": "last year",
+    "minute": "minute | minutes",
+    "month": "month | months",
+    "next-month": "next month",
+    "next-week": "next week",
+    "next-year": "next year",
+    "second": "second | seconds",
+    "tomorrow": "tomorrow",
+    "week": "week | weeks",
+    "year": "year | years",
+    "yesterday": "yesterday"
+  },
   "welcome": {
     "dashboard": "Dashboard",
     "tagline": "DOI governance and orchestration for research institutions.",
@@ -44,17 +64,22 @@
       "event": "Event",
       "ip-address": "IP address",
       "browser": "Browser",
+      "browser-on-platform": "{browser} on {platform}",
       "unknown": "Unknown",
       "events": {
         "sign_in": "Signed in",
         "sign_out": "Signed out",
         "refused": "Sign-in refused",
         "failed": "Sign-in failed"
-      },
-      "pages": "Sign-in history pages",
-      "previous": "Previous",
-      "next": "Next"
+      }
     }
+  },
+  "data-table": {
+    "pages": "Pages",
+    "page": "Page {page}",
+    "previous": "Previous",
+    "next": "Next",
+    "more-pages": "More pages"
   },
   "previous-sign-in": {
     "notice": "You last signed in on {time}.",

@@ -27,6 +27,8 @@ test('AC-09 lists the User\'s sign-in history', function (): void {
             'outcome' => 'succeeded',
             'ip_address' => '203.0.113.7',
             'user_agent' => 'Mozilla/5.0 (Windows NT 10.0) Firefox/146.0',
+            'browser' => 'Firefox 146',
+            'platform' => 'Windows',
             'created_at' => '2026-12-10T14:05:00+00:00',
         ])
         ->where('signIns.data.2.outcome', 'refused'));
