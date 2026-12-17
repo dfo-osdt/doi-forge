@@ -38,6 +38,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Idle Sign-out
+    |--------------------------------------------------------------------------
+    |
+    | After this many minutes without activity in the browser, the User is
+    | warned, and after the warning minutes they are signed out (design.md
+    | §11.5, AC-12). The lifetime above still ends a session left behind by
+    | a closed browser or a lost connection. Fractions of a minute are
+    | allowed so tests can run in seconds.
+    |
+    */
+
+    'idle_minutes' => (float) env('SESSION_IDLE_MINUTES', 30),
+
+    'idle_warning_minutes' => (float) env('SESSION_IDLE_WARNING_MINUTES', 2),
+
+    /*
+    |--------------------------------------------------------------------------
     | Session Encryption
     |--------------------------------------------------------------------------
     |
