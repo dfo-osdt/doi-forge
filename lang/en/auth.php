@@ -7,15 +7,11 @@ return [
     | Authentication Language Lines
     |--------------------------------------------------------------------------
     |
-    | The following language lines are used during authentication for various
-    | messages that we need to display to the user. You are free to modify
-    | these language lines according to your application's requirements.
+    | Every refused sign-in shows the same generic message; the actual reason is
+    | recorded only in the sign-in log (design.md §11.1).
     |
     */
 
-    'failed' => 'These credentials do not match our records.',
-    'inactive' => 'Your account has been deactivated. Please contact your administrator.',
-    'password' => 'The provided password is incorrect.',
-    'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
+    'refused' => "You can't sign in to DOI Forge. Contact support.",
 
 ];

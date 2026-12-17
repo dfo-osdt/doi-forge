@@ -2,21 +2,15 @@
 
 namespace Database\Factories;
 
+use App\Enums\AuthProvider;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 /**
  * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
-    /**
-     * The current password being used by the factory.
-     */
-    protected static ?string $password;
-
     /**
      * Define the model's default state.
      */
@@ -26,35 +20,42 @@ class UserFactory extends Factory
             'first_name' => fake()->firstName(),
             'last_name' => fake()->lastName(),
             'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
+            'auth_provider' => AuthProvider::Entra,
+            'auth_provider_id' => fake()->unique()->uuid(),
             'locale' => fake()->randomElement(['en', 'fr']),
-            'remember_token' => Str::random(10),
-            'two_factor_secret' => null,
-            'two_factor_recovery_codes' => null,
-            'two_factor_confirmed_at' => null,
+            'active' => true,
+            'is_administrator' => false,
+            'last_signed_in_at' => fake()->dateTimeBetween('-30 days'),
         ];
     }
 
     /**
-     * Indicate that the model's email address should be unverified.
+     * Indicate that the User is an Administrator.
      */
-    public function unverified(): static
+    public function administrator(): static
     {
         return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
+            'is_administrator' => true,
         ]);
     }
 
     /**
-     * Indicate that the model has two-factor authentication configured.
+     * Indicate that the User has been deactivated.
      */
-    public function withTwoFactor(): static
+    public function deactivated(): static
     {
         return $this->state(fn (array $attributes) => [
-            'two_factor_secret' => encrypt('secret'),
-            'two_factor_recovery_codes' => encrypt(json_encode(['recovery-code-1'])),
-            'two_factor_confirmed_at' => now(),
+            'active' => false,
+        ]);
+    }
+
+    /**
+     * Indicate that the User was added from the directory and has never signed in.
+     */
+    public function neverSignedIn(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'last_signed_in_at' => null,
         ]);
     }
 }

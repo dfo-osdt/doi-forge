@@ -1,6 +1,8 @@
 <?php
 
+use App\Enums\SupportedLocale;
 use App\Models\User;
+use Inertia\Testing\AssertableInertia as Assert;
 
 test('profile page is displayed', function (): void {
     $user = User::factory()->create();
@@ -10,45 +12,53 @@ test('profile page is displayed', function (): void {
         ->get(route('profile.edit'));
 
     $response->assertOk();
+    $response->assertInertia(fn (Assert $page) => $page->component('settings/Profile'));
 });
 
-test('profile information can be updated', function (): void {
-    $user = User::factory()->create();
+test('the language can be updated', function (): void {
+    $user = User::factory()->create(['locale' => 'en']);
 
     $response = $this
         ->actingAs($user)
-        ->patch(route('profile.update'), [
-            'first_name' => 'Test',
-            'last_name' => 'User',
-            'email' => 'test@example.com',
-        ]);
+        ->patch(route('profile.update'), ['locale' => 'fr']);
 
     $response
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('profile.edit'));
+        ->assertRedirect(route('profile.edit'))
+        ->assertSessionHas('locale', 'fr');
+    expect($user->refresh()->locale)->toBe(SupportedLocale::Fr);
+});
+
+test('name and email cannot be changed from the profile', function (): void {
+    $user = User::factory()->create([
+        'first_name' => 'Original',
+        'last_name' => 'Name',
+        'email' => 'original@example.com',
+        'locale' => 'en',
+    ]);
+
+    $this
+        ->actingAs($user)
+        ->patch(route('profile.update'), [
+            'locale' => 'fr',
+            'first_name' => 'Changed',
+            'last_name' => 'Changed',
+            'email' => 'changed@example.com',
+        ]);
 
     $user->refresh();
-
-    expect($user->first_name)->toBe('Test');
-    expect($user->last_name)->toBe('User');
-    expect($user->email)->toBe('test@example.com');
-    expect($user->email_verified_at)->toBeNull();
+    expect($user->first_name)->toBe('Original')
+        ->and($user->last_name)->toBe('Name')
+        ->and($user->email)->toBe('original@example.com');
 });
 
-test('email verification status is unchanged when the email address is unchanged', function (): void {
-    $user = User::factory()->create();
+test('an unsupported language is rejected', function (): void {
+    $user = User::factory()->create(['locale' => 'en']);
 
     $response = $this
         ->actingAs($user)
-        ->patch(route('profile.update'), [
-            'first_name' => 'Test',
-            'last_name' => 'User',
-            'email' => $user->email,
-        ]);
+        ->patch(route('profile.update'), ['locale' => 'de']);
 
-    $response
-        ->assertSessionHasNoErrors()
-        ->assertRedirect(route('profile.edit'));
-
-    expect($user->refresh()->email_verified_at)->not->toBeNull();
+    $response->assertSessionHasErrors(['locale' => 'The selected locale is invalid.']);
+    expect($user->refresh()->locale)->toBe(SupportedLocale::En);
 });

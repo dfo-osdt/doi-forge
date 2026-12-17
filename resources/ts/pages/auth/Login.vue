@@ -1,26 +1,15 @@
 <script setup lang="ts">
-import { Form, Head } from '@inertiajs/vue3'
+import { Head, Link, usePage } from '@inertiajs/vue3'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import InputError from '@/components/InputError.vue'
-import PasswordInput from '@/components/PasswordInput.vue'
-import TextLink from '@/components/TextLink.vue'
-import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Spinner } from '@/components/ui/spinner'
+import { Badge } from '@/components/ui/badge'
 import AuthBase from '@/layouts/AuthLayout.vue'
-import { register } from '@/routes'
-import { store } from '@/routes/login'
-import { request } from '@/routes/password'
-
-defineProps<{
-  status?: string
-  canResetPassword: boolean
-  canRegister: boolean
-}>()
+import { signInAs } from '@/routes/local'
 
 const { t } = useI18n()
+const page = usePage()
+const localSignInUsers = computed(() => page.props.localSignInUsers)
 </script>
 
 <template>
@@ -30,86 +19,37 @@ const { t } = useI18n()
   >
     <Head :title="t('auth.login.head')" />
 
-    <div
-      v-if="status"
-      class="mb-4 text-center text-sm font-medium text-green-600"
-    >
-      {{ status }}
-    </div>
+    <InputError class="text-center" :message="page.props.errors.user" />
 
-    <Form
-      v-slot="{ errors, processing }"
-      v-bind="store.form()"
-      :reset-on-success="['password']"
-      class="flex flex-col gap-6"
-    >
-      <div class="grid gap-6">
-        <div class="grid gap-2">
-          <Label for="email">{{ t('auth.login.email-address') }}</Label>
-          <Input
-            id="email"
-            type="email"
-            name="email"
-            required
-            autofocus
-            :tabindex="1"
-            autocomplete="email"
-            placeholder="email@example.com"
-          />
-          <InputError :message="errors.email" />
-        </div>
+    <section v-if="localSignInUsers" class="flex flex-col gap-3" data-test="local-sign-in">
+      <h2 class="text-sm font-medium text-muted-foreground">
+        {{ t('auth.login.sign-in-as') }}
+      </h2>
+      <ul class="flex flex-col gap-2">
+        <li v-for="user in localSignInUsers" :key="user.id">
+          <Link
+            :href="signInAs(user.id)"
+            as="button"
+            :disabled="!user.active"
+            class="flex w-full items-center justify-between gap-3 rounded-md border px-4 py-2 text-left text-sm transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <span class="flex flex-col">
+              <span class="font-medium">{{ user.name }}</span>
+              <span class="text-muted-foreground">{{ user.email }}</span>
+            </span>
+            <Badge v-if="user.is_administrator" variant="secondary">
+              {{ t('auth.administrator') }}
+            </Badge>
+            <Badge v-else-if="!user.active" variant="outline">
+              {{ t('auth.deactivated') }}
+            </Badge>
+          </Link>
+        </li>
+      </ul>
+    </section>
 
-        <div class="grid gap-2">
-          <div class="flex items-center justify-between">
-            <Label for="password">{{ t('auth.login.password') }}</Label>
-            <TextLink
-              v-if="canResetPassword"
-              :href="request()"
-              class="text-sm"
-              :tabindex="5"
-            >
-              {{ t('auth.login.forgot-password') }}
-            </TextLink>
-          </div>
-          <PasswordInput
-            id="password"
-            name="password"
-            required
-            :tabindex="2"
-            autocomplete="current-password"
-            :placeholder="t('auth.login.password')"
-          />
-          <InputError :message="errors.password" />
-        </div>
-
-        <div class="flex items-center justify-between">
-          <Label for="remember" class="flex items-center space-x-3">
-            <Checkbox id="remember" name="remember" :tabindex="3" />
-            <span>{{ t('auth.login.remember-me') }}</span>
-          </Label>
-        </div>
-
-        <Button
-          type="submit"
-          class="mt-4 w-full"
-          :tabindex="4"
-          :disabled="processing"
-          data-test="login-button"
-        >
-          <Spinner v-if="processing" />
-          {{ t('auth.login.head') }}
-        </Button>
-      </div>
-
-      <div
-        v-if="canRegister"
-        class="text-center text-sm text-muted-foreground"
-      >
-        {{ t('auth.login.no-account') }}
-        <TextLink :href="register()" :tabindex="5">
-          {{ t('auth.login.sign-up') }}
-        </TextLink>
-      </div>
-    </Form>
+    <p v-else class="text-center text-sm text-muted-foreground">
+      {{ t('auth.login.unavailable') }}
+    </p>
   </AuthBase>
 </template>

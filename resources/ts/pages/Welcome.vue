@@ -5,16 +5,7 @@ import AppDoiBadge from '@/components/AppDoiBadge.vue'
 import AppearanceToggle from '@/components/AppearanceToggle.vue'
 import AppLogoIcon from '@/components/AppLogoIcon.vue'
 import LocaleSwitcher from '@/components/LocaleSwitcher.vue'
-import { dashboard, login, register } from '@/routes'
-
-withDefaults(
-  defineProps<{
-    canRegister?: boolean
-  }>(),
-  {
-    canRegister: true,
-  },
-)
+import { dashboard, login } from '@/routes'
 
 const { t } = useI18n()
 const appVersion = import.meta.env.VITE_APP_VERSION ?? 'dev'
@@ -48,13 +39,6 @@ const appVersion = import.meta.env.VITE_APP_VERSION ?? 'dev'
             class="inline-flex items-center rounded-sm border border-transparent px-4 py-1.5 text-sm text-foreground transition-colors duration-150 hover:border-primary/40"
           >
             {{ t('log-in') }}
-          </Link>
-          <Link
-            v-if="canRegister"
-            :href="register()"
-            class="inline-flex items-center rounded-sm border border-primary/40 px-4 py-1.5 text-sm text-foreground transition-colors duration-150 hover:border-primary"
-          >
-            {{ t('register') }}
           </Link>
         </template>
         <AppearanceToggle />
