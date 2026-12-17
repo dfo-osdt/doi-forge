@@ -78,7 +78,10 @@ const columns = computed<DataTableColumn<SignIn, any>[]>(() => [
   column.display({
     id: 'browser',
     header: () => t('settings.account-security.browser'),
-    cell: ({ row }) => h('span', { class: 'whitespace-normal' }, browserLabel(row.original)),
+    cell: ({ row }) => h('span', {
+      class: 'block w-max max-w-xs truncate',
+      title: browserLabel(row.original),
+    }, browserLabel(row.original)),
   }),
   column.accessor('ip_address', {
     header: () => t('settings.account-security.ip-address'),

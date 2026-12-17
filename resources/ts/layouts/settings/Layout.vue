@@ -12,6 +12,13 @@ import { show as showAccountSecurity } from '@/routes/account-security'
 import { edit as editAppearance } from '@/routes/appearance'
 import { edit as editProfile } from '@/routes/profile'
 
+withDefaults(defineProps<{
+  /** Widens the content for pages with tables, such as Account security. */
+  wide?: boolean
+}>(), {
+  wide: false,
+})
+
 const { t } = useI18n()
 
 const sidebarNavItems = computed<NavItem[]>(() => [
@@ -39,10 +46,10 @@ const { isCurrentOrParentUrl } = useCurrentUrl()
       :description="t('settings.description')"
     />
 
-    <div class="flex flex-col lg:flex-row lg:space-x-12">
-      <aside class="w-full max-w-xl lg:w-48">
+    <div class="flex flex-col lg:flex-row lg:gap-12">
+      <aside class="w-full max-w-xl lg:w-48 lg:shrink-0">
         <nav
-          class="flex flex-col space-y-1 space-x-0"
+          class="flex flex-col gap-1"
           :aria-label="t('settings.head')"
         >
           <Button
@@ -64,8 +71,8 @@ const { isCurrentOrParentUrl } = useCurrentUrl()
 
       <Separator class="my-6 lg:hidden" />
 
-      <div class="flex-1 md:max-w-2xl">
-        <section class="max-w-xl space-y-12">
+      <div class="min-w-0 flex-1" :class="wide ? 'md:max-w-4xl' : 'md:max-w-2xl'">
+        <section class="flex flex-col gap-12" :class="wide ? 'max-w-4xl' : 'max-w-xl'">
           <slot />
         </section>
       </div>

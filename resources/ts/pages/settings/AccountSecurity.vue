@@ -32,7 +32,7 @@ const breadcrumbItems = computed<BreadcrumbItem[]>(() => [
       {{ t('settings.account-security.head') }}
     </h1>
 
-    <SettingsLayout>
+    <SettingsLayout wide>
       <div class="flex flex-col gap-6">
         <Heading
           variant="small"
