@@ -44,7 +44,7 @@ const user = computed(() => page.props.auth.user)
     </h1>
 
     <SettingsLayout>
-      <div class="flex flex-col space-y-6">
+      <div v-if="user" class="flex flex-col space-y-6">
         <Heading
           variant="small"
           title="Profile information"

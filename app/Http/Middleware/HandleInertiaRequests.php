@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Data\Auth\AuthData;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
@@ -42,9 +43,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'locale' => fn () => App::getLocale(),
-            'auth' => [
-                'user' => $request->user(),
-            ],
+            'auth' => AuthData::fromUser($request->user()),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'localSignInUsers' => Route::has('local.sign-in-as') ? fn (): array => $this->localSignInUsers() : null,
         ];
