@@ -26,14 +26,7 @@ const ACTIVITY_EVENTS = [
   'touchstart',
 ] as const
 
-export interface IdleSignOutActions {
-  /** Signs the User out for inactivity, resolving once the session has ended. */
-  signOut: () => Promise<void>
-  /** Leaves the page after another tab has signed the User out. */
-  signedOutElsewhere: () => void
-}
-
-export interface IdleSignOut {
+export interface UseIdleSignOutReturn {
   /** True once the User has been inactive for the idle time, until they stay signed in. */
   isWarning: ComputedRef<boolean>
   /** Whole seconds left before the idle sign-out, while the warning shows. */
@@ -46,8 +39,15 @@ export interface IdleSignOut {
  * tab it warns the User, and `warning_seconds` later one tab signs them out. While the
  * warning shows, only `staySignedIn` counts as activity, so a stray mouse movement
  * cannot dismiss it.
+ *
+ * `actions.signOut` signs the User out for inactivity and must resolve only once the
+ * session has ended: the other tabs wait for it before checking. `actions.signedOutElsewhere`
+ * leaves the page after another tab has signed the User out.
  */
-export function useIdleSignOut(idleSignOut: App.Data.Auth.IdleSignOutData, actions: IdleSignOutActions): IdleSignOut {
+export function useIdleSignOut(
+  idleSignOut: App.Data.Auth.IdleSignOutData,
+  actions: { signOut: () => Promise<void>, signedOutElsewhere: () => void },
+): UseIdleSignOutReturn {
   const lastActivityAt = useLocalStorage(LAST_ACTIVITY_STORAGE_KEY, Date.now())
   const now = useTimestamp({
     scheduler: callback => useIntervalFn(callback, 1000),
