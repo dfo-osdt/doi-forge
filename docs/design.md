@@ -1044,12 +1044,12 @@ Entra ID is the only sign-in, and DOI Forge has no local passwords (ADR-0014). T
 
 ### 11.1 Production — Microsoft Entra ID
 
-Laravel Socialite with the `socialiteproviders/microsoft-azure` provider handles sign-in, limited to the institution's tenant. Who may sign in is decided in Entra (user assignment on the app registration). DOI Forge also checks the tenant, refuses Entra guest accounts unless a setting allows them, and refuses deactivated users. Every refusal shows the same generic message ("You can't sign in to DOI Forge. Contact support."); the actual reason is recorded only in the sign-in log.
+Laravel Socialite with the `socialiteproviders/microsoft` provider handles sign-in, limited to the institution's tenant. The provider validates the ID token (signature, issuer, audience and expiry), and DOI Forge reads the tenant from its `tid` claim, so the configured tenant ID must be the tenant GUID, not a domain. Who may sign in is decided in Entra (user assignment on the app registration). DOI Forge also checks the tenant, refuses Entra guest accounts unless a setting allows them, and refuses deactivated users. Every refusal shows the same generic message ("You can't sign in to DOI Forge. Contact support."); the actual reason is recorded only in the sign-in log.
 
-- **Identity.** A user is identified by `auth_provider` + `auth_provider_id` (for Entra, the object ID), never by email.
+- **Identity.** A user is identified by `auth_provider` + `auth_provider_id` (for Entra, the object ID), never by email. An email change on the same object ID overwrites the stored email. A sign-in whose email already belongs to a user with a different object ID is refused, and support resolves it: emails are never matched, merged or moved between users.
 - **Fields kept.** Object ID, given name, surname and email, overwritten from Entra at every sign-in. No Entra access or refresh tokens are stored. The locale is set once, on creation: the provider's preferred language if DOI Forge supports it, otherwise the browser's `Accept-Language`, otherwise the app default. After that the user changes it themselves.
 - **First sign-in.** Creates the user if they were not already added from the directory, and gives them `submitter` on every active repository (ADR-0011).
-- **Errors.** An `error` returned by Entra, or an expired OAuth state (back button, stale tab), returns the user to the sign-in page with a message and is logged.
+- **Errors.** An `error` returned by Entra, a failed token exchange or Graph call, an ID token that fails validation, or an expired OAuth state (back button, stale tab) returns the user to the sign-in page with a message and is logged.
 - **Deactivated users.** They cannot sign in even if Entra lets them through, and deactivation ends their open sessions.
 - **Provider seam.** Only Entra is supported in v1. Claim mapping and directory search sit behind one adapter per provider.
 
@@ -1076,7 +1076,7 @@ Administrators (granting roles) and requesters (adding a requester to a DOI reco
 
 These implement the ITSG-33 controls DOI Forge is assessed against (AC-07, AC-09, AC-12, AU-02, AU-03, AU-12, IA-06, IA-08, SC-23).
 
-- **Sign-in log.** DOI Forge's own table records every sign-in it handles: successful, refused (wrong tenant, guest account, deactivated user, Entra error, expired OAuth state) and sign-out. Each record holds the user (when known), time, IP, user agent, outcome and reason. Failed password attempts happen inside Entra, so they are not seen by DOI Forge; the evidence points to Entra's sign-in logs and lockout policy for those (AC-07).
+- **Sign-in log.** DOI Forge's own table records every sign-in it handles: successful, refused (wrong tenant, guest account, deactivated user, email held by another user, Entra error, expired OAuth state) and sign-out. Each record holds the user (when known), time, IP, user agent, outcome and reason. Failed password attempts happen inside Entra, so they are not seen by DOI Forge; the evidence points to Entra's sign-in logs and lockout policy for those (AC-07).
 - **Previous sign-in notice.** After signing in, the user sees when they last signed in, with a link to their sign-in history (AC-09).
 - **Session.** A new session ID is issued at sign-in, and the session is invalidated at sign-out (SC-23). The session lifetime is 120 minutes. After 30 minutes idle the user is warned and can stay signed in; 2 minutes later they are signed out. Both durations are configurable.
 - **Sign-out.** Ends the DOI Forge session only, not the user's Entra session, and shows a page confirming the session ended, saying so specifically after an idle sign-out (AC-12).
