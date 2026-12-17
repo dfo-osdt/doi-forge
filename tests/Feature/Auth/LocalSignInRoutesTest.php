@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Support\Env;
+use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -8,8 +10,8 @@ use Illuminate\Support\Facades\Route;
  */
 function bootApplicationAs(string $environment): void
 {
-    $originalServer = \Illuminate\Support\Facades\Request::server('APP_ENV') ?? null;
-    $originalEnv = \Illuminate\Support\Env::get('APP_ENV');
+    $originalServer = Request::server('APP_ENV') ?? null;
+    $originalEnv = Env::get('APP_ENV');
     $originalPutenv = getenv('APP_ENV');
 
     $_SERVER['APP_ENV'] = $environment;
