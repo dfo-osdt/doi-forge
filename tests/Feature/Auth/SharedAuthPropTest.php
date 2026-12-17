@@ -13,8 +13,8 @@ test('the signed-in User is shared with only their id, name, email and locale', 
 
     $response = $this->actingAs($user)->get(route('dashboard'));
 
-    $response->assertInertia(fn (Assert $page) => $page
-        ->has('auth.user', fn (Assert $sharedUser) => $sharedUser
+    $response->assertInertia(fn (Assert $page): \Inertia\Testing\AssertableInertia => $page
+        ->has('auth.user', fn (Assert $sharedUser): \Inertia\Testing\AssertableInertia => $sharedUser
             ->where('id', $user->id)
             ->where('first_name', 'Ada')
             ->where('last_name', 'Lovelace')
@@ -27,5 +27,5 @@ test('the signed-in User is shared with only their id, name, email and locale', 
 test('a guest has no signed-in User', function (): void {
     $response = $this->get(route('home'));
 
-    $response->assertInertia(fn (Assert $page) => $page->where('auth.user', null));
+    $response->assertInertia(fn (Assert $page): \Inertia\Testing\AssertableInertia => $page->where('auth.user', null));
 });

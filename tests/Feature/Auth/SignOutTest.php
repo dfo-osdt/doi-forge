@@ -20,5 +20,5 @@ test('AC-12 the sign-out page confirms the session ended', function (): void {
     $response = $this->get(route('signed-out'));
 
     $response->assertOk();
-    $response->assertInertia(fn (Assert $page) => $page->component('auth/SignedOut'));
+    $response->assertInertia(fn (Assert $page): \Inertia\Testing\AssertableInertia => $page->component('auth/SignedOut'));
 });
