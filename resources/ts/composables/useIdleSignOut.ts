@@ -31,13 +31,14 @@ export interface UseIdleSignOutReturn {
   isWarning: ComputedRef<boolean>
   /** Whole seconds left before the idle sign-out, while the warning shows. */
   secondsLeft: ComputedRef<number>
-  staySignedIn: () => void
+  /** Restarts the idle time in every tab, closing the warning. It doesn't touch the server session. */
+  restartIdleTimer: () => void
 }
 
 /**
  * The idle timer (design.md §11.5, AC-12): after `idle_seconds` without activity in any
  * tab it warns the User, and `warning_seconds` later one tab signs them out. While the
- * warning shows, only `staySignedIn` counts as activity, so a stray mouse movement
+ * warning shows, only `restartIdleTimer` counts as activity, so a stray mouse movement
  * cannot dismiss it.
  *
  * `actions.signOut` signs the User out for inactivity and must resolve only once the
@@ -58,12 +59,12 @@ export function useIdleSignOut(
   const isWarning = computed(() => idleMilliseconds.value >= idleSignOut.idle_seconds * 1000)
   const secondsLeft = computed(() => Math.max(0, Math.ceil((signOutAfterMilliseconds - idleMilliseconds.value) / 1000)))
 
-  function recordActivity(): void {
+  function restartIdleTimer(): void {
     lastActivityAt.value = Date.now()
   }
 
   // Loading a page is activity: it also replaces a time left behind by an earlier session.
-  recordActivity()
+  restartIdleTimer()
 
   /*
    * VueUse's `useIdle` detects this tab's activity, including coming back to the tab.
@@ -117,6 +118,6 @@ export function useIdleSignOut(
   return {
     isWarning,
     secondsLeft,
-    staySignedIn: recordActivity,
+    restartIdleTimer,
   }
 }
