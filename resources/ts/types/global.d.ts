@@ -1,4 +1,4 @@
-import type { Auth, LocalSignInUser } from '@/types/auth'
+import type { LocalSignInUser } from '@/types/auth'
 
 // Extend ImportMeta interface for Vite...
 declare module 'vite/client' {
@@ -18,7 +18,7 @@ declare module '@inertiajs/core' {
     sharedPageProps: {
       name: string
       locale: string
-      auth: Auth
+      auth: App.Data.Auth.AuthData
       sidebarOpen: boolean
       localSignInUsers: LocalSignInUser[] | null
       [key: string]: unknown

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { AcceptableValue } from 'reka-ui'
-import type { User } from '@/types'
 import { Link, router, usePage } from '@inertiajs/vue3'
 import { Globe, LogOut, Settings, Users } from '@lucide/vue'
 import { computed } from 'vue'
@@ -23,7 +22,7 @@ import { switchTo } from '@/routes/local'
 import { edit } from '@/routes/profile'
 
 interface Props {
-  user: User
+  user: App.Data.Auth.UserData
 }
 
 const props = defineProps<Props>()
