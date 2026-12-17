@@ -79,6 +79,7 @@ const user = computed(() => page.props.auth.user)
         >
           <div class="grid gap-2">
             <Label for="locale">Language</Label>
+            <!-- eslint-disable-next-line vuejs-accessibility/form-control-has-label -- Reka's Select root is not the control: the label points at SelectTrigger. -->
             <Select name="locale" :default-value="user.locale">
               <SelectTrigger id="locale" class="mt-1 w-full">
                 <SelectValue />

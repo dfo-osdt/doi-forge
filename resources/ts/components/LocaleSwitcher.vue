@@ -3,6 +3,7 @@ import type { AcceptableValue } from 'reka-ui'
 import { router, usePage } from '@inertiajs/vue3'
 import { Globe } from '@lucide/vue'
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { update as updateLocale } from '@/actions/App/Http/Controllers/LocaleController'
 import {
   DropdownMenu,
@@ -12,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
+const { t } = useI18n()
 const page = usePage()
 const currentLocale = computed(() => page.props.locale)
 
@@ -30,6 +32,7 @@ function switchLocale(locale: AcceptableValue) {
 <template>
   <DropdownMenu>
     <DropdownMenuTrigger
+      :aria-label="t('language.label')"
       class="inline-flex items-center justify-center rounded-sm border border-transparent p-1.5 text-sm text-muted-foreground hover:border-border hover:text-foreground"
     >
       <Globe class="size-4" />

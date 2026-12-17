@@ -34,3 +34,4 @@ yarn-error.log
 /opencode.json
 CLAUDE.md
 resources/ts/types/generated.d.ts
+/tests/Browser/Screenshots
