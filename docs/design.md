@@ -64,7 +64,7 @@ Dedicated repository platforms (Dataverse, DSpace, Zenodo etc.) solve this probl
 | Data objects / TypeScript   | Spatie Laravel Data + TypeScript Transformer                  |
 | Database                    | PostgreSQL 18                                                 |
 | Authentication (production) | Microsoft Entra ID via Socialite (Azure provider)             |
-| Authentication (local/dev)  | Laravel Breeze (session-based)                                |
+| Authentication (local/dev)  | Seeded users with a "sign in as" route, local/testing only    |
 | API authentication          | Laravel Sanctum (token-based)                                 |
 | Permissions                 | Spatie Laravel Permission with Teams                          |
 | Audit logging               | Spatie Laravel Activity Log                                   |
@@ -158,7 +158,7 @@ DOI Forge deliberately stores only what is needed for governance. It does not mi
 | `doi_record_reviews`                           | Review history — decisions, notes, validator snapshots, acknowledged warnings                                                                                |
 | `validators`                            | Seeded registry of available metadata standard validators (stable IDs, slugs, class references)                                                              |
 | `doi_records`                                  | Full DOI lifecycle from composing through publication — DataCite-shaped `form_data` autosaved incrementally                                                  |
-| `users`                                 | Local user records, created on first Entra login                                                                                                             |
+| `users`                                 | Local user records, created on first Entra sign-in or when added from the directory (ADR-0014)                                                               |
 | `personal_access_tokens`                | Sanctum API tokens (Spatie managed)                                                                                                                          |
 | `repository_integrations`               | Optional external metadata source configs per repository                                                                                                     |
 | `integration_sync_conflicts`            | Pending conflicts awaiting human resolution                                                                                                                  |
@@ -568,7 +568,7 @@ Validator results and acknowledged warnings are captured in two places: the `doi
 
 ### 4.4 User
 
-Created automatically on first Entra ID login. On creation the user is given the `submitter` role on every active repository (ADR-0011); an administrator can remove it, or add `observer`, `editor` and `approver`, per repository. In local/dev mode, Breeze-style authentication is used with the same user model.
+Created on first Entra ID sign-in, or earlier when an administrator or a requester adds the person from the directory (see §11). On creation the user is given the `submitter` role on every active repository (ADR-0011); an administrator can remove it, or add `observer`, `editor` and `approver`, per repository. Users are never deleted, because the accountability chain refers to them: an administrator deactivates them instead.
 
 ### 4.5 DOI Record
 
@@ -804,11 +804,12 @@ A role is a named collection of permissions. Roles are independent, not a ladder
 
 | Role        | Scope          | Capabilities                                                                                        |
 | ----------- | -------------- | --------------------------------------------------------------------------------------------------- |
-| `admin`     | Global         | Manage repositories, assign roles, issue API tokens, full backend access                            |
 | `submitter` | Per repository | Start DOI records and submit them for approval. Given to every user on every repository by default |
 | `editor`    | Per repository | Modify any DOI record in the repository, except while it is pending approval                       |
 | `approver`  | Per repository | Review, edit while pending approval, and approve or reject DOIs                                    |
 | `observer`  | Per repository | View all DOI records and activity on the repository                                                |
+
+Administrator is not a role: it is global access to everything (manage repositories, assign roles, issue API tokens, full backend access), held by a user rather than scoped to a repository. The first administrator is made on the server with `php artisan users:make-administrator {email}` after that person has signed in once; administrators grant it to others from the UI.
 
 A user can hold different roles on different repositories (e.g. approver on publications, editor on data), and several on one (e.g. editor and approver). New users get `submitter` on every active repository, and every user gets it on a newly added repository; an admin can remove it per user per repository. An approver may approve a DOI on which they are also a Requester: they are accountable for every DOI they approve.
 
@@ -1026,20 +1027,51 @@ A repository admin can trigger a URL check on demand from the DOI detail view, u
 
 ## 11. Authentication
 
+Entra ID is the only sign-in, and DOI Forge has no local passwords (ADR-0014). There is no registration, password reset, email verification, password confirmation or two-factor authentication in DOI Forge: Entra handles MFA and conditional access. No re-authentication is required before approving in v1.
+
 ### 11.1 Production — Microsoft Entra ID
 
-Laravel Socialite with the Azure provider handles Entra ID authentication. On first login, a local user record is created with no roles. An admin must grant repository access explicitly.
+Laravel Socialite with the `socialiteproviders/microsoft-azure` provider handles sign-in, limited to the institution's tenant. Who may sign in is decided in Entra (user assignment on the app registration). DOI Forge also checks the tenant, refuses Entra guest accounts unless a setting allows them, and refuses deactivated users. Every refusal shows the same generic message ("You can't sign in to DOI Forge. Contact support."); the actual reason is recorded only in the sign-in log.
 
-### 11.2 Local / Development — Laravel Breeze
+- **Identity.** A user is identified by `auth_provider` + `auth_provider_id` (for Entra, the object ID), never by email.
+- **Fields kept.** Object ID, given name, surname and email, overwritten from Entra at every sign-in. No Entra access or refresh tokens are stored. The locale is set once, on creation: the provider's preferred language if DOI Forge supports it, otherwise the browser's `Accept-Language`, otherwise the app default. After that the user changes it themselves.
+- **First sign-in.** Creates the user if they were not already added from the directory, and gives them `submitter` on every active repository (ADR-0011).
+- **Errors.** An `error` returned by Entra, or an expired OAuth state (back button, stale tab), returns the user to the sign-in page with a message and is logged.
+- **Deactivated users.** They cannot sign in even if Entra lets them through, and deactivation ends their open sessions.
+- **Provider seam.** Only Entra is supported in v1. Claim mapping and directory search sit behind one adapter per provider.
 
-A config flag switches between auth providers:
+### 11.2 Directory Search
 
-```env
-AUTH_PROVIDER=entra   # production
-AUTH_PROVIDER=local   # development / testing
-```
+Administrators (granting roles) and requesters (adding a requester to a DOI record) can find people who have never signed in. A small Saloon connector calls Microsoft Graph with client credentials on the same app registration, which needs the `User.Read.All` application permission with tenant admin consent. It searches by name or email with `$search`, escapes the input and hard-codes no email domain. Picking a person creates their user immediately with their object ID, name and email: there is no invitation record or pending state. They receive a queued notification of what they were given, the same one existing users receive when granted a role or added as a requester.
 
-Breeze tables remain in the schema to support local development and testing. The user model is shared between both providers.
+### 11.3 Local Development and Tests
+
+- **Development seeder.** Creates a fixed set of users with stable fake object IDs covering each role on each repository, a user holding two roles, an administrator, a deactivated user and a user who has never signed in.
+- **Sign in as.** In `local` and `testing` only, the sign-in page lists these users and signs in as one with a single click, and the user menu offers "Switch to…". The routes are not registered in any other environment, and a test asserts they return 404 in production.
+- **Real Entra locally.** Optional: setting the Azure variables to a development app registration makes the Microsoft button work locally.
+- **Directory search.** Uses a fake directory backed by seeded people.
+- **Feature tests.** Use factories and `actingAs`. The Entra callback is tested by faking Socialite's Azure user, and Graph through Saloon's `MockClient`.
+- **Browser tests.** Sign in through the "sign in as" route.
+
+### 11.4 Settings Pages
+
+- **Profile.** Shows name and email read-only, because Entra owns them, and keeps language editable.
+- **Appearance.** Unchanged.
+- **Account security.** Replaces the starter kit's Security page; there are no passwords or 2FA to manage. It lists the user's sign-in history and their current access (Administrator, and Roles per repository once roles exist).
+
+### 11.5 Sign-in Log and Session End
+
+These implement the ITSG-33 controls DOI Forge is assessed against (AC-07, AC-09, AC-12, AU-02, AU-03, AU-12, IA-06, IA-08, SC-23).
+
+- **Sign-in log.** DOI Forge's own table records every sign-in it handles: successful, refused (wrong tenant, guest account, deactivated user, Entra error, expired OAuth state) and sign-out. Each record holds the user (when known), time, IP, user agent, outcome and reason. Failed password attempts happen inside Entra, so they are not seen by DOI Forge; the evidence points to Entra's sign-in logs and lockout policy for those (AC-07).
+- **Previous sign-in notice.** After signing in, the user sees when they last signed in, with a link to their sign-in history (AC-09).
+- **Session.** A new session ID is issued at sign-in, and the session is invalidated at sign-out (SC-23). The session lifetime is 120 minutes. After 30 minutes idle the user is warned and can stay signed in; 2 minutes later they are signed out. Both durations are configurable.
+- **Sign-out.** Ends the DOI Forge session only, not the user's Entra session, and shows a page confirming the session ended, saying so specifically after an idle sign-out (AC-12).
+- **Account events.** Granting or removing Administrator, deactivating or reactivating a user, and adding a user from the directory are recorded in the Spatie activity log with who did it (AU-12).
+- **Account review.** Administrators get a user list for the six-month account review (AC-02): name, email, Administrator or not, deactivated or not, last sign-in, and when and by whom the user was added. Roles are added to the list once they exist. The list exports to CSV.
+- **Separation of duties.** Administrator does not include approving: an Administrator approves only where they hold the Approver role. Self-approval stays allowed under ADR-0011; the AC-05 evidence is that every approval names its Approver in the accountability chain.
+
+The authenticated user is shared to the frontend as a `UserData` class with generated TypeScript (ADR-0009), exposing only what pages need.
 
 ---
 
@@ -1241,10 +1273,10 @@ All department-specific configuration via `.env`:
 ```env
 APP_NAME="DOI Forge"  # customise per institution
 APP_LOCALE=en
-AUTH_PROVIDER=entra
 AZURE_CLIENT_ID=
-AZURE_CLIENT_SECRET=
+AZURE_CLIENT_SECRET=      # also used for Graph directory search (User.Read.All, admin consent)
 AZURE_TENANT_ID=
+AZURE_REDIRECT_URI=
 DB_CONNECTION=pgsql
 DB_HOST=127.0.0.1
 DB_PORT=5432
@@ -1647,9 +1679,11 @@ erDiagram
     string first_name
     string last_name
     string email
-    string entra_id
-    string password
+    string auth_provider
+    string auth_provider_id
+    string locale
     bool active
+    timestamp last_signed_in_at
   }
   repositories {
     int id PK

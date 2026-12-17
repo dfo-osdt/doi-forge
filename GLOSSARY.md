@@ -33,7 +33,7 @@ DOI Forge's record of one DOI being governed: its DOI Forge State, metadata, Req
 _Avoid_: DOI, submission, draft (for the record itself)
 
 **Requester**:
-A User a DOI Record belongs to. A record has one or more Requesters: its Primary Requester and anyone they invite. Being a Requester is a link to one record, not a Role.
+A User a DOI Record belongs to. A record has one or more Requesters: its Primary Requester and anyone they add. Being a Requester is a link to one record, not a Role.
 _Avoid_: requestor, owner, author, creator, submitter
 
 **Primary Requester**:
@@ -129,6 +129,10 @@ How much a Finding matters. **Error** blocks both Submission and approval. **War
 An Approver's recorded acceptance of a Warning before approving.
 
 ### Access
+
+**User**:
+A person from the institution's directory that DOI Forge knows about, either because they signed in or because someone added them. A User's access comes from their Roles on each Repository, or from being an Administrator.
+_Avoid_: account, member, staff, invitee
 
 **Permission**:
 Allows one action, such as submitting a DOI Record for approval. Permissions apply within one Repository.
