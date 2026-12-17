@@ -14,6 +14,17 @@
     "tagline": "Gouvernance des DOI pour les institutions de recherche.",
     "description": "Contrôle d'accès multi-utilisateurs, flux d'approbation et traçabilité complète — intégré avec DataCite."
   },
+  "settings": {
+    "profile": {
+      "head": "Paramètres du profil",
+      "title": "Renseignements du profil",
+      "description": "Votre nom et votre courriel proviennent du compte Microsoft de votre organisation. Les modifications qui y sont apportées s'affichent ici à votre prochaine connexion.",
+      "name": "Nom",
+      "email": "Adresse courriel",
+      "save": "Enregistrer",
+      "saved": "Enregistré."
+    }
+  },
   "auth": {
     "administrator": "Administrateur",
     "deactivated": "Désactivé",

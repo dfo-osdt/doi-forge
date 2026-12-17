@@ -14,6 +14,17 @@
     "tagline": "DOI governance and orchestration for research institutions.",
     "description": "Multi-user access control, approval workflows, and a complete audit trail — built on DataCite."
   },
+  "settings": {
+    "profile": {
+      "head": "Profile settings",
+      "title": "Profile information",
+      "description": "Your name and email come from your organization's Microsoft account. Changes made there appear here the next time you sign in.",
+      "name": "Name",
+      "email": "Email address",
+      "save": "Save",
+      "saved": "Saved."
+    }
+  },
   "auth": {
     "administrator": "Administrator",
     "deactivated": "Deactivated",

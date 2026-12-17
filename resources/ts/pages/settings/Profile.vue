@@ -2,11 +2,11 @@
 import type { BreadcrumbItem } from '@/types'
 import { Form, Head, usePage } from '@inertiajs/vue3'
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController'
 import Heading from '@/components/Heading.vue'
 import InputError from '@/components/InputError.vue'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
   Select,
@@ -19,12 +19,14 @@ import AppLayout from '@/layouts/AppLayout.vue'
 import SettingsLayout from '@/layouts/settings/Layout.vue'
 import { edit } from '@/routes/profile'
 
-const breadcrumbItems: BreadcrumbItem[] = [
+const { t } = useI18n()
+
+const breadcrumbItems = computed<BreadcrumbItem[]>(() => [
   {
-    title: 'Profile settings',
+    title: t('settings.profile.head'),
     href: edit(),
   },
-]
+])
 
 const locales = [
   { value: 'en', label: 'English' },
@@ -37,40 +39,38 @@ const user = computed(() => page.props.auth.user)
 
 <template>
   <AppLayout :breadcrumbs="breadcrumbItems">
-    <Head title="Profile settings" />
+    <Head :title="t('settings.profile.head')" />
 
     <h1 class="sr-only">
-      Profile settings
+      {{ t('settings.profile.head') }}
     </h1>
 
     <SettingsLayout>
       <div v-if="user" class="flex flex-col space-y-6">
         <Heading
           variant="small"
-          title="Profile information"
-          description="Your name and email come from your organization's directory."
+          :title="t('settings.profile.title')"
+          :description="t('settings.profile.description')"
         />
 
-        <div class="grid gap-2">
-          <Label for="name">Name</Label>
-          <Input
-            id="name"
-            class="mt-1 block w-full"
-            :model-value="`${user.first_name} ${user.last_name}`"
-            readonly
-          />
-        </div>
-
-        <div class="grid gap-2">
-          <Label for="email">Email address</Label>
-          <Input
-            id="email"
-            type="email"
-            class="mt-1 block w-full"
-            :model-value="user.email"
-            readonly
-          />
-        </div>
+        <dl class="grid gap-4 text-sm" data-test="profile-from-directory">
+          <div class="grid gap-1">
+            <dt class="font-medium">
+              {{ t('settings.profile.name') }}
+            </dt>
+            <dd class="text-muted-foreground">
+              {{ user.first_name }} {{ user.last_name }}
+            </dd>
+          </div>
+          <div class="grid gap-1">
+            <dt class="font-medium">
+              {{ t('settings.profile.email') }}
+            </dt>
+            <dd class="break-all text-muted-foreground">
+              {{ user.email }}
+            </dd>
+          </div>
+        </dl>
 
         <Form
           v-slot="{ errors, processing, recentlySuccessful }"
@@ -78,7 +78,7 @@ const user = computed(() => page.props.auth.user)
           class="space-y-6"
         >
           <div class="grid gap-2">
-            <Label for="locale">Language</Label>
+            <Label for="locale">{{ t('language.label') }}</Label>
             <!-- eslint-disable-next-line vuejs-accessibility/form-control-has-label -- Reka's Select root is not the control: the label points at SelectTrigger. -->
             <Select name="locale" :default-value="user.locale">
               <SelectTrigger id="locale" class="mt-1 w-full">
@@ -98,7 +98,7 @@ const user = computed(() => page.props.auth.user)
               :disabled="processing"
               data-test="update-profile-button"
             >
-              Save
+              {{ t('settings.profile.save') }}
             </Button>
 
             <Transition
@@ -111,7 +111,7 @@ const user = computed(() => page.props.auth.user)
                 v-show="recentlySuccessful"
                 class="text-sm text-neutral-600"
               >
-                Saved.
+                {{ t('settings.profile.saved') }}
               </p>
             </Transition>
           </div>
