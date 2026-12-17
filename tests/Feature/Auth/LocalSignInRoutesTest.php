@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\Route;
  */
 function bootApplicationAs(string $environment): void
 {
-    $originalServer = $_SERVER['APP_ENV'] ?? null;
-    $originalEnv = $_ENV['APP_ENV'] ?? null;
+    $originalServer = \Illuminate\Support\Facades\Request::server('APP_ENV') ?? null;
+    $originalEnv = \Illuminate\Support\Env::get('APP_ENV');
     $originalPutenv = getenv('APP_ENV');
 
     $_SERVER['APP_ENV'] = $environment;

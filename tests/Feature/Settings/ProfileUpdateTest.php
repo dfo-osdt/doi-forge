@@ -12,7 +12,7 @@ test('profile page is displayed', function (): void {
         ->get(route('profile.edit'));
 
     $response->assertOk();
-    $response->assertInertia(fn (Assert $page) => $page->component('settings/Profile'));
+    $response->assertInertia(fn (Assert $page): \Inertia\Testing\AssertableInertia => $page->component('settings/Profile'));
 });
 
 test('the language can be updated', function (): void {

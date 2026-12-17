@@ -45,7 +45,7 @@ class HandleInertiaRequests extends Middleware
             'locale' => fn () => App::getLocale(),
             'auth' => AuthData::fromUser($request->user()),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
-            'localSignInUsers' => Route::has('local.sign-in-as') ? fn (): array => $this->localSignInUsers() : null,
+            'localSignInUsers' => Route::has('local.sign-in-as') ? $this->localSignInUsers(...) : null,
         ];
     }
 
