@@ -1,5 +1,5 @@
 import type { ComputedRef } from 'vue'
-import { useEventListener, useIntervalFn, useLocalStorage, useThrottleFn, useTimestamp } from '@vueuse/core'
+import { throttleFilter, useIdle, useIntervalFn, useLocalStorage, useTimestamp } from '@vueuse/core'
 import { computed, watch } from 'vue'
 
 /**
@@ -65,15 +65,20 @@ export function useIdleSignOut(idleSignOut: App.Data.Auth.IdleSignOutData, actio
   // Loading a page is activity: it also replaces a time left behind by an earlier session.
   recordActivity()
 
-  const recordActivityThrottled = useThrottleFn(() => {
-    if (!isWarning.value) {
-      recordActivity()
-    }
-  }, 1000)
+  /*
+   * VueUse's `useIdle` detects this tab's activity, including coming back to the tab.
+   * Its own `idle` flag is per tab, so the warning is driven by the shared time instead.
+   */
+  const { lastActive } = useIdle(idleSignOut.idle_seconds * 1000, {
+    events: [...ACTIVITY_EVENTS],
+    eventFilter: throttleFilter(1000),
+  })
 
-  for (const event of ACTIVITY_EVENTS) {
-    useEventListener(window, event, recordActivityThrottled, { passive: true, capture: true })
-  }
+  watch(lastActive, (activeAt) => {
+    if (!isWarning.value) {
+      lastActivityAt.value = activeAt
+    }
+  })
 
   /**
    * Signs out unless another tab already has since the last activity. The lock is held
