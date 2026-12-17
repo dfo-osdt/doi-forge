@@ -4,7 +4,9 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import InputError from '@/components/InputError.vue'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import AuthBase from '@/layouts/AuthLayout.vue'
+import { redirect as entraRedirect } from '@/routes/entra'
 import { signInAs } from '@/routes/local'
 
 const { t } = useI18n()
@@ -20,6 +22,10 @@ const localSignInUsers = computed(() => page.props.localSignInUsers)
     <Head :title="t('auth.login.head')" />
 
     <InputError class="text-center" :message="page.props.errors.user" />
+
+    <Button as="a" :href="entraRedirect().url" size="lg" class="w-full" data-test="entra-sign-in">
+      {{ t('auth.login.sign-in-with-microsoft') }}
+    </Button>
 
     <section v-if="localSignInUsers" class="flex flex-col gap-3" data-test="local-sign-in">
       <h2 class="text-sm font-medium text-muted-foreground">
@@ -47,9 +53,5 @@ const localSignInUsers = computed(() => page.props.localSignInUsers)
         </li>
       </ul>
     </section>
-
-    <p v-else class="text-center text-sm text-muted-foreground">
-      {{ t('auth.login.unavailable') }}
-    </p>
   </AuthBase>
 </template>

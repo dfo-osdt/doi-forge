@@ -28,6 +28,22 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    /*
+    | Microsoft Entra ID sign-in (design.md §11.1). The tenant ID is both where Entra
+    | sends people to sign in and the only tenant DOI Forge accepts: it must be the
+    | directory (tenant) GUID, not a domain, as it is compared with the ID token's
+    | `tid` claim. Graph is asked for
+    | the fields DOI Forge keeps, including userType to recognize guest accounts.
+    */
+    'azure' => [
+        'client_id' => env('AZURE_CLIENT_ID'),
+        'client_secret' => env('AZURE_CLIENT_SECRET'),
+        'redirect' => env('AZURE_REDIRECT_URI', '/auth/entra/callback'),
+        'tenant' => env('AZURE_TENANT_ID'),
+        'graph_url' => 'https://graph.microsoft.com/v1.0/me?$select=id,displayName,givenName,surname,mail,userPrincipalName,preferredLanguage,userType',
+        'allow_guests' => (bool) env('AZURE_ALLOW_GUESTS', false),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

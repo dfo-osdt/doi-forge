@@ -13,5 +13,7 @@ return [
     */
 
     'refused' => "You can't sign in to DOI Forge. Contact support.",
+    'entra-error' => "Microsoft couldn't sign you in. Try again.",
+    'expired' => 'Your sign-in expired. Try again.',
 
 ];
