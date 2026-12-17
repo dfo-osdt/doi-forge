@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8e4b0921819a1fbc8fe4ba8926706178",
+    "content-hash": "d87561559bb0ca0c6c3839fb9c002bd8",
     "packages": [
         {
             "name": "brick/math",
@@ -4625,27 +4625,28 @@
             "published-time": "2026-08-16T00:17:25+00:00"
         },
         {
-            "name": "socialiteproviders/microsoft-azure",
-            "version": "5.3.0",
+            "name": "socialiteproviders/microsoft",
+            "version": "4.14.1",
             "source": {
                 "type": "git",
-                "url": "https://github.com/SocialiteProviders/Microsoft-Azure.git",
-                "reference": "cbb02ccfe3ebc6d6eb48ee56bc9057251497ead8"
+                "url": "https://github.com/SocialiteProviders/Microsoft.git",
+                "reference": "7e270e8bcc0916c66954011c1579848b602ecb1b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/SocialiteProviders/Microsoft-Azure/zipball/cbb02ccfe3ebc6d6eb48ee56bc9057251497ead8",
-                "reference": "cbb02ccfe3ebc6d6eb48ee56bc9057251497ead8",
+                "url": "https://api.github.com/repos/SocialiteProviders/Microsoft/zipball/7e270e8bcc0916c66954011c1579848b602ecb1b",
+                "reference": "7e270e8bcc0916c66954011c1579848b602ecb1b",
                 "shasum": ""
             },
             "require": {
-                "php": "^8.0",
+                "firebase/php-jwt": "^7.0",
+                "php": "^8.1",
                 "socialiteproviders/manager": "^4.4"
             },
             "type": "library",
             "autoload": {
                 "psr-4": {
-                    "SocialiteProviders\\Azure\\": ""
+                    "SocialiteProviders\\Microsoft\\": ""
                 }
             },
             "notification-url": "https://packagist.org/downloads/",
@@ -4654,13 +4655,12 @@
             ],
             "authors": [
                 {
-                    "name": "Chris Hemmings",
-                    "email": "chris@hemmin.gs"
+                    "name": "Brian Faust",
+                    "email": "hello@brianfaust.de"
                 }
             ],
-            "description": "Microsoft Azure OAuth2 Provider for Laravel Socialite",
+            "description": "Microsoft OAuth2 Provider for Laravel Socialite",
             "keywords": [
-                "azure",
                 "laravel",
                 "microsoft",
                 "oauth",
@@ -4668,12 +4668,12 @@
                 "socialite"
             ],
             "support": {
-                "docs": "https://socialiteproviders.com/microsoft-azure",
+                "docs": "https://socialiteproviders.com/microsoft",
                 "issues": "https://github.com/socialiteproviders/providers/issues",
                 "source": "https://github.com/socialiteproviders/providers"
             },
-            "time": "2026-12-13T07:12:04+00:00",
-            "published-time": "2026-12-13T07:14:07+00:00"
+            "time": "2026-12-13T06:18:48+00:00",
+            "published-time": "2026-12-13T06:20:53+00:00"
         },
         {
             "name": "spatie/file-system-watcher",

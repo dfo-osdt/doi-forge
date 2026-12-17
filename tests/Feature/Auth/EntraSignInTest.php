@@ -7,19 +7,19 @@ use GuzzleHttp\Psr7\Request as GuzzleRequest;
 use GuzzleHttp\Psr7\Response as GuzzleResponse;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\InvalidStateException;
-use SocialiteProviders\Azure\User as SocialiteUser;
+use SocialiteProviders\Microsoft\MicrosoftUser as SocialiteUser;
 
 const INSTITUTION_TENANT_ID = '6b1f4e2a-0c3d-4e5f-8a9b-1c2d3e4f5a6b';
 
 beforeEach(function (): void {
     config([
-        'services.azure.tenant' => INSTITUTION_TENANT_ID,
-        'services.azure.allow_guests' => false,
+        'services.microsoft.tenant' => INSTITUTION_TENANT_ID,
+        'services.microsoft.allow_guests' => false,
     ]);
 });
 
 /**
- * Fakes the Socialite `azure` driver returning an Entra user as the provider builds it:
+ * Fakes the Socialite `microsoft` driver returning an Entra user as the provider builds it:
  * the Graph `/me` response as raw data, and an ID token holding the tenant ID.
  *
  * @param  array<string, mixed>  $graph
@@ -52,7 +52,7 @@ function fakeEntraUser(array $graph = [], string $tenantId = INSTITUTION_TENANT_
     ]);
     $user->setAccessTokenResponseBody(['access_token' => 'graph-token', 'id_token' => $unsignedIdToken]);
 
-    Socialite::fake('azure', $user);
+    Socialite::fake('microsoft', $user);
 
     return $user;
 }
@@ -141,7 +141,7 @@ test('IA-08 refuses another tenant', function (): void {
 });
 
 test('IA-08 refuses everyone when no tenant is configured', function (): void {
-    config(['services.azure.tenant' => null]);
+    config(['services.microsoft.tenant' => null]);
     $user = fakeEntraUser();
     $user->setAccessTokenResponseBody(['access_token' => 'graph-token']);
 
@@ -161,7 +161,7 @@ test('IA-08 refuses guest accounts', function (): void {
 });
 
 test('a guest account signs in when guests are allowed', function (): void {
-    config(['services.azure.allow_guests' => true]);
+    config(['services.microsoft.allow_guests' => true]);
     fakeEntraUser(['userType' => 'Guest']);
 
     $response = $this->get(route('entra.callback'));
@@ -198,7 +198,7 @@ test('SC-23 issues a new session ID at sign-in', function (): void {
 });
 
 test('SC-23 refuses an invalid OAuth state', function (): void {
-    Socialite::fake('azure', fn (): never => throw new InvalidStateException);
+    Socialite::fake('microsoft', fn (): never => throw new InvalidStateException);
 
     $response = $this->get(route('entra.callback', ['code' => 'authorization-code', 'state' => 'forged']));
 
@@ -230,7 +230,7 @@ test('an error returned by Entra sends the person back to sign in with a message
 });
 
 test('a failed exchange with Entra sends the person back to sign in with a message', function (): void {
-    Socialite::fake('azure', fn (): never => throw new ClientException(
+    Socialite::fake('microsoft', fn (): never => throw new ClientException(
         'invalid_grant',
         new GuzzleRequest('POST', 'https://login.microsoftonline.com/tenant/oauth2/v2.0/token'),
         new GuzzleResponse(400),
@@ -258,7 +258,7 @@ test('a person whose email belongs to another User is refused', function (): voi
 
 test('a User already signed in goes straight into the app', function (): void {
     $user = User::factory()->create();
-    Socialite::fake('azure', fn (): never => throw new RuntimeException('Entra must not be called.'));
+    Socialite::fake('microsoft', fn (): never => throw new RuntimeException('Entra must not be called.'));
 
     $response = $this->actingAs($user)->get(route('entra.callback'));
 
@@ -296,11 +296,11 @@ test('the Microsoft button sends the person to Entra', function (): void {
 
     $response = $this->get(route('entra.redirect'));
 
-    $response->assertRedirect('https://socialite.fake/azure/authorize');
+    $response->assertRedirect('https://socialite.fake/microsoft/authorize');
 });
 
 test('AC-07 rate limits the sign-in routes', function (string $routeName): void {
-    Socialite::fake('azure', fn (): never => throw new InvalidStateException);
+    Socialite::fake('microsoft', fn (): never => throw new InvalidStateException);
 
     foreach (range(1, 60) as $attempt) {
         $this->get(route($routeName))->assertRedirect();

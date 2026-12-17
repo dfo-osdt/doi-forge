@@ -66,7 +66,7 @@ class EntraSignInController extends Controller
             return $this->refuse($identity, 'wrong tenant');
         }
 
-        if ($identity->isGuest && ! config('services.azure.allow_guests')) {
+        if ($identity->isGuest && ! config('services.microsoft.allow_guests')) {
             return $this->refuse($identity, 'guest account');
         }
 
@@ -118,7 +118,7 @@ class EntraSignInController extends Controller
      */
     private function isInstitutionTenant(?string $tenantId): bool
     {
-        $institutionTenantId = config('services.azure.tenant');
+        $institutionTenantId = config('services.microsoft.tenant');
 
         return is_string($institutionTenantId)
             && $institutionTenantId !== ''
