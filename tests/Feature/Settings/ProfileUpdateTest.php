@@ -2,6 +2,7 @@
 
 use App\Enums\SupportedLocale;
 use App\Models\User;
+use Inertia\Testing\AssertableInertia;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('profile page is displayed', function (): void {
@@ -12,7 +13,7 @@ test('profile page is displayed', function (): void {
         ->get(route('profile.edit'));
 
     $response->assertOk();
-    $response->assertInertia(fn (Assert $page): \Inertia\Testing\AssertableInertia => $page->component('settings/Profile'));
+    $response->assertInertia(fn (Assert $page): AssertableInertia => $page->component('settings/Profile'));
 });
 
 test('the language can be updated', function (): void {

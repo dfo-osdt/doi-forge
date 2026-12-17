@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Inertia\Testing\AssertableInertia;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('the sign-in page lists Users to sign in as', function (): void {
@@ -10,7 +11,7 @@ test('the sign-in page lists Users to sign in as', function (): void {
     $response = $this->get(route('login'));
 
     $response->assertOk();
-    $response->assertInertia(fn (Assert $page): \Inertia\Testing\AssertableInertia => $page
+    $response->assertInertia(fn (Assert $page): AssertableInertia => $page
         ->component('auth/Login')
         ->has('localSignInUsers', 2)
         ->where('localSignInUsers.0', [
