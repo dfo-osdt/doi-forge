@@ -23,7 +23,35 @@
       "email": "Email address",
       "save": "Save",
       "saved": "Saved."
+    },
+    "account-security": {
+      "head": "Account security",
+      "access-title": "Current access",
+      "access-description": "What you can do in DOI Forge.",
+      "administrator": "Administrator: you have access to everything, across all Repositories.",
+      "not-administrator": "You are not an Administrator.",
+      "history-title": "Sign-in history",
+      "history-description": "Every time you signed in or out, newest first. If you don't recognize one, contact support.",
+      "history-empty": "No sign-ins recorded yet.",
+      "when": "Date and time",
+      "event": "Event",
+      "ip-address": "IP address",
+      "browser": "Browser",
+      "unknown": "Unknown",
+      "events": {
+        "sign_in": "Signed in",
+        "sign_out": "Signed out",
+        "refused": "Sign-in refused",
+        "failed": "Sign-in failed"
+      },
+      "pages": "Sign-in history pages",
+      "previous": "Previous",
+      "next": "Next"
     }
+  },
+  "previous-sign-in": {
+    "notice": "You last signed in on {time}.",
+    "review": "Review your sign-in history"
   },
   "auth": {
     "administrator": "Administrator",

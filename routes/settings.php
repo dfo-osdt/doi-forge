@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Settings\AccountSecurityController;
 use App\Http\Controllers\Settings\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -10,4 +11,6 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
 
     Route::inertia('settings/appearance', 'settings/Appearance')->name('appearance.edit');
+
+    Route::get('settings/account-security', [AccountSecurityController::class, 'show'])->name('account-security.show');
 });

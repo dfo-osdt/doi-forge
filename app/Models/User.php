@@ -10,6 +10,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -25,6 +26,16 @@ class User extends Authenticatable
      * @var string
      */
     protected $rememberTokenName = '';
+
+    /**
+     * The User's records in the sign-in log.
+     *
+     * @return HasMany<SignInEvent, $this>
+     */
+    public function signInEvents(): HasMany
+    {
+        return $this->hasMany(SignInEvent::class);
+    }
 
     /**
      * @return Attribute<string, never>

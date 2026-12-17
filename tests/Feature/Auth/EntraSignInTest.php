@@ -7,55 +7,10 @@ use GuzzleHttp\Psr7\Request as GuzzleRequest;
 use GuzzleHttp\Psr7\Response as GuzzleResponse;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\InvalidStateException;
-use SocialiteProviders\Microsoft\MicrosoftUser as SocialiteUser;
-
-const INSTITUTION_TENANT_ID = '6b1f4e2a-0c3d-4e5f-8a9b-1c2d3e4f5a6b';
 
 beforeEach(function (): void {
-    config([
-        'services.microsoft.tenant' => INSTITUTION_TENANT_ID,
-        'services.microsoft.allow_guests' => false,
-    ]);
+    configureEntraTenant();
 });
-
-/**
- * Fakes the Socialite `microsoft` driver returning an Entra user as the provider builds it:
- * the Graph `/me` response as raw data, and an ID token holding the tenant ID.
- *
- * @param  array<string, mixed>  $graph
- */
-function fakeEntraUser(array $graph = [], string $tenantId = INSTITUTION_TENANT_ID): SocialiteUser
-{
-    $graph = [
-        'id' => '0f9d8c7b-6a5e-4d3c-2b1a-0f9e8d7c6b5a',
-        'displayName' => 'Jane Doe',
-        'givenName' => 'Jane',
-        'surname' => 'Doe',
-        'mail' => 'jane.doe@example.org',
-        'userPrincipalName' => 'jane.doe@example.org',
-        'preferredLanguage' => null,
-        'userType' => 'Member',
-        ...$graph,
-    ];
-
-    $unsignedIdToken = implode('.', [
-        base64_encode('{"alg":"none"}'),
-        rtrim(strtr(base64_encode((string) json_encode(['tid' => $tenantId, 'oid' => $graph['id']])), '+/', '-_'), '='),
-        '',
-    ]);
-
-    $user = (new SocialiteUser)->setRaw($graph)->map([
-        'id' => $graph['id'],
-        'name' => $graph['displayName'],
-        'email' => $graph['userPrincipalName'],
-        'mail' => $graph['mail'],
-    ]);
-    $user->setAccessTokenResponseBody(['access_token' => 'graph-token', 'id_token' => $unsignedIdToken]);
-
-    Socialite::fake('microsoft', $user);
-
-    return $user;
-}
 
 test('a first sign-in creates the User from Entra and lands on the dashboard', function (): void {
     $this->travelTo('2026-12-17 09:30:00');

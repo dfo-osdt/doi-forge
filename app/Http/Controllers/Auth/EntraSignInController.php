@@ -2,27 +2,34 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\SignInRefusalReason;
 use App\Enums\SupportedLocale;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\Auth\EntraIdentityProvider;
 use App\Services\Auth\ProviderIdentity;
+use App\Services\Auth\SignInLog;
+use Carbon\CarbonImmutable;
 use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Inertia\Inertia;
 use Laravel\Socialite\Two\InvalidStateException;
 use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirectResponse;
 
 /**
  * Sign-in through Microsoft Entra ID (design.md §11.1, ADR-0014). Every refusal shows
- * the same generic message; the reason is logged only.
+ * the same generic message; the reason is recorded only in the sign-in log.
  */
 class EntraSignInController extends Controller
 {
-    public function __construct(private readonly EntraIdentityProvider $entra) {}
+    public function __construct(
+        private readonly EntraIdentityProvider $entra,
+        private readonly SignInLog $signInLog,
+    ) {}
 
     /**
      * Send the person to Entra to sign in.
@@ -46,6 +53,7 @@ class EntraSignInController extends Controller
                 'error' => $request->string('error')->toString(),
                 'error_description' => $request->string('error_description')->toString(),
             ]);
+            $this->signInLog->refused(SignInRefusalReason::EntraError);
 
             return $this->backToSignIn(__('auth.entra-error'));
         }
@@ -53,21 +61,22 @@ class EntraSignInController extends Controller
         try {
             $identity = $this->entra->identity();
         } catch (InvalidStateException) {
-            Log::notice('Sign-in refused: invalid or expired OAuth state.');
+            $this->signInLog->refused(SignInRefusalReason::ExpiredState);
 
             return $this->backToSignIn(__('auth.expired'));
         } catch (GuzzleException $exception) {
             Log::warning('Entra token exchange or Graph call failed at sign-in.', ['exception' => $exception->getMessage()]);
+            $this->signInLog->refused(SignInRefusalReason::EntraError);
 
             return $this->backToSignIn(__('auth.entra-error'));
         }
 
         if (! $this->isInstitutionTenant($identity->tenantId)) {
-            return $this->refuse($identity, 'wrong tenant');
+            return $this->refuse(SignInRefusalReason::WrongTenant, $identity);
         }
 
         if ($identity->isGuest && ! config('services.microsoft.allow_guests')) {
-            return $this->refuse($identity, 'guest account');
+            return $this->refuse(SignInRefusalReason::GuestAccount, $identity);
         }
 
         $user = User::query()->firstOrNew([
@@ -76,7 +85,7 @@ class EntraSignInController extends Controller
         ]);
 
         if ($user->exists && ! $user->active) {
-            return $this->refuse($identity, 'deactivated User');
+            return $this->refuse(SignInRefusalReason::DeactivatedUser, $identity, $user);
         }
 
         $user->fill([
@@ -89,12 +98,18 @@ class EntraSignInController extends Controller
         try {
             $user->forceFill(['last_signed_in_at' => now()])->save();
         } catch (UniqueConstraintViolationException) {
-            return $this->refuse($identity, 'email already belongs to another User');
+            return $this->refuse(SignInRefusalReason::EmailHeldByAnotherUser, $identity, $user->exists ? $user : null);
         }
 
         Auth::guard('web')->login($user);
 
         $request->session()->regenerate();
+
+        $previousSignInAt = $this->signInLog->signedIn($user);
+
+        if ($previousSignInAt instanceof CarbonImmutable) {
+            Inertia::flash('previousSignInAt', $previousSignInAt->toIso8601String());
+        }
 
         return redirect()->intended(route('dashboard'));
     }
@@ -126,9 +141,9 @@ class EntraSignInController extends Controller
             && strcasecmp($tenantId, $institutionTenantId) === 0;
     }
 
-    private function refuse(ProviderIdentity $identity, string $reason): RedirectResponse
+    private function refuse(SignInRefusalReason $reason, ProviderIdentity $identity, ?User $user = null): RedirectResponse
     {
-        Log::notice("Sign-in refused: {$reason}.", ['provider_id' => $identity->providerId]);
+        $this->signInLog->refused($reason, $user, $identity);
 
         return $this->backToSignIn(__('auth.refused'));
     }
