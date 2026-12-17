@@ -5,6 +5,7 @@ export default antfu({
   vue: true,
   ignores: [
     '*.md',
+    'docs/**',
     'resources/ts/actions/**',
     'resources/ts/routes/**',
     'resources/ts/wayfinder/**',
