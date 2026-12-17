@@ -22,8 +22,8 @@
       "title": "Connectez-vous à DOI Forge",
       "description": "Connectez-vous avec le compte de votre organisation",
       "head": "Connexion",
-      "sign-in-as": "Se connecter en tant que… (développement local seulement)",
-      "unavailable": "La connexion n'est pas encore disponible."
+      "sign-in-with-microsoft": "Se connecter avec Microsoft",
+      "sign-in-as": "Se connecter en tant que… (développement local seulement)"
     },
     "signed-out": {
       "title": "Vous êtes déconnecté",

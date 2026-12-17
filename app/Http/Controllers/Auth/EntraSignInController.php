@@ -1,0 +1,140 @@
+<?php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Enums\SupportedLocale;
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Services\Auth\EntraIdentityProvider;
+use App\Services\Auth\ProviderIdentity;
+use GuzzleHttp\Exception\GuzzleException;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Laravel\Socialite\Two\InvalidStateException;
+use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirectResponse;
+
+/**
+ * Sign-in through Microsoft Entra ID (design.md §11.1, ADR-0014). Every refusal shows
+ * the same generic message; the reason is logged only.
+ */
+class EntraSignInController extends Controller
+{
+    public function __construct(private readonly EntraIdentityProvider $entra) {}
+
+    /**
+     * Send the person to Entra to sign in.
+     */
+    public function redirect(): SymfonyRedirectResponse
+    {
+        return $this->entra->redirect();
+    }
+
+    /**
+     * Sign in the person Entra sent back, or send them back to the sign-in page.
+     */
+    public function callback(Request $request): RedirectResponse
+    {
+        if (Auth::guard('web')->check()) {
+            return redirect()->intended(route('dashboard'));
+        }
+
+        if ($request->has('error')) {
+            Log::notice('Entra returned an error at sign-in.', [
+                'error' => $request->string('error')->toString(),
+                'error_description' => $request->string('error_description')->toString(),
+            ]);
+
+            return $this->backToSignIn(__('auth.entra-error'));
+        }
+
+        try {
+            $identity = $this->entra->identity();
+        } catch (InvalidStateException) {
+            Log::notice('Sign-in refused: invalid or expired OAuth state.');
+
+            return $this->backToSignIn(__('auth.expired'));
+        } catch (GuzzleException $exception) {
+            Log::warning('Entra token exchange or Graph call failed at sign-in.', ['exception' => $exception->getMessage()]);
+
+            return $this->backToSignIn(__('auth.entra-error'));
+        }
+
+        if (! $this->isInstitutionTenant($identity->tenantId)) {
+            return $this->refuse($identity, 'wrong tenant');
+        }
+
+        if ($identity->isGuest && ! config('services.azure.allow_guests')) {
+            return $this->refuse($identity, 'guest account');
+        }
+
+        $user = User::query()->firstOrNew([
+            'auth_provider' => $identity->provider,
+            'auth_provider_id' => $identity->providerId,
+        ]);
+
+        if ($user->exists && ! $user->active) {
+            return $this->refuse($identity, 'deactivated User');
+        }
+
+        $user->fill([
+            'first_name' => $identity->givenName,
+            'last_name' => $identity->surname,
+            'email' => $identity->email,
+            ...($user->exists ? [] : ['locale' => $this->newUserLocale($identity, $request)]),
+        ]);
+
+        try {
+            $user->forceFill(['last_signed_in_at' => now()])->save();
+        } catch (UniqueConstraintViolationException) {
+            return $this->refuse($identity, 'email already belongs to another User');
+        }
+
+        Auth::guard('web')->login($user);
+
+        $request->session()->regenerate();
+
+        return redirect()->intended(route('dashboard'));
+    }
+
+    /**
+     * A new User's language: the provider's preferred language if DOI Forge supports
+     * it, otherwise the browser's, otherwise the app default.
+     */
+    private function newUserLocale(ProviderIdentity $identity, Request $request): SupportedLocale
+    {
+        $browserLocales = array_map(SupportedLocale::fromLanguageTag(...), $request->getLanguages());
+
+        return SupportedLocale::fromLanguageTag($identity->preferredLanguage)
+            ?? array_find($browserLocales, fn (?SupportedLocale $locale): bool => $locale instanceof SupportedLocale)
+            ?? SupportedLocale::from(config('app.locale'));
+    }
+
+    /**
+     * Whether the person belongs to the configured tenant. Fails closed: with no tenant
+     * configured, or none in the ID token, nobody signs in.
+     */
+    private function isInstitutionTenant(?string $tenantId): bool
+    {
+        $institutionTenantId = config('services.azure.tenant');
+
+        return is_string($institutionTenantId)
+            && $institutionTenantId !== ''
+            && $tenantId !== null
+            && strcasecmp($tenantId, $institutionTenantId) === 0;
+    }
+
+    private function refuse(ProviderIdentity $identity, string $reason): RedirectResponse
+    {
+        Log::notice("Sign-in refused: {$reason}.", ['provider_id' => $identity->providerId]);
+
+        return $this->backToSignIn(__('auth.refused'));
+    }
+
+    private function backToSignIn(string $message): RedirectResponse
+    {
+        return to_route('login')->withErrors(['user' => $message]);
+    }
+}
