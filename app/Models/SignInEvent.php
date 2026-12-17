@@ -8,6 +8,7 @@ use App\Enums\AuthProvider;
 use App\Enums\SignInEventType;
 use App\Enums\SignInOutcome;
 use App\Enums\SignInRefusalReason;
+use Carbon\CarbonImmutable;
 use Database\Factories\SignInEventFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,6 +18,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * One record in the sign-in log: a sign-in, refusal or sign-out DOI Forge handled
  * (design.md §11.5). Written once by SignInLog and never updated.
+ *
+ * @property int $id
+ * @property int|null $user_id
+ * @property AuthProvider|null $auth_provider
+ * @property string|null $auth_provider_id
+ * @property SignInEventType $event
+ * @property SignInOutcome $outcome
+ * @property SignInRefusalReason|null $reason
+ * @property string|null $ip_address
+ * @property string|null $user_agent
+ * @property CarbonImmutable $created_at
  */
 #[Fillable(['user_id', 'auth_provider', 'auth_provider_id', 'event', 'outcome', 'reason', 'ip_address', 'user_agent'])]
 class SignInEvent extends Model

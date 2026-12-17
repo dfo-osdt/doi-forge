@@ -9,6 +9,26 @@
   "language": {
     "label": "Langue"
   },
+  "time-ago": {
+    "ago": "il y a {0}",
+    "day": "jour | jours",
+    "hour": "heure | heures",
+    "in": "dans {0}",
+    "just-now": "à l'instant",
+    "last-month": "le mois dernier",
+    "last-week": "la semaine dernière",
+    "last-year": "l'année dernière",
+    "minute": "minute | minutes",
+    "month": "mois | mois",
+    "next-month": "le mois prochain",
+    "next-week": "la semaine prochaine",
+    "next-year": "l'année prochaine",
+    "second": "seconde | secondes",
+    "tomorrow": "demain",
+    "week": "semaine | semaines",
+    "year": "an | ans",
+    "yesterday": "hier"
+  },
   "welcome": {
     "dashboard": "Tableau de bord",
     "tagline": "Gouvernance des DOI pour les institutions de recherche.",
@@ -44,17 +64,22 @@
       "event": "Événement",
       "ip-address": "Adresse IP",
       "browser": "Navigateur",
+      "browser-on-platform": "{browser} sur {platform}",
       "unknown": "Inconnu",
       "events": {
         "sign_in": "Connexion",
         "sign_out": "Déconnexion",
         "refused": "Connexion refusée",
         "failed": "Échec de la connexion"
-      },
-      "pages": "Pages de l'historique des connexions",
-      "previous": "Précédente",
-      "next": "Suivante"
+      }
     }
+  },
+  "data-table": {
+    "pages": "Pages",
+    "page": "Page {page}",
+    "previous": "Précédente",
+    "next": "Suivante",
+    "more-pages": "Autres pages"
   },
   "previous-sign-in": {
     "notice": "Votre dernière connexion remonte au {time}.",
