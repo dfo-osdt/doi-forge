@@ -4,23 +4,27 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\AuthProvider;
 use App\Enums\SupportedLocale;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Laravel\Fortify\TwoFactorAuthenticatable;
 
-#[Fillable(['first_name', 'last_name', 'email', 'password', 'locale'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Fillable(['first_name', 'last_name', 'email', 'locale', 'auth_provider', 'auth_provider_id'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, TwoFactorAuthenticatable;
+    use HasFactory, Notifiable;
+
+    /**
+     * DOI Forge has no remember-me cookie: every session ends at sign-out or expiry.
+     *
+     * @var string
+     */
+    protected $rememberTokenName = '';
 
     /**
      * @return Attribute<string, never>
@@ -41,10 +45,10 @@ class User extends Authenticatable
     {
         return [
             'active' => 'boolean',
-            'email_verified_at' => 'datetime',
+            'auth_provider' => AuthProvider::class,
+            'is_administrator' => 'boolean',
+            'last_signed_in_at' => 'datetime',
             'locale' => SupportedLocale::class,
-            'password' => 'hashed',
-            'two_factor_confirmed_at' => 'datetime',
         ];
     }
 }

@@ -1,4 +1,4 @@
-import type { Auth } from '@/types/auth'
+import type { Auth, LocalSignInUser } from '@/types/auth'
 
 // Extend ImportMeta interface for Vite...
 declare module 'vite/client' {
@@ -20,6 +20,7 @@ declare module '@inertiajs/core' {
       locale: string
       auth: Auth
       sidebarOpen: boolean
+      localSignInUsers: LocalSignInUser[] | null
       [key: string]: unknown
     }
   }

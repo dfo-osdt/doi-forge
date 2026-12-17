@@ -2,8 +2,9 @@
 import type { AcceptableValue } from 'reka-ui'
 import type { User } from '@/types'
 import { Link, router, usePage } from '@inertiajs/vue3'
-import { Globe, LogOut, Settings } from '@lucide/vue'
+import { Globe, LogOut, Settings, Users } from '@lucide/vue'
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { update as updateLocale } from '@/actions/App/Http/Controllers/LocaleController'
 import {
   DropdownMenuGroup,
@@ -18,16 +19,27 @@ import {
 } from '@/components/ui/dropdown-menu'
 import UserInfo from '@/components/UserInfo.vue'
 import { logout } from '@/routes'
+import { switchTo } from '@/routes/local'
 import { edit } from '@/routes/profile'
 
 interface Props {
   user: User
 }
 
-defineProps<Props>()
+const props = defineProps<Props>()
+
+const { t } = useI18n()
 
 const page = usePage()
 const currentLocale = computed(() => page.props.locale)
+const switchableUsers = computed(() =>
+  page.props.localSignInUsers?.filter(other => other.id !== props.user.id) ?? null,
+)
+
+function switchToUser(userId: number) {
+  router.flushAll()
+  router.visit(switchTo(userId))
+}
 
 const locales = [
   { value: 'en', label: 'English' },
@@ -72,6 +84,24 @@ function handleLogout() {
         </DropdownMenuRadioGroup>
       </DropdownMenuSubContent>
     </DropdownMenuSub>
+    <DropdownMenuSub v-if="switchableUsers">
+      <DropdownMenuSubTrigger data-test="switch-to">
+        <Users class="mr-2 h-4 w-4" />
+        {{ t('auth.switch-to') }}
+      </DropdownMenuSubTrigger>
+      <DropdownMenuSubContent>
+        <DropdownMenuItem
+          v-for="other in switchableUsers"
+          :key="other.id"
+          :disabled="!other.active"
+          @select="switchToUser(other.id)"
+        >
+          {{ other.name }}
+          <span v-if="other.is_administrator" class="ml-auto text-xs text-muted-foreground">{{ t('auth.administrator') }}</span>
+          <span v-else-if="!other.active" class="ml-auto text-xs text-muted-foreground">{{ t('auth.deactivated') }}</span>
+        </DropdownMenuItem>
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
   </DropdownMenuGroup>
   <DropdownMenuSeparator />
   <DropdownMenuItem :as-child="true">
@@ -83,7 +113,7 @@ function handleLogout() {
       @click="handleLogout"
     >
       <LogOut class="mr-2 h-4 w-4" />
-      Log out
+      Sign out
     </Link>
   </DropdownMenuItem>
 </template>

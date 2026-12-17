@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { BreadcrumbItem } from '@/types'
-import { Form, Head, Link, usePage } from '@inertiajs/vue3'
+import { Form, Head, usePage } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController'
 import Heading from '@/components/Heading.vue'
@@ -8,23 +8,27 @@ import InputError from '@/components/InputError.vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import AppLayout from '@/layouts/AppLayout.vue'
 import SettingsLayout from '@/layouts/settings/Layout.vue'
 import { edit } from '@/routes/profile'
-import { send } from '@/routes/verification'
-
-interface Props {
-  mustVerifyEmail: boolean
-  status?: string
-}
-
-defineProps<Props>()
 
 const breadcrumbItems: BreadcrumbItem[] = [
   {
     title: 'Profile settings',
     href: edit(),
   },
+]
+
+const locales = [
+  { value: 'en', label: 'English' },
+  { value: 'fr', label: 'Français' },
 ]
 
 const page = usePage()
@@ -44,8 +48,29 @@ const user = computed(() => page.props.auth.user)
         <Heading
           variant="small"
           title="Profile information"
-          description="Update your name and email address."
+          description="Your name and email come from your organization's directory."
         />
+
+        <div class="grid gap-2">
+          <Label for="name">Name</Label>
+          <Input
+            id="name"
+            class="mt-1 block w-full"
+            :model-value="`${user.first_name} ${user.last_name}`"
+            readonly
+          />
+        </div>
+
+        <div class="grid gap-2">
+          <Label for="email">Email address</Label>
+          <Input
+            id="email"
+            type="email"
+            class="mt-1 block w-full"
+            :model-value="user.email"
+            readonly
+          />
+        </div>
 
         <Form
           v-slot="{ errors, processing, recentlySuccessful }"
@@ -53,67 +78,18 @@ const user = computed(() => page.props.auth.user)
           class="space-y-6"
         >
           <div class="grid gap-2">
-            <Label for="first_name">First name</Label>
-            <Input
-              id="first_name"
-              class="mt-1 block w-full"
-              name="first_name"
-              :default-value="user.first_name"
-              required
-              autocomplete="given-name"
-              placeholder="First name"
-            />
-            <InputError class="mt-2" :message="errors.first_name" />
-          </div>
-
-          <div class="grid gap-2">
-            <Label for="last_name">Last name</Label>
-            <Input
-              id="last_name"
-              class="mt-1 block w-full"
-              name="last_name"
-              :default-value="user.last_name"
-              required
-              autocomplete="family-name"
-              placeholder="Last name"
-            />
-            <InputError class="mt-2" :message="errors.last_name" />
-          </div>
-
-          <div class="grid gap-2">
-            <Label for="email">Email address</Label>
-            <Input
-              id="email"
-              type="email"
-              class="mt-1 block w-full"
-              name="email"
-              :default-value="user.email"
-              required
-              autocomplete="username"
-              placeholder="Email address"
-            />
-            <InputError class="mt-2" :message="errors.email" />
-          </div>
-
-          <div v-if="mustVerifyEmail && !user.email_verified_at">
-            <p class="-mt-4 text-sm text-muted-foreground">
-              Your email address is unverified.
-              <Link
-                :href="send()"
-                as="button"
-                class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
-              >
-                Click here to resend the verification email.
-              </Link>
-            </p>
-
-            <div
-              v-if="status === 'verification-link-sent'"
-              class="mt-2 text-sm font-medium text-green-600"
-            >
-              A new verification link has been sent to your email
-              address.
-            </div>
+            <Label for="locale">Language</Label>
+            <Select name="locale" :default-value="user.locale">
+              <SelectTrigger id="locale" class="mt-1 w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="locale in locales" :key="locale.value" :value="locale.value">
+                  {{ locale.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            <InputError class="mt-2" :message="errors.locale" />
           </div>
 
           <div class="flex items-center gap-4">
