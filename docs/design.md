@@ -158,6 +158,7 @@ Every page and component meets WCAG 2.2 Level AA, in English and in French. Inte
 - **Forms.** Every field has a programmatic label. Validation errors are linked to their field (`aria-describedby`, `aria-invalid`) and announced, and the DOI form's autosave status is announced through a live region.
 - **Language.** The page's `lang` attribute follows the active locale, and content in the other language, such as a French title on an English page, carries its own `lang`.
 - **Visual.** Text and interface contrast meet AA in both light and dark appearance, information is never conveyed by colour alone, and layouts reflow at 320 CSS pixels and 200% zoom.
+- **Enforcement.** `eslint-plugin-vuejs-accessibility` checks templates at lint time, and `tests/Browser/AccessibilityTest.php` runs axe-core on every page in light and dark appearance (signed-in pages in English and French too); a new page is added to that test. Keyboard flow, focus order and screen reader output still need a manual check.
 
 ### 3.4 What DOI Forge Persists
 

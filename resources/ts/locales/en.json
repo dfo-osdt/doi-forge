@@ -1,9 +1,13 @@
 {
   "log-in": "Sign in",
   "appearance": {
+    "label": "Appearance",
     "light": "Light",
     "dark": "Dark",
     "system": "System"
+  },
+  "language": {
+    "label": "Language"
   },
   "welcome": {
     "dashboard": "Dashboard",

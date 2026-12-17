@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { AcceptableValue } from 'reka-ui'
 import type { Appearance } from '@/types'
+import { useI18n } from 'vue-i18n'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,6 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useAppearance } from '@/composables/useAppearance'
 
+const { t } = useI18n()
 const { appearance, activeIcon, options, updateAppearance } = useAppearance()
 
 // reka-ui types the radio group's payload as the non-generic `AcceptableValue`,
@@ -22,6 +24,7 @@ function selectAppearance(value: AcceptableValue) {
 <template>
   <DropdownMenu>
     <DropdownMenuTrigger
+      :aria-label="t('appearance.label')"
       class="inline-flex items-center justify-center rounded-sm border border-transparent p-1.5 text-sm text-muted-foreground hover:border-border hover:text-foreground"
     >
       <component :is="activeIcon" class="size-4" />
