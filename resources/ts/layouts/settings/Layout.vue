@@ -16,11 +16,11 @@ const { t } = useI18n()
 
 const sidebarNavItems = computed<NavItem[]>(() => [
   {
-    title: 'Profile',
+    title: t('settings.profile.nav'),
     href: editProfile(),
   },
   {
-    title: 'Appearance',
+    title: t('appearance.label'),
     href: editAppearance(),
   },
   {
@@ -35,15 +35,15 @@ const { isCurrentOrParentUrl } = useCurrentUrl()
 <template>
   <div class="px-4 py-6">
     <Heading
-      title="Settings"
-      description="Manage your profile and account settings"
+      :title="t('settings.head')"
+      :description="t('settings.description')"
     />
 
     <div class="flex flex-col lg:flex-row lg:space-x-12">
       <aside class="w-full max-w-xl lg:w-48">
         <nav
           class="flex flex-col space-y-1 space-x-0"
-          aria-label="Settings"
+          :aria-label="t('settings.head')"
         >
           <Button
             v-for="item in sidebarNavItems"

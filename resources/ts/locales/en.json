@@ -15,7 +15,14 @@
     "description": "Multi-user access control, approval workflows, and a complete audit trail — built on DataCite."
   },
   "settings": {
+    "head": "Settings",
+    "description": "Manage your profile, appearance and account security.",
+    "appearance": {
+      "head": "Appearance settings",
+      "description": "Choose how DOI Forge looks on this device."
+    },
     "profile": {
+      "nav": "Profile",
       "head": "Profile settings",
       "title": "Profile information",
       "description": "Your name and email come from your organization's Microsoft account. Changes made there appear here the next time you sign in.",
