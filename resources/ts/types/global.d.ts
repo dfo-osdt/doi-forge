@@ -23,6 +23,10 @@ declare module '@inertiajs/core' {
       localSignInUsers: LocalSignInUser[] | null
       [key: string]: unknown
     }
+    flashDataType: {
+      /** When the User last signed in before this sign-in, as ISO 8601 (AC-09). */
+      previousSignInAt?: string
+    }
   }
 }
 

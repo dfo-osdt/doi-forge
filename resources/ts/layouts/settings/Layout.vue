@@ -1,15 +1,20 @@
 <script setup lang="ts">
 import type { NavItem } from '@/types'
 import { Link } from '@inertiajs/vue3'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import Heading from '@/components/Heading.vue'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { useCurrentUrl } from '@/composables/useCurrentUrl'
 import { toUrl } from '@/lib/utils'
+import { show as showAccountSecurity } from '@/routes/account-security'
 import { edit as editAppearance } from '@/routes/appearance'
 import { edit as editProfile } from '@/routes/profile'
 
-const sidebarNavItems: NavItem[] = [
+const { t } = useI18n()
+
+const sidebarNavItems = computed<NavItem[]>(() => [
   {
     title: 'Profile',
     href: editProfile(),
@@ -18,7 +23,11 @@ const sidebarNavItems: NavItem[] = [
     title: 'Appearance',
     href: editAppearance(),
   },
-]
+  {
+    title: t('settings.account-security.head'),
+    href: showAccountSecurity(),
+  },
+])
 
 const { isCurrentOrParentUrl } = useCurrentUrl()
 </script>

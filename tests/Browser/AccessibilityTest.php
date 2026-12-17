@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\SignInEvent;
 use App\Models\User;
 
 /*
@@ -27,7 +28,11 @@ test('guest pages have no accessibility issues', function (string $routeName, bo
 ])->with('appearances');
 
 test('signed-in pages have no accessibility issues', function (string $routeName, string $locale, bool $isDark): void {
-    $this->actingAs(User::factory()->create(['locale' => $locale]));
+    $user = User::factory()->create(['locale' => $locale]);
+    SignInEvent::factory()->for($user)->create();
+    SignInEvent::factory()->for($user)->signOut()->create();
+    SignInEvent::factory()->for($user)->refused()->create();
+    $this->actingAs($user);
 
     $page = visit(route($routeName));
 
@@ -40,7 +45,27 @@ test('signed-in pages have no accessibility issues', function (string $routeName
     'dashboard' => ['dashboard'],
     'profile settings' => ['profile.edit'],
     'appearance settings' => ['appearance.edit'],
+    'account security settings' => ['account-security.show'],
 ])->with([
+    'English' => ['en'],
+    'French' => ['fr'],
+])->with('appearances');
+
+test('the previous sign-in notice has no accessibility issues', function (string $locale, bool $isDark): void {
+    $user = User::factory()->create(['first_name' => 'Ada', 'last_name' => 'Lovelace', 'locale' => $locale]);
+    SignInEvent::factory()->for($user)->create(['created_at' => '2026-12-10 14:05:00']);
+
+    $page = visit(route('login'));
+
+    if ($isDark) {
+        $page->inDarkMode();
+    }
+
+    $page->click('Ada Lovelace')
+        ->assertPresent('[data-test="previous-sign-in"]')
+        ->assertNoJavaScriptErrors()
+        ->assertNoAccessibilityIssues();
+})->with([
     'English' => ['en'],
     'French' => ['fr'],
 ])->with('appearances');

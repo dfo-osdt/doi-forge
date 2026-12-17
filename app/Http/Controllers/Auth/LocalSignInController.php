@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\SignInRefusalReason;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Auth\SignInLog;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
 
 /**
  * Passwordless sign-in for development and tests. Its routes are registered only in
@@ -14,6 +18,8 @@ use Illuminate\Support\Facades\Auth;
  */
 class LocalSignInController extends Controller
 {
+    public function __construct(private readonly SignInLog $signInLog) {}
+
     /**
      * Sign in as the chosen User from the sign-in page.
      */
@@ -33,6 +39,8 @@ class LocalSignInController extends Controller
     private function signIn(Request $request, User $user): RedirectResponse
     {
         if (! $user->active) {
+            $this->signInLog->refused(SignInRefusalReason::DeactivatedUser, $user);
+
             return back()->withErrors(['user' => __('auth.refused')]);
         }
 
@@ -41,6 +49,12 @@ class LocalSignInController extends Controller
         $request->session()->regenerate();
 
         $user->forceFill(['last_signed_in_at' => now()])->save();
+
+        $previousSignInAt = $this->signInLog->signedIn($user);
+
+        if ($previousSignInAt instanceof CarbonImmutable) {
+            Inertia::flash('previousSignInAt', $previousSignInAt->toIso8601String());
+        }
 
         return to_route('dashboard');
     }

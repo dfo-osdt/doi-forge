@@ -23,7 +23,35 @@
       "email": "Adresse courriel",
       "save": "Enregistrer",
       "saved": "Enregistré."
+    },
+    "account-security": {
+      "head": "Sécurité du compte",
+      "access-title": "Accès actuel",
+      "access-description": "Ce que vous pouvez faire dans DOI Forge.",
+      "administrator": "Administrateur : vous avez accès à tout, dans tous les dépôts.",
+      "not-administrator": "Vous n'êtes pas administrateur.",
+      "history-title": "Historique des connexions",
+      "history-description": "Chacune de vos connexions et déconnexions, de la plus récente à la plus ancienne. Si vous n'en reconnaissez pas une, communiquez avec le soutien.",
+      "history-empty": "Aucune connexion enregistrée pour l'instant.",
+      "when": "Date et heure",
+      "event": "Événement",
+      "ip-address": "Adresse IP",
+      "browser": "Navigateur",
+      "unknown": "Inconnu",
+      "events": {
+        "sign_in": "Connexion",
+        "sign_out": "Déconnexion",
+        "refused": "Connexion refusée",
+        "failed": "Échec de la connexion"
+      },
+      "pages": "Pages de l'historique des connexions",
+      "previous": "Précédente",
+      "next": "Suivante"
     }
+  },
+  "previous-sign-in": {
+    "notice": "Votre dernière connexion remonte au {time}.",
+    "review": "Consulter l'historique des connexions"
   },
   "auth": {
     "administrator": "Administrateur",
