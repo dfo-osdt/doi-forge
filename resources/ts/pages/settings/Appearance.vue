@@ -1,34 +1,38 @@
 <script setup lang="ts">
 import type { BreadcrumbItem } from '@/types'
 import { Head } from '@inertiajs/vue3'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import AppearanceTabs from '@/components/AppearanceTabs.vue'
 import Heading from '@/components/Heading.vue'
 import AppLayout from '@/layouts/AppLayout.vue'
 import SettingsLayout from '@/layouts/settings/Layout.vue'
 import { edit } from '@/routes/appearance'
 
-const breadcrumbItems: BreadcrumbItem[] = [
+const { t } = useI18n()
+
+const breadcrumbItems = computed<BreadcrumbItem[]>(() => [
   {
-    title: 'Appearance settings',
+    title: t('settings.appearance.head'),
     href: edit(),
   },
-]
+])
 </script>
 
 <template>
   <AppLayout :breadcrumbs="breadcrumbItems">
-    <Head title="Appearance settings" />
+    <Head :title="t('settings.appearance.head')" />
 
     <h1 class="sr-only">
-      Appearance settings
+      {{ t('settings.appearance.head') }}
     </h1>
 
     <SettingsLayout>
       <div class="space-y-6">
         <Heading
           variant="small"
-          title="Appearance settings"
-          description="Update your account's appearance settings"
+          :title="t('settings.appearance.head')"
+          :description="t('settings.appearance.description')"
         />
         <AppearanceTabs />
       </div>
