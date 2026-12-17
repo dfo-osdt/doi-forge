@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Services\Auth;
 
 use App\Enums\AuthProvider;
+use GuzzleHttp\Exception\GuzzleException;
 use Laravel\Socialite\Contracts\Provider;
 use Laravel\Socialite\Facades\Socialite;
-use Laravel\Socialite\Two\AbstractProvider;
 use Laravel\Socialite\Two\InvalidStateException;
 use Laravel\Socialite\Two\User as OAuth2User;
 use SocialiteProviders\Manager\OAuth2\User as SocialiteProvidersUser;
@@ -21,28 +21,27 @@ use UnexpectedValueException;
 class EntraIdentityProvider
 {
     /**
-     * Send the person to Entra to sign in. `openid` adds the ID token that carries the
-     * tenant ID.
+     * Send the person to Entra to sign in. The driver's default scopes include
+     * `openid`, which adds the ID token that carries the tenant ID.
      */
     public function redirect(): RedirectResponse
     {
-        /** @var AbstractProvider $driver */
-        $driver = $this->driver();
-
-        return $driver->scopes(['openid'])->redirect();
+        return $this->driver()->redirect();
     }
 
     /**
      * The person Entra sent back.
      *
-     * @throws InvalidStateException when the OAuth state is missing, expired or does not match
+     * @throws InvalidStateException when the OAuth state is missing, expired or does not
+     *                               match, or the ID token fails validation
+     * @throws GuzzleException when the token exchange or the Graph call fails
      */
     public function identity(): ProviderIdentity
     {
         $user = $this->driver()->user();
 
         if (! $user instanceof OAuth2User) {
-            throw new UnexpectedValueException('The azure driver must return an OAuth 2 user.');
+            throw new UnexpectedValueException('The microsoft driver must return an OAuth 2 user.');
         }
 
         /** @var array<string, mixed> $graph */
@@ -63,7 +62,7 @@ class EntraIdentityProvider
 
     private function driver(): Provider
     {
-        return Socialite::driver('azure');
+        return Socialite::driver('microsoft');
     }
 
     /**
@@ -95,9 +94,9 @@ class EntraIdentityProvider
     }
 
     /**
-     * The `tid` claim of the ID token. The token comes straight from Entra's token
-     * endpoint over TLS in exchange for the authorization code and client secret, so
-     * its signature is not checked again (OpenID Connect Core §3.1.3.7).
+     * The `tid` claim of the ID token. The driver has already checked the token's
+     * signature, issuer, audience and expiry while loading the user, and throws
+     * InvalidStateException when any check fails (`validate_id_token` is on).
      */
     private function tenantId(OAuth2User $user): ?string
     {
