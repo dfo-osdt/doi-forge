@@ -34,6 +34,7 @@ Dedicated repository platforms (Dataverse, DSpace, Zenodo etc.) solve this probl
 - Be designed with security audit and Authority to Operate (ATO) requirements in mind
 - Be easily deployable as a self-hosted open source application
 - Support fully bilingual interfaces (English and French built-in, extensible to other languages)
+- Meet WCAG 2.2 Level AA and follow WAI-ARIA across the whole interface
 
 ### 1.3 Non-Goals
 
@@ -146,6 +147,17 @@ The Vue form holds DataCite-shaped data natively — `titles`, `creators`, `desc
 **Profile initialises, Vue owns:**
 
 When a user starts a new DOI, the profile's `data` (a `DoiData` DTO) seeds the form. From that point the user owns the data entirely. Vue components handle their own DataCite structure (`CreatorFieldGroup.vue`, `TitleField.vue`, `RelatedItemsSection.vue` etc.). Sections present in the seed data appear in the form; sections absent are hidden by default. No dynamic renderer, no field definition system.
+
+**Accessibility:**
+
+Every page and component meets WCAG 2.2 Level AA, in English and in French. Interactive widgets follow WAI-ARIA and the patterns of the WAI-ARIA Authoring Practices Guide:
+
+- **Native first.** Native HTML elements are used wherever they exist (`<button>`, `<a>`, `<label>`, `<fieldset>`, landmarks); ARIA is added only where HTML has no equivalent, never to restate native semantics.
+- **Components.** shadcn-vue is built on Reka UI, whose primitives (dialog, dropdown menu, select, tooltip etc.) implement the APG patterns, including roles, states, focus management and keyboard interaction. Custom components follow the same patterns, and changes to the shadcn-vue copies must not remove that behaviour.
+- **Keyboard.** Everything works with the keyboard alone, in a logical order, with a visible focus indicator. Dialogs trap and return focus.
+- **Forms.** Every field has a programmatic label. Validation errors are linked to their field (`aria-describedby`, `aria-invalid`) and announced, and the DOI form's autosave status is announced through a live region.
+- **Language.** The page's `lang` attribute follows the active locale, and content in the other language, such as a French title on an English page, carries its own `lang`.
+- **Visual.** Text and interface contrast meet AA in both light and dark appearance, information is never conveyed by colour alone, and layouts reflow at 320 CSS pixels and 200% zoom.
 
 ### 3.4 What DOI Forge Persists
 
