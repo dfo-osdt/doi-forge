@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Data\Auth\AuthData;
+use App\Data\Auth\IdleSignOutData;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
@@ -44,6 +45,7 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'locale' => fn () => App::getLocale(),
             'auth' => AuthData::fromUser($request->user()),
+            'idleSignOut' => $request->user() instanceof User ? IdleSignOutData::fromConfig() : null,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'localSignInUsers' => Route::has('local.sign-in-as') ? $this->localSignInUsers(...) : null,
         ];

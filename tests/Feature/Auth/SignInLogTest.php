@@ -95,3 +95,18 @@ test('AU-02 records sign-outs', function (): void {
         ->user_agent->toBe('Mozilla/5.0 (Windows NT 10.0) Firefox/146.0')
         ->created_at->toDateTimeString()->toBe('2026-12-17 09:30:00');
 });
+
+test('AU-02 records idle sign-outs as their own event', function (): void {
+    $user = User::factory()->create(['auth_provider_id' => SIGN_IN_OBJECT_ID]);
+
+    $this->actingAs($user)->post(route('logout'), ['idle' => true]);
+
+    expect(SignInEvent::query()->sole())
+        ->user_id->toBe($user->id)
+        ->auth_provider_id->toBe(SIGN_IN_OBJECT_ID)
+        ->event->toBe(SignInEventType::IdleSignOut)
+        ->outcome->toBe(SignInOutcome::Succeeded)
+        ->reason->toBeNull()
+        ->ip_address->toBe('203.0.113.7')
+        ->created_at->toDateTimeString()->toBe('2026-12-17 09:30:00');
+});

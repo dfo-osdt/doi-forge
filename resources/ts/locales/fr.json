@@ -69,6 +69,7 @@
       "events": {
         "sign_in": "Connexion",
         "sign_out": "Déconnexion",
+        "idle_sign_out": "Déconnexion après inactivité",
         "refused": "Connexion refusée",
         "failed": "Échec de la connexion"
       }
@@ -85,6 +86,12 @@
     "notice": "Votre dernière connexion remonte au {time}.",
     "review": "Consulter l'historique des connexions"
   },
+  "idle-sign-out": {
+    "title": "Êtes-vous toujours là?",
+    "description": "Vous êtes inactif depuis un moment. Pour votre sécurité, vous serez déconnecté dans {time}.",
+    "stay-signed-in": "Rester connecté",
+    "sign-out": "Se déconnecter maintenant"
+  },
   "auth": {
     "administrator": "Administrateur",
     "deactivated": "Désactivé",
@@ -99,6 +106,7 @@
     "signed-out": {
       "title": "Vous êtes déconnecté",
       "description": "Votre session DOI Forge est terminée.",
+      "idle-description": "Vous avez été déconnecté pour cause d'inactivité. Votre session DOI Forge est terminée.",
       "head": "Déconnecté",
       "sign-in-again": "Se reconnecter"
     }

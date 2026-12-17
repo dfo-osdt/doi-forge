@@ -53,6 +53,14 @@ final readonly class SignInLog
         $this->record(SignInEventType::SignOut, SignInOutcome::Succeeded, user: $user);
     }
 
+    /**
+     * Record a sign-out by the idle timer after a period of inactivity (AC-12).
+     */
+    public function idleSignedOut(User $user): void
+    {
+        $this->record(SignInEventType::IdleSignOut, SignInOutcome::Succeeded, user: $user);
+    }
+
     private function record(
         SignInEventType $event,
         SignInOutcome $outcome,

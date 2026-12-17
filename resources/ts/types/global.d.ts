@@ -19,6 +19,7 @@ declare module '@inertiajs/core' {
       name: string
       locale: string
       auth: App.Data.Auth.AuthData
+      idleSignOut: App.Data.Auth.IdleSignOutData | null
       sidebarOpen: boolean
       localSignInUsers: LocalSignInUser[] | null
       [key: string]: unknown
@@ -26,6 +27,8 @@ declare module '@inertiajs/core' {
     flashDataType: {
       /** When the User last signed in before this sign-in, as ISO 8601 (AC-09). */
       previousSignInAt?: string
+      /** Set when the idle timer signed the User out after inactivity (AC-12). */
+      idleSignOut?: boolean
     }
   }
 }

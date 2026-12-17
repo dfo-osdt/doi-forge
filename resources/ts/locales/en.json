@@ -69,6 +69,7 @@
       "events": {
         "sign_in": "Signed in",
         "sign_out": "Signed out",
+        "idle_sign_out": "Signed out after inactivity",
         "refused": "Sign-in refused",
         "failed": "Sign-in failed"
       }
@@ -85,6 +86,12 @@
     "notice": "You last signed in on {time}.",
     "review": "Review your sign-in history"
   },
+  "idle-sign-out": {
+    "title": "Are you still there?",
+    "description": "You haven't been active for a while. For your security, you'll be signed out in {time}.",
+    "stay-signed-in": "Stay signed in",
+    "sign-out": "Sign out now"
+  },
   "auth": {
     "administrator": "Administrator",
     "deactivated": "Deactivated",
@@ -99,6 +106,7 @@
     "signed-out": {
       "title": "You're signed out",
       "description": "Your DOI Forge session has ended.",
+      "idle-description": "You were signed out because you were inactive. Your DOI Forge session has ended.",
       "head": "Signed out",
       "sign-in-again": "Sign in again"
     }
