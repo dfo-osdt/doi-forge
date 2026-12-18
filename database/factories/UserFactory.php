@@ -50,6 +50,16 @@ class UserFactory extends Factory
     }
 
     /**
+     * Indicate that the User was added from the directory by another User.
+     */
+    public function addedBy(User $addedBy): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'added_by_id' => $addedBy->id,
+        ]);
+    }
+
+    /**
      * Indicate that the User was added from the directory and has never signed in.
      */
     public function neverSignedIn(): static
