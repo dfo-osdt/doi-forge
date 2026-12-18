@@ -1,4 +1,5 @@
-import type { LocalSignInUser } from '@/types/auth'
+// A module, so the declarations below augment these packages instead of replacing them.
+export {}
 
 // Extend ImportMeta interface for Vite...
 declare module 'vite/client' {
@@ -21,7 +22,7 @@ declare module '@inertiajs/core' {
       auth: App.Data.Auth.AuthData
       idleSignOut: App.Data.Auth.IdleSignOutData | null
       sidebarOpen: boolean
-      localSignInUsers: LocalSignInUser[] | null
+      localSignInUsers: App.Data.Auth.LocalSignInUserData[] | null
       [key: string]: unknown
     }
     flashDataType: {

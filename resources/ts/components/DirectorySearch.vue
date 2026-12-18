@@ -22,7 +22,7 @@ type DirectoryPerson = App.Data.Administration.DirectoryPersonData
  */
 const { t } = useI18n()
 
-const http = useHttp<{ search: string }, { people: DirectoryPerson[] }>({ search: '' })
+const http = useHttp<{ search: string }, App.Data.Administration.DirectorySearchResultData>({ search: '' })
 const people = ref<DirectoryPerson[] | null>(null)
 const isUnavailable = ref(false)
 
