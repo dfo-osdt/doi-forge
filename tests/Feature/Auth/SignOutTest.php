@@ -1,7 +1,9 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -16,6 +18,20 @@ test('SC-23 signing out invalidates the session and regenerates the CSRF token',
     $this->assertGuest();
     $response->assertSessionMissing('probe');
     expect(session()->token())->not->toBe($csrfToken);
+});
+
+test('SC-23 signing out destroys the signed-in session so its ID cannot be reused', function (): void {
+    config(['session.driver' => 'database']);
+    $user = User::factory()->create();
+    $signedInSessionId = Str::random(40);
+    DB::table('sessions')->insert(['id' => $signedInSessionId, 'user_id' => $user->id, 'payload' => '', 'last_activity' => now()->timestamp]);
+
+    $this->actingAs($user)
+        ->withCookie(config('session.cookie'), $signedInSessionId)
+        ->post(route('logout'));
+
+    expect(DB::table('sessions')->where('id', $signedInSessionId)->exists())->toBeFalse()
+        ->and(session()->getId())->not->toBe($signedInSessionId);
 });
 
 test('AC-12 the sign-out page confirms the session ended', function (): void {
