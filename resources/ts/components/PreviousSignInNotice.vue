@@ -10,7 +10,7 @@ import { show as showAccountSecurity } from '@/routes/account-security'
 
 /*
  * After signing in, tells the User when they last signed in, so they can spot a
- * sign-in that was not theirs (AC-09). It shows on the page the sign-in lands on only.
+ * sign-in that was not theirs. It shows on the page the sign-in lands on only.
  */
 const { t } = useI18n()
 const formatDateTime = useFormatDateTime()

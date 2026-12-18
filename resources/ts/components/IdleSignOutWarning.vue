@@ -15,7 +15,7 @@ import { useIdleSignOut } from '@/composables/useIdleSignOut'
 import { login, logout } from '@/routes'
 
 /*
- * The idle timer of the authenticated layout (design.md §11.5, AC-12): warns the User
+ * The idle timer of the authenticated layout: warns the User
  * after a period of inactivity, and signs them out of DOI Forge, not Entra, if they
  * don't choose to stay signed in.
  */

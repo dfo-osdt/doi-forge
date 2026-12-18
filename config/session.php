@@ -42,8 +42,9 @@ return [
     |--------------------------------------------------------------------------
     |
     | After this many minutes without activity in the browser, the User is
-    | warned, and after the warning minutes they are signed out (design.md
-    | §11.5, AC-12). The lifetime above still ends a session left behind by
+    | warned, and after the warning minutes they are signed out, so an
+    | unattended screen doesn't stay signed in. The lifetime above still ends a
+    | session left behind by
     | a closed browser or a lost connection. Fractions of a minute are
     | allowed so tests can run in seconds.
     |

@@ -10,7 +10,7 @@ type AccountChange = App.Data.Administration.AccountChangeData
 
 /*
  * The changes made to a User's account, from the `account` activity log, with who made
- * each one (AU-10). A change with no causer was made on the server.
+ * each one. A change with no causer was made on the server.
  */
 defineProps<{
   accountChanges: AccountChange[]

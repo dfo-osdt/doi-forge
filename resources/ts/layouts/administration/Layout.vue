@@ -13,7 +13,7 @@ import { index as usersIndex } from '@/routes/administration/users'
 import { index as horizon } from '@/routes/horizon'
 
 /*
- * The Administration section, for Administrators only (design.md §5.1). Horizon is its
+ * The Administration section, for Administrators only. Horizon is its
  * own app, so its link leaves DOI Forge's pages.
  */
 const { t } = useI18n()

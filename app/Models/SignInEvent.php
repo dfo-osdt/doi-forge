@@ -16,8 +16,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * One record in the sign-in log: a sign-in, refusal or sign-out DOI Forge handled
- * (design.md §11.5). Written once by SignInLog and never updated.
+ * One record in the sign-in log: a sign-in, refusal or sign-out DOI Forge handled.
+ * Written once by SignInLog and never updated.
  *
  * @property int $id
  * @property int|null $user_id

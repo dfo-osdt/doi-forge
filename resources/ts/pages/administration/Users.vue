@@ -24,7 +24,7 @@ type UserSummary = App.Data.Administration.UserSummaryData
 type UserFilters = App.Data.Administration.UserFiltersData
 
 /*
- * The Users index, which Administrators use for the six-month account review (AC-02):
+ * The Users index, which Administrators use for the six-month account review:
  * each User's access, last sign-in, and when and by whom they were added. The CSV
  * export keeps the current search and filters, so the review can be filed as evidence.
  */

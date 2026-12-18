@@ -11,8 +11,9 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
 /**
- * Makes the first Administrator from the server, after that person has signed in once
- * (design.md §5.1). Administrators grant it to others from the Administration section.
+ * Makes the first Administrator from the server, after that person has signed in once,
+ * so DOI Forge can be set up without a back door. Administrators grant it to others
+ * from the Administration section.
  */
 #[Signature('users:make-administrator {email : The email of a User who has signed in to DOI Forge}')]
 #[Description('Make an existing User an Administrator')]

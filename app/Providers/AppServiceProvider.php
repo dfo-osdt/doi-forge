@@ -31,8 +31,7 @@ class AppServiceProvider extends ServiceProvider
 
     /**
      * The fake directory only in `testing`, and in `local` unless the Entra variables
-     * are set; Graph everywhere else, so no deployed environment can search fake people
-     * (design.md §11.3, CM-07).
+     * are set; Graph everywhere else, so no deployed environment can search fake people.
      */
     protected function registerDirectory(): void
     {
@@ -75,7 +74,7 @@ class AppServiceProvider extends ServiceProvider
 
     /**
      * Administrators reach the Administration section and its monitoring tools. The gate
-     * grants nothing else: Administrator has no approving rights (AC-05), so there is
+     * grants nothing else: Administrator has no approving rights, so there is
      * no Gate::before for Administrators.
      */
     protected function configureAdministration(): void
@@ -84,7 +83,8 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Register the Socialite `microsoft` driver and rate limit the sign-in routes (AC-07).
+     * Register the Socialite `microsoft` driver and rate limit the sign-in routes, so they
+     * can't be hammered. Password lockout itself is Entra's job.
      * Before sign-in the IP address is the only key, and staff behind one
      * institutional exit address share it, so the limit leaves room for them.
      * Password guessing is limited inside Entra.

@@ -8,7 +8,7 @@ return [
     |--------------------------------------------------------------------------
     |
     | Every refused sign-in shows the same generic message; the actual reason is
-    | recorded only in the sign-in log (design.md §11.1).
+    | recorded only in the sign-in log, so a refusal never reveals account details.
     |
     */
 

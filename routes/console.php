@@ -10,7 +10,7 @@ Artisan::command('inspire', function () {
 
 /*
 | Account events are kept for five years and DOI events for good (config/activitylog.php,
-| CleanExpiredActivityLogAction, AU-11). Without --force the command
+| CleanExpiredActivityLogAction). Without --force the command
 | waits for a confirmation in production that a scheduled run never gives.
 */
 Schedule::command('activitylog:clean --force')->weekly();

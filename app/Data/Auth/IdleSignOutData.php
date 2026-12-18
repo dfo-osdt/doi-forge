@@ -11,7 +11,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 /**
  * The shared `idleSignOut` prop: how long the signed-in User may be inactive before
  * the idle timer warns them, and how long the warning lasts before it signs them
- * out (design.md §11.5, AC-12).
+ * out.
  */
 #[MapName(SnakeCaseMapper::class)]
 class IdleSignOutData extends Data

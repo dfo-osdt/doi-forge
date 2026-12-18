@@ -13,7 +13,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
  * The search and filters on the Users index, which the account review CSV export
- * keeps (design.md §11.5, AC-02). Filters combine: each one narrows the list.
+ * keeps. Filters combine: each one narrows the list.
  */
 #[MapName(SnakeCaseMapper::class)]
 class UserFiltersData extends Data

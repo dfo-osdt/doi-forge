@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /*
 | The account review CSV an Administrator files as evidence of the six-month account
-| review (design.md §11.5, AC-02). Its columns match the Users index.
+| review. Its columns match the Users index.
 */
 
 return [
@@ -22,7 +22,7 @@ return [
     ],
 
     /*
-    | Adding a person from the institution's directory (design.md §11.2).
+    | Adding a person from the institution's directory.
     */
     'directory' => [
         'unavailable' => "The directory can't be searched right now. Try again later.",

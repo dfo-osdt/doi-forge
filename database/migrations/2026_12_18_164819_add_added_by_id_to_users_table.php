@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Who added a User, for the account review (design.md §11.5, AC-02). Null for a User
+ * Who added a User, for the account review. Null for a User
  * created at their own first sign-in.
  */
 return new class extends Migration

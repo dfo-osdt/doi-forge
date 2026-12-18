@@ -10,7 +10,7 @@ use Spatie\Activitylog\Exceptions\InvalidConfiguration;
 use Spatie\Activitylog\Support\Config;
 
 /**
- * Cleans only the logs that expire, listed in `activitylog.expiring_logs` (AU-11). Every
+ * Cleans only the logs that expire, listed in `activitylog.expiring_logs`. Every
  * other log is kept for good, whatever `activitylog:clean` is asked: DOI events are the
  * chain of accountability for DOIs, which never go away.
  */

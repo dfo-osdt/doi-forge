@@ -1,8 +1,8 @@
 <?php
 
 /*
-| The Administration section, gated to Administrators (design.md §5.1). Administrator
-| gives no approving rights: those come only from the Approver Role (AC-05).
+| The Administration section, gated to Administrators. Administrator gives no
+| approving rights: those come only from the Approver Role.
 */
 
 use App\Http\Controllers\Administration\AccountReviewExportController;

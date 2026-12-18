@@ -13,7 +13,8 @@ use Spatie\LaravelData\PaginatedDataCollection;
 class AccountSecurityController extends Controller
 {
     /**
-     * Show the signed-in User their own sign-in history and current access (AC-09).
+     * Show the signed-in User their own sign-in history and current access, so they
+     * notice a sign-in or an access change that wasn't theirs.
      */
     public function show(Request $request): Response
     {

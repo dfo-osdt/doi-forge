@@ -10,13 +10,13 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Exports the Users index as the account review CSV (AC-02).
+ * Exports the Users index as the account review CSV.
  */
 class AccountReviewExportController extends Controller
 {
     /**
      * Stream the Users index as CSV, with its search and filters, so an Administrator can
-     * file the six-month account review as evidence (design.md §11.5, AC-02). The file
+     * file the six-month account review as evidence. The file
      * starts with a byte order mark so Excel reads it as UTF-8 and French accents survive.
      */
     public function __invoke(Request $request): StreamedResponse

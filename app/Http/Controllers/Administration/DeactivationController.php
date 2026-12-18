@@ -11,14 +11,14 @@ use Illuminate\Support\Facades\Gate;
 
 /**
  * Deactivates and reactivates Users. Users are never deleted, because the accountability
- * chain refers to them (design.md §4.4).
+ * chain of every DOI they acted on must keep pointing at a real User.
  */
 class DeactivationController extends Controller
 {
     public function __construct(private readonly AccountChanges $accountChanges) {}
 
     /**
-     * Deactivate the User and end their open sessions (AC-03).
+     * Deactivate the User and end their open sessions, so their access stops at once.
      */
     public function store(Request $request, User $user): RedirectResponse
     {
