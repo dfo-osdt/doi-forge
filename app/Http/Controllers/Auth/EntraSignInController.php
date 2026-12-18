@@ -21,8 +21,9 @@ use Laravel\Socialite\Two\InvalidStateException;
 use Symfony\Component\HttpFoundation\RedirectResponse as SymfonyRedirectResponse;
 
 /**
- * Sign-in through Microsoft Entra ID (design.md §11.1, ADR-0014). Every refusal shows
- * the same generic message; the reason is recorded only in the sign-in log.
+ * Sign-in through Microsoft Entra ID (ADR-0014). Every refusal shows the same generic
+ * message, so it never reveals account details; the reason is recorded only in the
+ * sign-in log.
  */
 class EntraSignInController extends Controller
 {

@@ -8,7 +8,7 @@ use App\Enums\AuthProvider;
 use Illuminate\Support\Str;
 
 /**
- * The directory used in `local` and `testing` instead of Graph (design.md §11.3). It
+ * The directory used in `local` and `testing` instead of Graph. It
  * holds the people DevelopmentUserSeeder makes Users, with the same object IDs, and
  * some people who aren't Users yet.
  */

@@ -11,8 +11,9 @@ import { dataTableColumnHelper } from '@/lib/dataTable'
 type SignIn = App.Data.Auth.SignInEventData
 
 /*
- * A User's sign-in history (AC-09): what happened, when, from which browser and IP
- * address. The User's own history never shows refusal reasons (IA-06); only the
+ * A User's sign-in history: what happened, when, from which browser and IP
+ * address. The User's own history never shows refusal reasons, so a refusal never
+ * reveals account details; only the
  * Administration section shows them, with `showReason`.
  */
 const props = withDefaults(defineProps<{

@@ -19,7 +19,7 @@ use Spatie\LaravelData\PaginatedDataCollection;
 class UserController extends Controller
 {
     /**
-     * List Users by name for the account review (AC-02), finding them by any part of their
+     * List Users by name for the account review, finding them by any part of their
      * name or email and filtering by their access and whether they've signed in.
      */
     public function index(Request $request): Response

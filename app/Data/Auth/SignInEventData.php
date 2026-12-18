@@ -19,8 +19,8 @@ use Spatie\LaravelData\Transformers\DateTimeInterfaceTransformer;
 
 /**
  * One record of a User's sign-in history. On their own Account security page the person
- * sees only the generic outcome (IA-06); the refusal reason is left out unless included,
- * and only the Administration section includes it.
+ * sees only the generic outcome, so a refusal never reveals account details; the refusal
+ * reason is left out unless included, and only the Administration section includes it.
  */
 #[MapName(SnakeCaseMapper::class)]
 class SignInEventData extends Data

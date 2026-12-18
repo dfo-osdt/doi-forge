@@ -6,8 +6,8 @@ namespace App\Services\Directory;
 
 /**
  * The institution's directory of people, searched to add someone who has never signed
- * in (design.md §11.2, ADR-0014). Graph in deployed environments; a fake in `local`
- * and `testing`.
+ * in (ADR-0014). Graph in deployed environments; a fake in `testing`, and in `local`
+ * unless it is connected to a development app registration.
  */
 interface Directory
 {

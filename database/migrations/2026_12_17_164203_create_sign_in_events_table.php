@@ -5,8 +5,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * The sign-in log: every sign-in, refusal and sign-out DOI Forge handles (design.md §11.5,
- * AU-02, AU-03). Records are written once and never updated.
+ * The sign-in log: every sign-in, refusal and sign-out DOI Forge handles. Records are
+ * written once and never updated.
  */
 return new class extends Migration
 {

@@ -19,7 +19,7 @@ use Saloon\Http\Request;
 use Saloon\Http\Response;
 
 /**
- * The institution's Entra directory, read through Microsoft Graph (design.md §11.2).
+ * The institution's Entra directory, read through Microsoft Graph.
  */
 final readonly class GraphDirectory implements Directory
 {

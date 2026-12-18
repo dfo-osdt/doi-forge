@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace App\Enums;
 
 /**
- * A change to a User's account, recorded in the `account` activity log with who made it
- * (design.md §11.5, AU-10, AU-12).
+ * A change to a User's account, recorded in the `account` activity log with who made it.
  */
 enum AccountEvent: string
 {

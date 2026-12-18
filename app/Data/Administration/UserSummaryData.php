@@ -14,7 +14,7 @@ use Spatie\LaravelData\Transformers\DateTimeInterfaceTransformer;
 
 /**
  * One row of the Users index, the list Administrators use for the six-month account
- * review (design.md §11.5, AC-02). Roles per Repository are added once Roles exist.
+ * review. Roles per Repository are added once Roles exist.
  */
 #[MapName(SnakeCaseMapper::class)]
 class UserSummaryData extends Data

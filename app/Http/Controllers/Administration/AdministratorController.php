@@ -10,7 +10,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * Grants and removes Administrator. Administrator gives no approving rights (AC-05).
+ * Grants and removes Administrator. Administrator gives no approving rights, so
+ * administering DOI Forge and approving DOIs stay separate duties.
  */
 class AdministratorController extends Controller
 {

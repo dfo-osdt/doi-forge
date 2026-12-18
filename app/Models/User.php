@@ -29,7 +29,8 @@ class User extends Authenticatable
     protected $rememberTokenName = '';
 
     /**
-     * A new User is active and not an Administrator (AC-06), before as after it is saved.
+     * A new User is active and not an Administrator, before as after it is saved:
+     * Administrator is only ever granted explicitly.
      *
      * @var array<string, mixed>
      */

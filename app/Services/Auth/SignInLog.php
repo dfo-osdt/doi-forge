@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
 
 /**
  * Writes the sign-in log: who, when, from where, and the outcome and reason of every
- * sign-in, refusal and sign-out DOI Forge handles (design.md §11.5, AU-02, AU-03).
+ * sign-in, refusal and sign-out DOI Forge handles, so sign-in activity can be investigated.
  * Failed password attempts happen inside Entra and are only in Entra's logs.
  */
 final readonly class SignInLog
@@ -23,7 +23,7 @@ final readonly class SignInLog
 
     /**
      * Record a successful sign-in, and return when the User last signed in before it,
-     * or null for their first sign-in (AC-09).
+     * or null for their first sign-in, so they'd notice a sign-in that wasn't theirs.
      */
     public function signedIn(User $user): ?CarbonImmutable
     {
@@ -54,7 +54,7 @@ final readonly class SignInLog
     }
 
     /**
-     * Record a sign-out by the idle timer after a period of inactivity (AC-12).
+     * Record a sign-out by the idle timer after a period of inactivity.
      */
     public function idleSignedOut(User $user): void
     {

@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Log;
 
 /**
  * Finds people in the institution's directory and adds those who have never signed in
- * (design.md §11.2, ADR-0014). Adding creates the User straight away, with no
+ * (ADR-0014). Adding creates the User straight away, with no
  * invitation or pending state.
  */
 class DirectoryPersonController extends Controller
@@ -32,7 +32,8 @@ class DirectoryPersonController extends Controller
 
     /**
      * Search the directory by name or email, showing which people are already Users. A
-     * search shorter than 3 characters is refused (SI-10).
+     * search shorter than 3 characters is refused, so the directory can't be listed
+     * wholesale.
      */
     public function index(Request $request): JsonResponse
     {
@@ -62,7 +63,7 @@ class DirectoryPersonController extends Controller
     }
 
     /**
-     * Add the person as a User, recording who added them (AU-12). The person is read
+     * Add the person as a User, recording who added them. The person is read
      * again from the directory, so their name and email come from it, not the form. A
      * person who is already a User is shown instead of being added twice.
      */

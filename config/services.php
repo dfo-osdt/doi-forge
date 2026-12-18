@@ -29,7 +29,7 @@ return [
     ],
 
     /*
-    | Microsoft Entra ID sign-in (design.md §11.1). The tenant ID is both where Entra
+    | Microsoft Entra ID sign-in. The tenant ID is both where Entra
     | sends people to sign in and the only tenant DOI Forge accepts: it must be the
     | directory (tenant) GUID, not a domain, as it is compared with the ID token's
     | `tid` claim. Graph is also asked for userType, to recognize guest accounts.

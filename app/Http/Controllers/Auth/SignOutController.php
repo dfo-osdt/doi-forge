@@ -13,7 +13,8 @@ class SignOutController extends Controller
 {
     /**
      * End the User's DOI Forge session and show the sign-out confirmation page. The
-     * User's Entra session is left alone (AC-12). The idle timer sends `idle` when it
+     * User's Entra session is left alone, so signing out of DOI Forge doesn't sign them
+     * out of Microsoft 365. The idle timer sends `idle` when it
      * signs the User out after inactivity, and the page then says so.
      */
     public function __invoke(Request $request, SignInLog $signInLog): RedirectResponse

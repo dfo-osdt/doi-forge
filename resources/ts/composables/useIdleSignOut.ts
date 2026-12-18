@@ -36,7 +36,7 @@ export interface UseIdleSignOutReturn {
 }
 
 /**
- * The idle timer (design.md §11.5, AC-12): after `idle_seconds` without activity in any
+ * The idle timer: after `idle_seconds` without activity in any
  * tab it warns the User, and `warning_seconds` later one tab signs them out. While the
  * warning shows, only `restartIdleTimer` counts as activity, so a stray mouse movement
  * cannot dismiss it.

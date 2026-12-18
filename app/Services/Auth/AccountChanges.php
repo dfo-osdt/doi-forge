@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Changes a User's account and records each change, with who made it, in the `account`
- * activity log (design.md §11.5, AU-10, AU-12). Who may make a change is decided by
+ * activity log. Who may make a change is decided by
  * UserPolicy before these are called.
  */
 final readonly class AccountChanges
@@ -61,7 +61,8 @@ final readonly class AccountChanges
     }
 
     /**
-     * Deactivate the User and end their open sessions (AC-03). A session the session
+     * Deactivate the User and end their open sessions, so their access stops at once.
+     * A session the session
      * store can't list is signed out at its next request by EnsureUserIsActive.
      */
     public function deactivate(User $user, User $causer): void

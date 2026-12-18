@@ -16,8 +16,8 @@ type DirectoryPerson = App.Data.Administration.DirectoryPersonData
 
 /*
  * Finds people in the institution's directory, including colleagues who have never
- * signed in, and adds them as Users (design.md §11.2). The server refuses a search
- * shorter than 3 characters (SI-10) and reads the person again from the directory
+ * signed in, and adds them as Users. The server refuses a search
+ * shorter than 3 characters and reads the person again from the directory
  * before adding them.
  */
 const { t } = useI18n()

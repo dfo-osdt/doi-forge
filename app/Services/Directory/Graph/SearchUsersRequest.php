@@ -50,7 +50,7 @@ class SearchUsersRequest extends Request
 
     /**
      * Escape the backslashes and double quotes that would otherwise end the quoted
-     * search clause, so the input stays one term (SI-10).
+     * search clause, so the input stays one term and can't change the query.
      */
     private function escape(string $search): string
     {

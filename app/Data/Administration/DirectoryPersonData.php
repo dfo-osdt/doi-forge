@@ -11,7 +11,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
  * A person found in the directory search on the Users index, and whether they are
- * already a User (design.md §11.2).
+ * already a User.
  */
 #[MapName(SnakeCaseMapper::class)]
 class DirectoryPersonData extends Data

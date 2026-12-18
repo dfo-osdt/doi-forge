@@ -15,7 +15,7 @@ class UserPolicy
 {
     /**
      * Refuses every account action to anyone but an active Administrator. It never
-     * grants: Administrator gives no abilities beyond these (AC-05).
+     * grants: Administrator gives no abilities beyond these, and no approving rights.
      */
     public function before(User $actor): ?bool
     {

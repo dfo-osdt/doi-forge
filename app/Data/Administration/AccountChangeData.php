@@ -15,8 +15,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Spatie\LaravelData\Transformers\DateTimeInterfaceTransformer;
 
 /**
- * One change to a User's account from the `account` activity log, with who made it
- * (AU-10). The causer is null for a change made on the server with an artisan command.
+ * One change to a User's account from the `account` activity log, with who made it.
+ * The causer is null for a change made on the server with an artisan command.
  */
 #[MapName(SnakeCaseMapper::class)]
 class AccountChangeData extends Data

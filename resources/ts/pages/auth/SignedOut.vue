@@ -9,7 +9,7 @@ import { login } from '@/routes'
 const { t } = useI18n()
 const page = usePage()
 
-/** After an idle sign-out the page says the session ended because of inactivity (AC-12). */
+/** After an idle sign-out the page says the session ended because of inactivity. */
 const description = computed(() => page.flash.idleSignOut
   ? t('auth.signed-out.idle-description')
   : t('auth.signed-out.description'))

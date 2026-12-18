@@ -5,7 +5,7 @@ use App\Models\User;
 
 /*
 | Every page is checked with axe-core for WCAG and WAI-ARIA violations, in light and
-| dark appearance (docs/design.md §3.3). Signed-in pages are also checked in French.
+| dark appearance. Signed-in pages are also checked in French.
 */
 
 dataset('appearances', [

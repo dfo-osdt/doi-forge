@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Signs out a request from a session of a deactivated User, whatever session store
- * holds it (AC-03). Deactivation deletes database sessions; this catches the rest.
+ * holds it. Deactivation deletes database sessions; this catches the rest.
  */
 class EnsureUserIsActive
 {

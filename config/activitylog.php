@@ -14,7 +14,7 @@ return [
     /*
      * When the clean command is executed, activities older than the number of
      * days specified here are deleted from the expiring logs below: five years,
-     * for account reviews and investigations of who had access when (AU-11).
+     * for account reviews and investigations of who had access when.
      */
     'clean_after_days' => 1825,
 

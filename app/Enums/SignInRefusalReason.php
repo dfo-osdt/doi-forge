@@ -6,7 +6,7 @@ namespace App\Enums;
 
 /**
  * Why a sign-in did not let the person in. It is recorded in the sign-in log only: the
- * person sees a generic message (design.md §11.1).
+ * person sees a generic message, so a refusal never reveals account details.
  */
 enum SignInRefusalReason: string
 {

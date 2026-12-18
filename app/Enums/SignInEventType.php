@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Enums;
 
 /**
- * What a sign-in log record is about (design.md §11.5).
+ * What a sign-in log record is about.
  */
 enum SignInEventType: string
 {
