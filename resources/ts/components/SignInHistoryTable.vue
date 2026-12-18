@@ -11,12 +11,17 @@ import { dataTableColumnHelper } from '@/lib/dataTable'
 type SignIn = App.Data.Auth.SignInEventData
 
 /*
- * A User's own sign-in history (AC-09): what happened, when, from which browser and
- * IP address. Refusal reasons are never shown (IA-06).
+ * A User's sign-in history (AC-09): what happened, when, from which browser and IP
+ * address. The User's own history never shows refusal reasons (IA-06); only the
+ * Administration section shows them, with `showReason`.
  */
-defineProps<{
+const props = withDefaults(defineProps<{
   signIns: Spatie.LaravelData.PaginatedDataCollection<number, SignIn>
-}>()
+  /** Adds the refusal reason, for Administrators. */
+  showReason?: boolean
+}>(), {
+  showReason: false,
+})
 
 const { t } = useI18n()
 const column = dataTableColumnHelper<SignIn>()
@@ -69,6 +74,17 @@ const columns = computed<DataTableColumn<SignIn, any>[]>(() => [
       ])
     },
   }),
+  ...(props.showReason
+    ? [
+        column.display({
+          id: 'reason',
+          header: () => t('sign-in-reasons.reason'),
+          cell: ({ row }) => row.original.reason
+            ? t(`sign-in-reasons.${row.original.reason}`)
+            : '',
+        }),
+      ]
+    : []),
   column.accessor('created_at', {
     header: () => t('settings.account-security.when'),
     cell: ({ getValue }) => h(TimeStamp, {

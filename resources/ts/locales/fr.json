@@ -96,6 +96,30 @@
     },
     "horizon": "Files d'attente Horizon",
     "user": {
+      "details-title": "Renseignements de l'annuaire",
+      "details-description": "Tirés du compte organisationnel de l'utilisateur et mis à jour à chaque connexion.",
+      "identity-provider": "Fournisseur d'identité",
+      "providers": {
+        "entra": "Microsoft Entra ID"
+      },
+      "provider-id": "ID d'objet Entra",
+      "language": "Langue",
+      "languages": {
+        "en": "Anglais",
+        "fr": "Français"
+      },
+      "last-signed-in": "Dernière connexion",
+      "never-signed-in": "Jamais connecté",
+      "added": "Ajouté à DOI Forge",
+      "sign-ins-title": "Historique des connexions",
+      "sign-ins-description": "Chaque connexion, refus et déconnexion, de la plus récente à la plus ancienne. Le motif d'un refus n'est affiché qu'ici, jamais à l'utilisateur.",
+      "sign-ins-empty": "Aucune connexion enregistrée pour l'instant.",
+      "changes-title": "Modifications du compte",
+      "changes-description": "Modifications de l'accès de cet utilisateur, de la plus récente à la plus ancienne, avec leur auteur.",
+      "changes-empty": "Aucune modification de ce compte pour l'instant.",
+      "change": "Modification",
+      "changed-by": "Faite par",
+      "server": "Serveur DOI Forge (commande artisan)",
       "access-title": "Accès",
       "access-description": "L'accès administrateur ouvre la section Administration seulement. Il ne comprend aucun droit d'approbation : l'approbation des DOI exige le rôle d'approbateur dans un dépôt.",
       "administrator": "Administrateur",
@@ -113,6 +137,21 @@
       "deactivate": "Désactiver",
       "reactivate": "Réactiver"
     }
+  },
+  "sign-in-reasons": {
+    "reason": "Motif",
+    "wrong_tenant": "Compte d'une autre organisation",
+    "guest_account": "Compte invité",
+    "deactivated_user": "Utilisateur désactivé",
+    "email_held_by_another_user": "Courriel détenu par un autre utilisateur",
+    "entra_error": "Erreur de Microsoft Entra",
+    "expired_state": "Demande de connexion expirée"
+  },
+  "account-events": {
+    "administrator_granted": "Nommé administrateur",
+    "administrator_removed": "Accès administrateur retiré",
+    "user_deactivated": "Désactivé",
+    "user_reactivated": "Réactivé"
   },
   "data-table": {
     "pages": "Pages",

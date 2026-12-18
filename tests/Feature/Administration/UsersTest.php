@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\SignInRefusalReason;
+use App\Models\SignInEvent;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -51,9 +53,18 @@ test('the Administration section redirects to the Users index', function (): voi
     $response->assertRedirect(route('administration.users.index'));
 });
 
-test('an Administrator sees a User\'s page', function (): void {
+test('an Administrator sees a User\'s page with their directory details', function (): void {
     $administrator = User::factory()->administrator()->create();
-    $user = User::factory()->deactivated()->create(['first_name' => 'Grace', 'last_name' => 'Hopper', 'email' => 'grace@example.com']);
+    $this->travelTo('2026-06-01 10:00:00');
+    $user = User::factory()->deactivated()->create([
+        'first_name' => 'Grace',
+        'last_name' => 'Hopper',
+        'email' => 'grace@example.com',
+        'auth_provider_id' => '0f9d8c7b-6a5e-4d3c-2b1a-0f9e8d7c6b5a',
+        'locale' => 'fr',
+        'last_signed_in_at' => '2026-12-10 14:05:00',
+    ]);
+    $this->travelBack();
 
     $response = $this->actingAs($administrator)->get(route('administration.users.show', $user));
 
@@ -64,8 +75,71 @@ test('an Administrator sees a User\'s page', function (): void {
             'id' => $user->id,
             'name' => 'Grace Hopper',
             'email' => 'grace@example.com',
+            'auth_provider' => 'entra',
+            'auth_provider_id' => '0f9d8c7b-6a5e-4d3c-2b1a-0f9e8d7c6b5a',
+            'locale' => 'fr',
             'is_administrator' => false,
             'active' => false,
+            'last_signed_in_at' => '2026-12-10T14:05:00+00:00',
+            'created_at' => '2026-06-01T10:00:00+00:00',
+        ]));
+});
+
+test('a User who has never signed in has no last sign-in', function (): void {
+    $administrator = User::factory()->administrator()->create();
+    $user = User::factory()->neverSignedIn()->create();
+
+    $response = $this->actingAs($administrator)->get(route('administration.users.show', $user));
+
+    $response->assertInertia(fn (Assert $page): Assert => $page->where('user.last_signed_in_at', null));
+});
+
+test('the User page shows the User\'s sign-in history with refusal reasons', function (): void {
+    $administrator = User::factory()->administrator()->create();
+    $user = User::factory()->create();
+    SignInEvent::factory()->for($user)->create(['created_at' => '2026-12-10 14:05:00']);
+    SignInEvent::factory()->for($user)->refused()->create(['reason' => SignInRefusalReason::DeactivatedUser, 'created_at' => '2026-12-11 08:00:00']);
+    SignInEvent::factory()->for($administrator)->create();
+
+    $response = $this->actingAs($administrator)->get(route('administration.users.show', $user));
+
+    $response->assertInertia(fn (Assert $page): Assert => $page
+        ->has('signIns.data', 2)
+        ->where('signIns.data.0.outcome', 'refused')
+        ->where('signIns.data.0.reason', 'deactivated_user')
+        ->where('signIns.data.1.event', 'sign_in')
+        ->where('signIns.data.1.reason', null));
+});
+
+test('the User page shows 20 sign-ins a page', function (): void {
+    $administrator = User::factory()->administrator()->create();
+    $user = User::factory()->create();
+    SignInEvent::factory()->for($user)->count(21)->create();
+
+    $response = $this->actingAs($administrator)->get(route('administration.users.show', ['user' => $user, 'page' => 2]));
+
+    $response->assertInertia(fn (Assert $page): Assert => $page
+        ->has('signIns.data', 1)
+        ->where('signIns.meta.total', 21));
+});
+
+test('the User page shows the changes made to the User\'s account and who made them', function (): void {
+    $administrator = User::factory()->administrator()->create(['first_name' => 'Ada', 'last_name' => 'Lovelace']);
+    $user = User::factory()->create(['email' => 'grace@example.com']);
+    $otherUser = User::factory()->create();
+    $this->travelTo('2026-12-01 09:00:00');
+    $this->artisan('users:make-administrator', ['email' => 'grace@example.com']);
+    $this->travelTo('2026-12-02 09:00:00');
+    $this->actingAs($administrator)->delete(route('administration.users.administrator.destroy', $user));
+    $this->actingAs($administrator)->post(route('administration.users.deactivation.store', $otherUser));
+    $this->travelBack();
+
+    $response = $this->actingAs($administrator)->get(route('administration.users.show', $user));
+
+    $response->assertInertia(fn (Assert $page): Assert => $page
+        ->where('accountChanges', [
+            ['event' => 'administrator_removed', 'causer_name' => 'Ada Lovelace', 'created_at' => '2026-12-02T09:00:00+00:00'],
+            ['event' => 'administrator_granted', 'causer_name' => null, 'created_at' => '2026-12-01T09:00:00+00:00'],
         ]));
 });
 
