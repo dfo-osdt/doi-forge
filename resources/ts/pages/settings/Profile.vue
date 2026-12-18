@@ -109,7 +109,7 @@ const user = computed(() => page.props.auth.user)
             >
               <p
                 v-show="recentlySuccessful"
-                class="text-sm text-neutral-600"
+                class="text-sm text-muted-foreground"
               >
                 {{ t('settings.profile.saved') }}
               </p>

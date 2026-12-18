@@ -51,6 +51,21 @@ test('signed-in pages have no accessibility issues', function (string $routeName
     'French' => ['fr'],
 ])->with('appearances');
 
+test('the collapsed sidebar has no accessibility issues', function (bool $isDark): void {
+    $this->actingAs(User::factory()->administrator()->create(['locale' => 'en']));
+
+    $page = visit(route('dashboard'));
+
+    if ($isDark) {
+        $page->inDarkMode();
+    }
+
+    $page->click('[data-sidebar="trigger"]')
+        ->assertPresent('[data-state="collapsed"]')
+        ->assertNoJavaScriptErrors()
+        ->assertNoAccessibilityIssues();
+})->with('appearances');
+
 test('Administration pages have no accessibility issues', function (string $page, string $locale, bool $isDark): void {
     $administrator = User::factory()->administrator()->create(['locale' => $locale]);
     $user = User::factory()->create();

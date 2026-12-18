@@ -27,8 +27,10 @@ test('AC-12 warns before signing out an idle User', function (): void {
     $page->assertSee('Are you still there?')
         ->assertSee('Stay signed in')
         ->assertPathIs('/dashboard')
-        ->assertNoJavaScriptErrors()
-        ->assertNoAccessibilityIssues();
+        ->assertNoJavaScriptErrors();
+    // Wait for the dialog's fade-in: mid-animation, axe measures its colours half transparent.
+    $page->script('async () => { await Promise.all(document.getAnimations().map(animation => animation.finished)) }');
+    $page->assertNoAccessibilityIssues();
     expect(SignInEvent::query()->count())->toBe(0);
 });
 
