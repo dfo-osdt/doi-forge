@@ -55,7 +55,7 @@
       "head": "Account security",
       "access-title": "Current access",
       "access-description": "What you can do in DOI Forge.",
-      "administrator": "Administrator: you have access to everything, across all Repositories.",
+      "administrator": "Administrator: you manage Users and their access in the Administration section. Approving DOIs needs the Approver Role on a Repository.",
       "not-administrator": "You are not an Administrator.",
       "history-title": "Sign-in history",
       "history-description": "Every time you signed in or out, newest first. If you don't recognize one, contact support.",
@@ -73,6 +73,45 @@
         "refused": "Sign-in refused",
         "failed": "Sign-in failed"
       }
+    }
+  },
+  "navigation": {
+    "platform": "Platform",
+    "dashboard": "Dashboard",
+    "administration": "Administration"
+  },
+  "administration": {
+    "head": "Administration",
+    "description": "Manage Users and their access, and monitor DOI Forge.",
+    "users": {
+      "nav": "Users",
+      "head": "Users",
+      "description": "Find a User to change their Administrator access or deactivate them.",
+      "search-label": "Search Users",
+      "search-placeholder": "Name or email",
+      "search": "Search",
+      "name": "Name",
+      "email": "Email address",
+      "empty": "No Users found."
+    },
+    "horizon": "Horizon queues",
+    "user": {
+      "access-title": "Access",
+      "access-description": "Administrator gives access to the Administration section only. It includes no approving rights: approving DOIs needs the Approver Role on a Repository.",
+      "administrator": "Administrator",
+      "status": "Status",
+      "yes": "Yes",
+      "no": "No",
+      "active": "Active",
+      "deactivated": "Deactivated: they can't sign in.",
+      "own-account": "You can't remove your own Administrator access or deactivate yourself. Another Administrator can.",
+      "actions-title": "Account actions",
+      "actions-description": "Every change is recorded in the activity log with your name.",
+      "no-actions": "No account actions are available for this User.",
+      "grant-administrator": "Make Administrator",
+      "remove-administrator": "Remove Administrator",
+      "deactivate": "Deactivate",
+      "reactivate": "Reactivate"
     }
   },
   "data-table": {

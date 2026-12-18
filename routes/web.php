@@ -26,6 +26,7 @@ Route::middleware('auth')->group(function () {
 Route::patch('locale', [LocaleController::class, 'update'])->name('locale.update');
 
 require __DIR__.'/settings.php';
+require __DIR__.'/administration.php';
 
 if (app()->environment('local', 'testing')) {
     require __DIR__.'/local.php';

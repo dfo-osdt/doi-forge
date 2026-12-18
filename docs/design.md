@@ -822,7 +822,7 @@ A role is a named collection of permissions. Roles are independent, not a ladder
 | `approver`  | Per repository | Review, edit while pending approval, and approve or reject DOIs                                    |
 | `observer`  | Per repository | View all DOI records and activity on the repository                                                |
 
-Administrator is not a role: it is global access to everything (manage repositories, assign roles, issue API tokens, full backend access), held by a user rather than scoped to a repository. The first administrator is made on the server with `php artisan users:make-administrator {email}` after that person has signed in once; administrators grant it to others from the UI.
+Administrator is not a role: it is global access to manage repositories, assign roles, issue API tokens and reach the monitoring tools, held by a user rather than scoped to a repository. It includes no approving rights (§11.5). The first administrator is made on the server with `php artisan users:make-administrator {email}` after that person has signed in once; administrators grant it to others from the UI.
 
 A user can hold different roles on different repositories (e.g. approver on publications, editor on data), and several on one (e.g. editor and approver). New users get `submitter` on every active repository, and every user gets it on a newly added repository; an admin can remove it per user per repository. An approver may approve a DOI on which they are also a Requester: they are accountable for every DOI they approve.
 
@@ -1081,6 +1081,7 @@ These implement the ITSG-33 controls DOI Forge is assessed against (AC-07, AC-09
 - **Session.** A new session ID is issued at sign-in, and the session is invalidated at sign-out (SC-23). The session lifetime is 120 minutes. After 30 minutes idle the user is warned and can stay signed in; 2 minutes later they are signed out. Both durations are configurable.
 - **Sign-out.** Ends the DOI Forge session only, not the user's Entra session, and shows a page confirming the session ended, saying so specifically after an idle sign-out (AC-12).
 - **Account events.** Granting or removing Administrator, deactivating or reactivating a user, and adding a user from the directory are recorded in the Spatie activity log with who did it (AU-12).
+- **Administration section.** A section of the Inertia app, gated to administrators, not a separate panel. An administrator can neither remove their own Administrator access nor deactivate themselves, and DOI Forge refuses to leave itself without an active administrator. Horizon, and Pulse or Telescope if added, sit behind the same gate and are linked from the section.
 - **Account review.** Administrators get a user list for the six-month account review (AC-02): name, email, Administrator or not, deactivated or not, last sign-in, and when and by whom the user was added. Roles are added to the list once they exist. The list exports to CSV.
 - **Separation of duties.** Administrator does not include approving: an Administrator approves only where they hold the Approver role. Self-approval stays allowed under ADR-0011; the AC-05 evidence is that every approval names its Approver in the accountability chain.
 

@@ -55,7 +55,7 @@
       "head": "Sécurité du compte",
       "access-title": "Accès actuel",
       "access-description": "Ce que vous pouvez faire dans DOI Forge.",
-      "administrator": "Administrateur : vous avez accès à tout, dans tous les dépôts.",
+      "administrator": "Administrateur : vous gérez les utilisateurs et leurs accès dans la section Administration. L'approbation des DOI exige le rôle d'approbateur dans un dépôt.",
       "not-administrator": "Vous n'êtes pas administrateur.",
       "history-title": "Historique des connexions",
       "history-description": "Chacune de vos connexions et déconnexions, de la plus récente à la plus ancienne. Si vous n'en reconnaissez pas une, communiquez avec le soutien.",
@@ -73,6 +73,45 @@
         "refused": "Connexion refusée",
         "failed": "Échec de la connexion"
       }
+    }
+  },
+  "navigation": {
+    "platform": "Plateforme",
+    "dashboard": "Tableau de bord",
+    "administration": "Administration"
+  },
+  "administration": {
+    "head": "Administration",
+    "description": "Gérez les utilisateurs et leurs accès, et surveillez DOI Forge.",
+    "users": {
+      "nav": "Utilisateurs",
+      "head": "Utilisateurs",
+      "description": "Trouvez un utilisateur pour modifier son accès administrateur ou le désactiver.",
+      "search-label": "Rechercher des utilisateurs",
+      "search-placeholder": "Nom ou courriel",
+      "search": "Rechercher",
+      "name": "Nom",
+      "email": "Adresse courriel",
+      "empty": "Aucun utilisateur trouvé."
+    },
+    "horizon": "Files d'attente Horizon",
+    "user": {
+      "access-title": "Accès",
+      "access-description": "L'accès administrateur ouvre la section Administration seulement. Il ne comprend aucun droit d'approbation : l'approbation des DOI exige le rôle d'approbateur dans un dépôt.",
+      "administrator": "Administrateur",
+      "status": "Statut",
+      "yes": "Oui",
+      "no": "Non",
+      "active": "Actif",
+      "deactivated": "Désactivé : cette personne ne peut pas se connecter.",
+      "own-account": "Vous ne pouvez pas retirer votre propre accès administrateur ni vous désactiver. Un autre administrateur peut le faire.",
+      "actions-title": "Actions sur le compte",
+      "actions-description": "Chaque modification est consignée dans le journal d'activité avec votre nom.",
+      "no-actions": "Aucune action n'est possible sur le compte de cet utilisateur.",
+      "grant-administrator": "Nommer administrateur",
+      "remove-administrator": "Retirer l'accès administrateur",
+      "deactivate": "Désactiver",
+      "reactivate": "Réactiver"
     }
   },
   "data-table": {

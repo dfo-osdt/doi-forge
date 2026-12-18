@@ -2,12 +2,14 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use SocialiteProviders\Manager\SocialiteWasCalled;
@@ -30,6 +32,17 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureSignIn();
+        $this->configureAdministration();
+    }
+
+    /**
+     * Administrators reach the Administration section and its monitoring tools. The gate
+     * grants nothing else: Administrator has no approving rights (AC-05), so there is
+     * no Gate::before for Administrators.
+     */
+    protected function configureAdministration(): void
+    {
+        Gate::define('administer', fn (User $user): bool => $user->is_administrator);
     }
 
     /**

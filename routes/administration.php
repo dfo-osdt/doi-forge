@@ -1,0 +1,26 @@
+<?php
+
+/*
+| The Administration section, gated to Administrators (design.md §5.1). Administrator
+| gives no approving rights: those come only from the Approver Role (AC-05).
+*/
+
+use App\Http\Controllers\Administration\AdministratorController;
+use App\Http\Controllers\Administration\DeactivationController;
+use App\Http\Controllers\Administration\UserController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware(['auth', 'can:administer'])->prefix('administration')->group(function () {
+    Route::get('/', fn () => to_route('administration.users.index'))->name('administration');
+
+    Route::name('administration.')->group(function () {
+        Route::get('users', [UserController::class, 'index'])->name('users.index');
+        Route::get('users/{user}', [UserController::class, 'show'])->name('users.show');
+
+        Route::post('users/{user}/administrator', [AdministratorController::class, 'store'])->name('users.administrator.store');
+        Route::delete('users/{user}/administrator', [AdministratorController::class, 'destroy'])->name('users.administrator.destroy');
+
+        Route::post('users/{user}/deactivation', [DeactivationController::class, 'store'])->name('users.deactivation.store');
+        Route::delete('users/{user}/deactivation', [DeactivationController::class, 'destroy'])->name('users.deactivation.destroy');
+    });
+});

@@ -29,6 +29,15 @@ test('a first sign-in creates the User from Entra and lands on the dashboard', f
         ->and($user->last_signed_in_at->toDateTimeString())->toBe('2026-12-17 09:30:00');
 });
 
+test('AC-06 a new User is not an Administrator', function (): void {
+    fakeEntraUser();
+
+    $this->get(route('entra.callback'));
+
+    expect(User::query()->sole()->is_administrator)->toBeFalse();
+    $this->get(route('administration.users.index'))->assertForbidden();
+});
+
 test('signing in sends the User back to the page they were heading to', function (): void {
     fakeEntraUser();
 

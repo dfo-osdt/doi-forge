@@ -22,5 +22,6 @@ class UserData extends Data
         public string $lastName,
         public string $email,
         public SupportedLocale $locale,
+        public bool $isAdministrator,
     ) {}
 }

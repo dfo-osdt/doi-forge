@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import type { NavItem } from '@/types'
-import { Link } from '@inertiajs/vue3'
-import { BookOpen, LayoutGrid } from '@lucide/vue'
+import { Link, usePage } from '@inertiajs/vue3'
+import { BookOpen, LayoutGrid, ShieldCheck } from '@lucide/vue'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import AppLogo from '@/components/AppLogo.vue'
 import NavFooter from '@/components/NavFooter.vue'
 import NavMain from '@/components/NavMain.vue'
@@ -15,15 +17,28 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar'
-import { dashboard } from '@/routes'
+import { administration, dashboard } from '@/routes'
 
-const mainNavItems: NavItem[] = [
+const { t } = useI18n()
+const page = usePage()
+
+/** The Administration entry is shown only to Administrators; its routes refuse anyone else. */
+const mainNavItems = computed<NavItem[]>(() => [
   {
-    title: 'Dashboard',
+    title: t('navigation.dashboard'),
     href: dashboard(),
     icon: LayoutGrid,
   },
-]
+  ...(page.props.auth.user?.is_administrator
+    ? [
+        {
+          title: t('navigation.administration'),
+          href: administration(),
+          icon: ShieldCheck,
+        },
+      ]
+    : []),
+])
 
 const footerNavItems: NavItem[] = [
   {

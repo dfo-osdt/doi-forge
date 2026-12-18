@@ -4,7 +4,7 @@ use App\Models\User;
 use Inertia\Testing\AssertableInertia;
 use Inertia\Testing\AssertableInertia as Assert;
 
-test('the signed-in User is shared with only their id, name, email and locale', function (): void {
+test('the signed-in User is shared with only their id, name, email, locale and Administrator flag', function (): void {
     $user = User::factory()->administrator()->create([
         'first_name' => 'Ada',
         'last_name' => 'Lovelace',
@@ -21,6 +21,7 @@ test('the signed-in User is shared with only their id, name, email and locale', 
             ->where('last_name', 'Lovelace')
             ->where('email', 'ada@example.com')
             ->where('locale', 'fr')
+            ->where('is_administrator', true)
         )
     );
 });
