@@ -5,6 +5,7 @@
 | gives no approving rights: those come only from the Approver Role (AC-05).
 */
 
+use App\Http\Controllers\Administration\AccountReviewExportController;
 use App\Http\Controllers\Administration\AdministratorController;
 use App\Http\Controllers\Administration\DeactivationController;
 use App\Http\Controllers\Administration\UserController;
@@ -15,6 +16,7 @@ Route::middleware(['auth', 'can:administer'])->prefix('administration')->group(f
 
     Route::name('administration.')->group(function () {
         Route::get('users', [UserController::class, 'index'])->name('users.index');
+        Route::get('users/export', AccountReviewExportController::class)->name('users.export');
         Route::get('users/{user}', [UserController::class, 'show'])->name('users.show');
 
         Route::post('users/{user}/administrator', [AdministratorController::class, 'store'])->name('users.administrator.store');

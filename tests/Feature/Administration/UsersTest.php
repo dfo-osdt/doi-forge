@@ -15,8 +15,12 @@ test('an Administrator sees the Users index with name and email', function (): v
     $response->assertInertia(fn (Assert $page): Assert => $page
         ->component('administration/Users')
         ->has('users.data', 2)
-        ->where('users.data.0', ['id' => $administrator->id, 'name' => 'Ada Lovelace', 'email' => 'ada@example.com'])
-        ->where('users.data.1', ['id' => $user->id, 'name' => 'Grace Hopper', 'email' => 'grace@example.com']));
+        ->where('users.data.0.id', $administrator->id)
+        ->where('users.data.0.name', 'Ada Lovelace')
+        ->where('users.data.0.email', 'ada@example.com')
+        ->where('users.data.1.id', $user->id)
+        ->where('users.data.1.name', 'Grace Hopper')
+        ->where('users.data.1.email', 'grace@example.com'));
 });
 
 test('the Users index finds Users by name or email', function (string $search): void {
@@ -28,7 +32,7 @@ test('the Users index finds Users by name or email', function (string $search): 
     $response->assertInertia(fn (Assert $page): Assert => $page
         ->has('users.data', 1)
         ->where('users.data.0.id', $grace->id)
-        ->where('search', $search));
+        ->where('filters.search', $search));
 })->with([
     'first name' => ['grace'],
     'last name' => ['HOPPER'],
