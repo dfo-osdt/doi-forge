@@ -2,9 +2,15 @@
 
 declare(strict_types=1);
 
+use App\Services\Directory\Directory;
+use App\Services\Directory\Graph\GraphConnector;
+use App\Services\Directory\GraphDirectory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Vite;
 use Laravel\Socialite\Facades\Socialite;
+use Saloon\Http\Faking\MockClient;
+use Saloon\Http\Faking\MockResponse;
+use Saloon\Http\OAuth2\GetClientCredentialsTokenRequest;
 use SocialiteProviders\Microsoft\MicrosoftUser as SocialiteUser;
 use Tests\TestCase;
 
@@ -66,6 +72,26 @@ function configureEntraTenant(): void
         'services.microsoft.tenant' => INSTITUTION_TENANT_ID,
         'services.microsoft.allow_guests' => false,
     ]);
+}
+
+/**
+ * Binds the Graph directory, with its Graph connector answered by a Saloon MockClient
+ * instead of Microsoft, and returns the mock to assert the requests sent.
+ *
+ * @param  array<class-string, MockResponse>  $responses
+ */
+function fakeGraphDirectory(array $responses): MockClient
+{
+    $mockClient = new MockClient([
+        GetClientCredentialsTokenRequest::class => MockResponse::make(['token_type' => 'Bearer', 'expires_in' => 3599, 'access_token' => 'graph-app-token']),
+        ...$responses,
+    ]);
+    $connector = new GraphConnector(INSTITUTION_TENANT_ID, 'doi-forge-client-id', 'doi-forge-client-secret');
+    $connector->withMockClient($mockClient);
+
+    app()->instance(Directory::class, new GraphDirectory($connector));
+
+    return $mockClient;
 }
 
 /**

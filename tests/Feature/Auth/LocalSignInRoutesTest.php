@@ -1,5 +1,8 @@
 <?php
 
+use App\Services\Directory\Directory;
+use App\Services\Directory\FakeDirectory;
+use App\Services\Directory\GraphDirectory;
 use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Route;
@@ -47,6 +50,29 @@ test('CM-07 local sign-in routes are not registered in production', function (st
     $signInAsResponse->assertNotFound();
     $switchToResponse->assertNotFound();
 })->with(['production', 'staging']);
+
+test('CM-07 the Graph directory, not the fake, is bound in production', function (string $environment): void {
+    bootApplicationAs($environment);
+
+    expect(app()->environment())->toBe($environment)
+        ->and(resolve(Directory::class))->toBeInstanceOf(GraphDirectory::class);
+})->with(['production', 'staging']);
+
+test('the fake directory is bound in the testing environment', function (): void {
+    config(['services.microsoft.tenant' => 'tenant', 'services.microsoft.client_id' => 'client', 'services.microsoft.client_secret' => 'secret']);
+
+    expect(resolve(Directory::class))->toBeInstanceOf(FakeDirectory::class);
+});
+
+test('local development searches Graph once Entra is configured, and the fake directory otherwise', function (?string $clientSecret, string $directory): void {
+    bootApplicationAs('local');
+    config(['services.microsoft.tenant' => 'tenant', 'services.microsoft.client_id' => 'client', 'services.microsoft.client_secret' => $clientSecret]);
+
+    expect(resolve(Directory::class))->toBeInstanceOf($directory);
+})->with([
+    'Entra configured' => ['secret', GraphDirectory::class],
+    'Entra not configured' => [null, FakeDirectory::class],
+]);
 
 test('local sign-in routes are registered in the testing environment', function (): void {
     expect(Route::has('local.sign-in-as'))->toBeTrue()

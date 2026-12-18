@@ -15,4 +15,10 @@ return [
         'yes' => 'Oui',
         'no' => 'Non',
     ],
+
+    'directory' => [
+        'unavailable' => "Impossible de chercher dans l'annuaire pour l'instant. Réessayez plus tard.",
+        'not-found' => "Cette personne ne figure plus dans l'annuaire.",
+        'email-held' => "L'adresse courriel de cette personne appartient à un autre utilisateur : elle ne peut pas être ajoutée.",
+    ],
 ];

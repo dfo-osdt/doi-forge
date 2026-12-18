@@ -20,4 +20,13 @@ return [
         'yes' => 'Yes',
         'no' => 'No',
     ],
+
+    /*
+    | Adding a person from the institution's directory (design.md §11.2).
+    */
+    'directory' => [
+        'unavailable' => "The directory can't be searched right now. Try again later.",
+        'not-found' => "This person isn't in the directory any more.",
+        'email-held' => "This person's email address belongs to another User, so they can't be added.",
+    ],
 ];

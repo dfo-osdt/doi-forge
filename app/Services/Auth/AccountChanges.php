@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Services\Auth;
 
 use App\Enums\AccountEvent;
+use App\Enums\SupportedLocale;
 use App\Models\User;
+use App\Services\Directory\DirectoryPerson;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -15,6 +18,34 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class AccountChanges
 {
+    /**
+     * Create the User for a person from the directory who has never signed in, with
+     * their provider ID so their first sign-in matches this User (ADR-0014). Their
+     * language is their directory language when DOI Forge supports it, otherwise the
+     * configured fallback locale: `app.locale` is the adding Administrator's language
+     * during the request (SetLocale).
+     *
+     * @throws UniqueConstraintViolationException when another User holds their email
+     */
+    public function addFromDirectory(DirectoryPerson $person, User $causer): User
+    {
+        return DB::transaction(function () use ($person, $causer): User {
+            $user = new User([
+                'auth_provider' => $person->provider,
+                'auth_provider_id' => $person->providerId,
+                'first_name' => $person->givenName,
+                'last_name' => $person->surname,
+                'email' => $person->email,
+                'locale' => SupportedLocale::fromLanguageTag($person->preferredLanguage) ?? SupportedLocale::from(config('app.fallback_locale')),
+            ]);
+            $user->addedBy()->associate($causer)->save();
+
+            $this->log($user, AccountEvent::AddedFromDirectory, $causer);
+
+            return $user;
+        });
+    }
+
     /**
      * Make the User an Administrator. The causer is null when the change is made on the
      * server with `users:make-administrator`.
@@ -58,11 +89,16 @@ final readonly class AccountChanges
         DB::transaction(function () use ($user, $attributes, $event, $causer): void {
             $user->forceFill($attributes)->save();
 
-            activity('account')
-                ->performedOn($user)
-                ->causedBy($causer)
-                ->event($event->value)
-                ->log($event->value);
+            $this->log($user, $event, $causer);
         });
+    }
+
+    private function log(User $user, AccountEvent $event, ?User $causer): void
+    {
+        activity('account')
+            ->performedOn($user)
+            ->causedBy($causer)
+            ->event($event->value)
+            ->log($event->value);
     }
 }

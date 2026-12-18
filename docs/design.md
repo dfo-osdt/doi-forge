@@ -1064,7 +1064,7 @@ Administrators (granting roles) and requesters (adding a requester to a DOI reco
 - **Development seeder.** Creates a fixed set of users with stable fake object IDs covering each role on each repository, a user holding two roles, an administrator, a deactivated user and a user who has never signed in.
 - **Sign in as.** In `local` and `testing` only, the sign-in page lists these users and signs in as one with a single click, and the user menu offers "Switch to…". The routes are not registered in any other environment, and a test asserts they return 404 in production.
 - **Real Entra locally.** Optional: setting the Azure variables to a development app registration makes the Microsoft button work locally.
-- **Directory search.** Uses a fake directory backed by seeded people.
+- **Directory search.** Uses a fake directory backed by seeded people, unless the Azure variables connect local development to a development app registration; then it searches that tenant through Graph. Tests always use the fake.
 - **Feature tests.** Use factories and `actingAs`. The Entra callback is tested by faking Socialite's Azure user, and Graph through Saloon's `MockClient`.
 - **Browser tests.** Sign in through the "sign in as" route.
 
