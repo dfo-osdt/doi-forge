@@ -1,6 +1,6 @@
 <?php
 
-use Spatie\Activitylog\Actions\CleanActivityLogAction;
+use App\Services\ActivityLog\CleanExpiredActivityLogAction;
 use Spatie\Activitylog\Actions\LogActivityAction;
 use Spatie\Activitylog\Models\Activity;
 
@@ -12,10 +12,18 @@ return [
     'enabled' => env('ACTIVITYLOG_ENABLED', true),
 
     /*
-     * When the clean command is executed, all recording activities older than
-     * the number of days specified here will be deleted.
+     * When the clean command is executed, activities older than the number of
+     * days specified here are deleted from the expiring logs below: five years,
+     * for account reviews and investigations of who had access when (AU-11).
      */
-    'clean_after_days' => 365,
+    'clean_after_days' => 1825,
+
+    /*
+     * The only logs the clean command deletes from (CleanExpiredActivityLogAction).
+     * Every other log, such as DOI events, is kept for good: it is the chain of
+     * accountability for DOIs, which never go away.
+     */
+    'expiring_logs' => ['account'],
 
     /*
      * If no log name is passed to the activity() helper
@@ -68,6 +76,6 @@ return [
      */
     'actions' => [
         'log_activity' => LogActivityAction::class,
-        'clean_log' => CleanActivityLogAction::class,
+        'clean_log' => CleanExpiredActivityLogAction::class,
     ],
 ];

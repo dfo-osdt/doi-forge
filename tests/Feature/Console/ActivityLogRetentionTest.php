@@ -14,13 +14,25 @@ test('AU-11 cleans the activity log weekly, without waiting for a confirmation',
         ->and($events->sole()->command)->toContain('--force');
 });
 
-test('AU-11 keeps a year of activity log entries', function (): void {
+test('AU-11 keeps account events for five years', function (): void {
     $this->travelTo('2026-12-18 09:00:00');
     $user = User::factory()->create();
-    activity('account')->performedOn($user)->createdAt(now()->subDays(366))->log('older than a year');
-    activity('account')->performedOn($user)->createdAt(now()->subDays(364))->log('within a year');
+    activity('account')->performedOn($user)->createdAt(now()->subDays(1826))->log('older than five years');
+    activity('account')->performedOn($user)->createdAt(now()->subDays(1824))->log('within five years');
 
     $this->artisan('activitylog:clean', ['--force' => true])->assertSuccessful();
 
-    expect(Activity::query()->pluck('description')->all())->toBe(['within a year']);
+    expect(Activity::query()->pluck('description')->all())->toBe(['within five years']);
 });
+
+test('AU-11 never cleans DOI events, which are the chain of accountability', function (?string $logName): void {
+    $this->travelTo('2026-12-18 09:00:00');
+    activity('doi')->createdAt(now()->subYears(10))->log('doi.review.approved');
+
+    $this->artisan('activitylog:clean', ['log' => $logName, '--days' => 1, '--force' => true])->assertSuccessful();
+
+    expect(Activity::query()->pluck('description')->all())->toBe(['doi.review.approved']);
+})->with([
+    'cleaning every log' => [null],
+    'cleaning the DOI log by name' => ['doi'],
+]);
