@@ -28,6 +28,16 @@ class User extends Authenticatable
     protected $rememberTokenName = '';
 
     /**
+     * A new User is active and not an Administrator (AC-06), before as after it is saved.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'active' => true,
+        'is_administrator' => false,
+    ];
+
+    /**
      * The User's records in the sign-in log.
      *
      * @return HasMany<SignInEvent, $this>

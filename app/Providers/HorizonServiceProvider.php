@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 use Laravel\Horizon\Horizon;
 use Laravel\Horizon\HorizonApplicationServiceProvider;
@@ -23,14 +24,11 @@ class HorizonServiceProvider extends HorizonApplicationServiceProvider
     }
 
     /**
-     * Register the Horizon gate.
-     *
-     * This gate determines who can access Horizon in non-local environments.
+     * Register the Horizon gate: only Administrators reach Horizon in non-local
+     * environments, as they reach the rest of the Administration section.
      */
     protected function gate(): void
     {
-        Gate::define('viewHorizon', fn ($user = null): bool => in_array($user?->email, [
-            //
-        ]));
+        Gate::define('viewHorizon', fn (?User $user = null): bool => $user instanceof User && Gate::forUser($user)->allows('administer'));
     }
 }

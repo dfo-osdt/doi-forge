@@ -154,5 +154,5 @@ A Role that can modify any DOI Record in a Repository, except while it is Pendin
 A Role that can review and edit submitted DOI Records and approve them, making their DOI permanent in DataCite as findable (the default) or registered. Only an Approver can Hide or Make Findable. An Approver is accountable for every DOI they approve in a Repository, including ones where they are also a Requester.
 
 **Administrator**:
-A User with access to everything, across all Repositories. It is the only access that is not scoped to a Repository.
+A User who manages Repositories, Users and their access, across all Repositories. It is the only access that is not scoped to a Repository. It includes no approving rights: an Administrator approves only where they hold the Approver Role.
 _Avoid_: admin (for anything repository-scoped), superuser

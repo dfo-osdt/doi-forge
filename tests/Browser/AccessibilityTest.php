@@ -51,6 +51,29 @@ test('signed-in pages have no accessibility issues', function (string $routeName
     'French' => ['fr'],
 ])->with('appearances');
 
+test('Administration pages have no accessibility issues', function (string $page, string $locale, bool $isDark): void {
+    $administrator = User::factory()->administrator()->create(['locale' => $locale]);
+    $user = User::factory()->create();
+    $this->actingAs($administrator);
+
+    $visit = visit($page === 'users'
+        ? route('administration.users.index')
+        : route('administration.users.show', $page === 'own account' ? $administrator : $user));
+
+    if ($isDark) {
+        $visit->inDarkMode();
+    }
+
+    $visit->assertNoAccessibilityIssues();
+})->with([
+    'Users index' => ['users'],
+    'User page' => ['user'],
+    'own User page' => ['own account'],
+])->with([
+    'English' => ['en'],
+    'French' => ['fr'],
+])->with('appearances');
+
 test('the previous sign-in notice has no accessibility issues', function (string $locale, bool $isDark): void {
     $user = User::factory()->create(['first_name' => 'Ada', 'last_name' => 'Lovelace', 'locale' => $locale]);
     SignInEvent::factory()->for($user)->create(['created_at' => '2026-12-10 14:05:00']);

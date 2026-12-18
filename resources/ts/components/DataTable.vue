@@ -46,12 +46,17 @@ const table = useTable<DataTableFeatures, TData>({
   data: toRef(() => props.data),
 })
 
+/**
+ * Visit another page, keeping the rest of the query string, such as a search.
+ */
 function visitPage(page: number): void {
   if (!props.pagination) {
     return
   }
 
-  router.get(props.pagination.path, { page }, { preserveScroll: true, preserveState: true })
+  const query = Object.fromEntries(new URLSearchParams(window.location.search))
+
+  router.get(props.pagination.path, { ...query, page }, { preserveScroll: true, preserveState: true })
 }
 </script>
 

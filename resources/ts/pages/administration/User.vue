@@ -1,0 +1,145 @@
+<script setup lang="ts">
+import type { BreadcrumbItem } from '@/types'
+import { Form, Head } from '@inertiajs/vue3'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import AdministratorController from '@/actions/App/Http/Controllers/Administration/AdministratorController'
+import DeactivationController from '@/actions/App/Http/Controllers/Administration/DeactivationController'
+import Heading from '@/components/Heading.vue'
+import { Button } from '@/components/ui/button'
+import AdministrationLayout from '@/layouts/administration/Layout.vue'
+import AppLayout from '@/layouts/AppLayout.vue'
+import { index, show } from '@/routes/administration/users'
+
+/*
+ * A User's page in the Administration section: their access and the account actions
+ * the Administrator can take. The server checks each action again (UserPolicy).
+ */
+const props = defineProps<{
+  user: App.Data.Administration.AdministeredUserData
+  actions: App.Data.Administration.AccountActionsData
+  isOwnAccount: boolean
+}>()
+
+const { t } = useI18n()
+
+const breadcrumbItems = computed<BreadcrumbItem[]>(() => [
+  {
+    title: t('administration.users.head'),
+    href: index(),
+  },
+  {
+    title: props.user.name,
+    href: show(props.user.id),
+  },
+])
+
+const accountActions = computed(() => [
+  {
+    key: 'grant-administrator',
+    isAvailable: props.actions.grant_administrator,
+    form: AdministratorController.store.form(props.user.id),
+    variant: 'default' as const,
+  },
+  {
+    key: 'remove-administrator',
+    isAvailable: props.actions.remove_administrator,
+    form: AdministratorController.destroy.form(props.user.id),
+    variant: 'outline' as const,
+  },
+  {
+    key: 'reactivate',
+    isAvailable: props.actions.reactivate,
+    form: DeactivationController.destroy.form(props.user.id),
+    variant: 'default' as const,
+  },
+  {
+    key: 'deactivate',
+    isAvailable: props.actions.deactivate,
+    form: DeactivationController.store.form(props.user.id),
+    variant: 'destructive' as const,
+  },
+].filter(action => action.isAvailable))
+</script>
+
+<template>
+  <AppLayout :breadcrumbs="breadcrumbItems">
+    <Head :title="user.name" />
+
+    <h1 class="sr-only">
+      {{ user.name }}
+    </h1>
+
+    <AdministrationLayout>
+      <div class="flex flex-col gap-6">
+        <Heading
+          variant="small"
+          :title="user.name"
+          :description="user.email"
+        />
+
+        <div class="flex flex-col gap-2">
+          <h3 class="text-sm font-medium">
+            {{ t('administration.user.access-title') }}
+          </h3>
+          <p class="text-sm text-muted-foreground">
+            {{ t('administration.user.access-description') }}
+          </p>
+        </div>
+
+        <dl class="grid gap-4 text-sm" data-test="user-access">
+          <div class="grid gap-1">
+            <dt class="font-medium">
+              {{ t('administration.user.administrator') }}
+            </dt>
+            <dd class="text-muted-foreground">
+              {{ user.is_administrator ? t('administration.user.yes') : t('administration.user.no') }}
+            </dd>
+          </div>
+          <div class="grid gap-1">
+            <dt class="font-medium">
+              {{ t('administration.user.status') }}
+            </dt>
+            <dd class="text-muted-foreground">
+              {{ user.active ? t('administration.user.active') : t('administration.user.deactivated') }}
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="flex flex-col gap-6">
+        <Heading
+          variant="small"
+          :title="t('administration.user.actions-title')"
+          :description="t('administration.user.actions-description')"
+        />
+
+        <p v-if="isOwnAccount" class="text-sm" data-test="own-account">
+          {{ t('administration.user.own-account') }}
+        </p>
+
+        <div v-if="accountActions.length" class="flex flex-wrap gap-3">
+          <Form
+            v-for="action in accountActions"
+            :key="action.key"
+            v-slot="{ processing }"
+            v-bind="action.form"
+            :options="{ preserveScroll: true }"
+          >
+            <Button
+              type="submit"
+              :variant="action.variant"
+              :disabled="processing"
+              :data-test="action.key"
+            >
+              {{ t(`administration.user.${action.key}`) }}
+            </Button>
+          </Form>
+        </div>
+        <p v-else-if="!isOwnAccount" class="text-sm text-muted-foreground">
+          {{ t('administration.user.no-actions') }}
+        </p>
+      </div>
+    </AdministrationLayout>
+  </AppLayout>
+</template>
