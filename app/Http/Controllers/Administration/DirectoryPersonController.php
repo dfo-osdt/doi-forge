@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Administration;
 
 use App\Data\Administration\DirectoryPersonData;
+use App\Data\Administration\DirectorySearchResultData;
 use App\Enums\AuthProvider;
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -52,12 +53,12 @@ class DirectoryPersonController extends Controller
             ->where('auth_provider', AuthProvider::Entra)
             ->pluck('id', 'auth_provider_id');
 
-        return response()->json([
-            'people' => array_map(
+        return response()->json(new DirectorySearchResultData(
+            people: array_map(
                 fn (DirectoryPerson $person): DirectoryPersonData => DirectoryPersonData::fromPerson($person, $userIds->get($person->providerId)),
                 $people,
             ),
-        ]);
+        ));
     }
 
     /**
