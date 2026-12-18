@@ -67,13 +67,13 @@ function handleLogout() {
     <DropdownMenuItem :as-child="true">
       <Link class="block w-full cursor-pointer" :href="edit()" prefetch>
         <Settings class="mr-2 h-4 w-4" />
-        Settings
+        {{ t('settings.head') }}
       </Link>
     </DropdownMenuItem>
     <DropdownMenuSub>
       <DropdownMenuSubTrigger>
         <Globe class="mr-2 h-4 w-4" />
-        Language
+        {{ t('language.label') }}
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent>
         <DropdownMenuRadioGroup :model-value="currentLocale" @update:model-value="switchLocale">
@@ -112,7 +112,7 @@ function handleLogout() {
       @click="handleLogout"
     >
       <LogOut class="mr-2 h-4 w-4" />
-      Sign out
+      {{ t('auth.sign-out') }}
     </Link>
   </DropdownMenuItem>
 </template>

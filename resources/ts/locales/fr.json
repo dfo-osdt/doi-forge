@@ -195,6 +195,7 @@
     "administrator": "Administrateur",
     "deactivated": "Désactivé",
     "switch-to": "Passer à…",
+    "sign-out": "Se déconnecter",
     "login": {
       "title": "Connectez-vous à DOI Forge",
       "description": "Connectez-vous avec le compte de votre organisation",
