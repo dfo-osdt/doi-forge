@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services\ActivityLog;
 
+use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Actions\CleanActivityLogAction;
+use Spatie\Activitylog\Exceptions\InvalidConfiguration;
 use Spatie\Activitylog\Support\Config;
 
 /**
@@ -14,6 +16,12 @@ use Spatie\Activitylog\Support\Config;
  */
 class CleanExpiredActivityLogAction extends CleanActivityLogAction
 {
+    /**
+     * Spatie types the activity model as its Activity contract, which has no query
+     * methods; the configured model must also be an Eloquent Model, as Config enforces.
+     *
+     * @throws InvalidConfiguration
+     */
     protected function deleteOldActivities(string $cutOffDate, ?string $logName): int
     {
         /** @var list<string> $expiringLogs */
@@ -27,7 +35,13 @@ class CleanExpiredActivityLogAction extends CleanActivityLogAction
             return 0;
         }
 
-        return Config::activityModelInstance()::query()
+        $activityModel = Config::activityModelInstance();
+
+        if (! $activityModel instanceof Model) {
+            throw InvalidConfiguration::modelIsNotValid($activityModel::class);
+        }
+
+        return $activityModel->newQuery()
             ->where('created_at', '<', $cutOffDate)
             ->whereIn('log_name', $logNames)
             ->delete();
