@@ -64,7 +64,7 @@ Dedicated repository platforms (Dataverse, DSpace, Zenodo etc.) solve this probl
 | Route/action bindings       | Laravel Wayfinder (auto-generated TypeScript route functions) |
 | Data objects / TypeScript   | Spatie Laravel Data + TypeScript Transformer                  |
 | Database                    | PostgreSQL 18                                                 |
-| Authentication (production) | Microsoft Entra ID via Socialite (Azure provider)             |
+| Authentication (production) | Microsoft Entra ID via Socialite (Microsoft provider)         |
 | Authentication (local/dev)  | Seeded users with a "sign in as" route, local/testing only    |
 | API authentication          | Laravel Sanctum (token-based)                                 |
 | Permissions                 | Spatie Laravel Permission with Teams                          |
@@ -1065,7 +1065,7 @@ Administrators (granting roles) and requesters (adding a requester to a DOI reco
 - **Sign in as.** In `local` and `testing` only, the sign-in page lists these users and signs in as one with a single click, and the user menu offers "Switch to…". The routes are not registered in any other environment, and a test asserts they return 404 in production.
 - **Real Entra locally.** Optional: setting the Azure variables to a development app registration makes the Microsoft button work locally.
 - **Directory search.** Uses a fake directory backed by seeded people, unless the Azure variables connect local development to a development app registration; then it searches that tenant through Graph. Tests always use the fake.
-- **Feature tests.** Use factories and `actingAs`. The Entra callback is tested by faking Socialite's Azure user, and Graph through Saloon's `MockClient`.
+- **Feature tests.** Use factories and `actingAs`. The Entra callback is tested by faking Socialite's `microsoft` driver, and Graph through Saloon's `MockClient`.
 - **Browser tests.** Sign in through the "sign in as" route.
 
 ### 11.4 Settings Pages
