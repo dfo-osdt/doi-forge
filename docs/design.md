@@ -972,7 +972,7 @@ The same service path enables import — a DOI fetched from DataCite via `DataCi
 - Draft DOI deleted
 - DataCite API failure — action attempted, error and payload recorded
 
-The activity log keeps a year of entries: `activitylog:clean` runs weekly from the schedule in `routes/console.php` and deletes older ones (AU-11).
+Retention (AU-11): account events are kept for five years, for account reviews and investigations of who had access when. DOI events are never deleted by age, because they are the chain of accountability for DOIs, which are permanent. `activitylog:clean` runs weekly from the schedule in `routes/console.php`, and it only ever deletes from the logs listed in `activitylog.expiring_logs`, whatever it is asked to clean. Confirm both periods against the department's records retention and disposition schedule.
 
 ### 7.3 DataCite Activity Log
 
