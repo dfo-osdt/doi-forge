@@ -132,7 +132,7 @@ An Approver's recorded acceptance of a Warning before approving.
 
 **User**:
 A person from the institution's directory that DOI Forge knows about, either because they signed in or because someone added them. A User's access comes from their Roles on each Repository, or from being an Administrator.
-_Avoid_: account, member, staff, invitee
+_Avoid_: account (for the User themselves), member, staff, invitee
 
 **Permission**:
 Allows one action, such as submitting a DOI Record for approval. Permissions apply within one Repository.
@@ -156,3 +156,7 @@ A Role that can review and edit submitted DOI Records and approve them, making t
 **Administrator**:
 A User who manages Repositories, Users and their access, across all Repositories. It is the only access that is not scoped to a Repository. It includes no approving rights: an Administrator approves only where they hold the Approver Role.
 _Avoid_: admin (for anything repository-scoped), superuser
+
+**Account Review**:
+An Administrator's review, every six months, of every User and their access: whether they are an Administrator, their Roles, whether they are deactivated, when they last signed in, and when and by whom they were added. "Account" is the security controls' word for a User together with their access; it does not name a separate thing.
+_Avoid_: user audit, access audit
