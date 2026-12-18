@@ -972,6 +972,8 @@ The same service path enables import — a DOI fetched from DataCite via `DataCi
 - Draft DOI deleted
 - DataCite API failure — action attempted, error and payload recorded
 
+The activity log keeps a year of entries: `activitylog:clean` runs weekly from the schedule in `routes/console.php` and deletes older ones (AU-11).
+
 ### 7.3 DataCite Activity Log
 
 DataCite maintains its own activity log (`GET /dois/{id}/activities`) via the SDK. This complements the DOI Forge audit trail — between the two, departments have comprehensive coverage of both internal governance actions and confirmed DataCite state changes.
