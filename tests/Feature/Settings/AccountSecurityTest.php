@@ -31,7 +31,8 @@ test('AC-09 lists the User\'s sign-in history', function (): void {
             'platform' => 'Windows',
             'created_at' => '2026-12-10T14:05:00+00:00',
         ])
-        ->where('signIns.data.2.outcome', 'refused'));
+        ->where('signIns.data.2.outcome', 'refused')
+        ->missing('signIns.data.2.reason'));
 });
 
 test('the sign-in history shows 20 records a page', function (): void {

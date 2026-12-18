@@ -96,6 +96,30 @@
     },
     "horizon": "Horizon queues",
     "user": {
+      "details-title": "Directory details",
+      "details-description": "From the User's organization account, updated at each sign-in.",
+      "identity-provider": "Identity provider",
+      "providers": {
+        "entra": "Microsoft Entra ID"
+      },
+      "provider-id": "Entra object ID",
+      "language": "Language",
+      "languages": {
+        "en": "English",
+        "fr": "French"
+      },
+      "last-signed-in": "Last signed in",
+      "never-signed-in": "Never signed in",
+      "added": "Added to DOI Forge",
+      "sign-ins-title": "Sign-in history",
+      "sign-ins-description": "Every sign-in, refusal and sign-out, newest first. The reason for a refusal is shown only here, never to the User.",
+      "sign-ins-empty": "No sign-ins recorded yet.",
+      "changes-title": "Account changes",
+      "changes-description": "Changes to this User's access, newest first, with who made them.",
+      "changes-empty": "No changes to this account yet.",
+      "change": "Change",
+      "changed-by": "Made by",
+      "server": "DOI Forge server (artisan command)",
       "access-title": "Access",
       "access-description": "Administrator gives access to the Administration section only. It includes no approving rights: approving DOIs needs the Approver Role on a Repository.",
       "administrator": "Administrator",
@@ -113,6 +137,21 @@
       "deactivate": "Deactivate",
       "reactivate": "Reactivate"
     }
+  },
+  "sign-in-reasons": {
+    "reason": "Reason",
+    "wrong_tenant": "Account from another organization",
+    "guest_account": "Guest account",
+    "deactivated_user": "User deactivated",
+    "email_held_by_another_user": "Email held by another User",
+    "entra_error": "Error from Microsoft Entra",
+    "expired_state": "Sign-in request expired"
+  },
+  "account-events": {
+    "administrator_granted": "Made Administrator",
+    "administrator_removed": "Administrator removed",
+    "user_deactivated": "Deactivated",
+    "user_reactivated": "Reactivated"
   },
   "data-table": {
     "pages": "Pages",

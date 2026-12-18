@@ -5,20 +5,27 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AdministratorController from '@/actions/App/Http/Controllers/Administration/AdministratorController'
 import DeactivationController from '@/actions/App/Http/Controllers/Administration/DeactivationController'
+import AccountChangesTable from '@/components/AccountChangesTable.vue'
 import Heading from '@/components/Heading.vue'
+import SignInHistoryTable from '@/components/SignInHistoryTable.vue'
+import TimeStamp from '@/components/TimeStamp.vue'
 import { Button } from '@/components/ui/button'
 import AdministrationLayout from '@/layouts/administration/Layout.vue'
 import AppLayout from '@/layouts/AppLayout.vue'
 import { index, show } from '@/routes/administration/users'
 
 /*
- * A User's page in the Administration section: their access and the account actions
- * the Administrator can take. The server checks each action again (UserPolicy).
+ * A User's page in the Administration section: their directory details, their access
+ * and the account actions the Administrator can take, their sign-in history with
+ * refusal reasons, and the changes made to their account. The server checks each
+ * action again (UserPolicy).
  */
 const props = defineProps<{
   user: App.Data.Administration.AdministeredUserData
   actions: App.Data.Administration.AccountActionsData
   isOwnAccount: boolean
+  signIns: Spatie.LaravelData.PaginatedDataCollection<number, App.Data.Auth.SignInEventData>
+  accountChanges: App.Data.Administration.AccountChangeData[]
 }>()
 
 const { t } = useI18n()
@@ -80,6 +87,63 @@ const accountActions = computed(() => [
 
         <div class="flex flex-col gap-2">
           <h3 class="text-sm font-medium">
+            {{ t('administration.user.details-title') }}
+          </h3>
+          <p class="text-sm text-muted-foreground">
+            {{ t('administration.user.details-description') }}
+          </p>
+        </div>
+
+        <dl class="grid gap-4 text-sm sm:grid-cols-2" data-test="user-details">
+          <div class="grid gap-1">
+            <dt class="font-medium">
+              {{ t('administration.user.identity-provider') }}
+            </dt>
+            <dd class="text-muted-foreground">
+              {{ t(`administration.user.providers.${user.auth_provider}`) }}
+            </dd>
+          </div>
+          <div class="grid gap-1">
+            <dt class="font-medium">
+              {{ t('administration.user.provider-id') }}
+            </dt>
+            <dd class="font-mono text-xs break-all text-muted-foreground">
+              {{ user.auth_provider_id }}
+            </dd>
+          </div>
+          <div class="grid gap-1">
+            <dt class="font-medium">
+              {{ t('administration.user.language') }}
+            </dt>
+            <dd class="text-muted-foreground">
+              {{ t(`administration.user.languages.${user.locale}`) }}
+            </dd>
+          </div>
+          <div class="grid gap-1">
+            <dt class="font-medium">
+              {{ t('administration.user.last-signed-in') }}
+            </dt>
+            <dd class="text-muted-foreground">
+              <TimeStamp v-if="user.last_signed_in_at" :value="user.last_signed_in_at" />
+              <template v-else>
+                {{ t('administration.user.never-signed-in') }}
+              </template>
+            </dd>
+          </div>
+          <div class="grid gap-1">
+            <dt class="font-medium">
+              {{ t('administration.user.added') }}
+            </dt>
+            <dd class="text-muted-foreground">
+              <TimeStamp :value="user.created_at" />
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="flex flex-col gap-6">
+        <div class="flex flex-col gap-2">
+          <h3 class="text-sm font-medium">
             {{ t('administration.user.access-title') }}
           </h3>
           <p class="text-sm text-muted-foreground">
@@ -139,6 +203,26 @@ const accountActions = computed(() => [
         <p v-else-if="!isOwnAccount" class="text-sm text-muted-foreground">
           {{ t('administration.user.no-actions') }}
         </p>
+      </div>
+
+      <div class="flex flex-col gap-6">
+        <Heading
+          variant="small"
+          :title="t('administration.user.sign-ins-title')"
+          :description="t('administration.user.sign-ins-description')"
+        />
+
+        <SignInHistoryTable :sign-ins="signIns" show-reason />
+      </div>
+
+      <div class="flex flex-col gap-6">
+        <Heading
+          variant="small"
+          :title="t('administration.user.changes-title')"
+          :description="t('administration.user.changes-description')"
+        />
+
+        <AccountChangesTable :account-changes="accountChanges" />
       </div>
     </AdministrationLayout>
   </AppLayout>

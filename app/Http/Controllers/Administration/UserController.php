@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Administration;
 
 use App\Data\Administration\AccountActionsData;
+use App\Data\Administration\AccountChangeData;
 use App\Data\Administration\AdministeredUserData;
 use App\Data\Administration\UserSummaryData;
+use App\Data\Auth\SignInEventData;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\LaravelData\PaginatedDataCollection;
 
 class UserController extends Controller
@@ -38,7 +41,8 @@ class UserController extends Controller
     }
 
     /**
-     * Show a User and the account actions an Administrator can take on them.
+     * Show a User, the account actions an Administrator can take on them, their sign-in
+     * history with refusal reasons, and the changes made to their account.
      */
     public function show(Request $request, User $user): Response
     {
@@ -46,6 +50,19 @@ class UserController extends Controller
             'user' => AdministeredUserData::fromModel($user),
             'actions' => AccountActionsData::for($request->user(), $user),
             'isOwnAccount' => $request->user()->is($user),
+            'signIns' => SignInEventData::collect(
+                $user->signInEvents()->latest()->latest('id')->paginate(20),
+                PaginatedDataCollection::class,
+            )->include('reason'),
+            'accountChanges' => AccountChangeData::collect(
+                Activity::query()
+                    ->inLog('account')
+                    ->forSubject($user)
+                    ->with('causer')
+                    ->latest()
+                    ->latest('id')
+                    ->get(),
+            ),
         ]);
     }
 

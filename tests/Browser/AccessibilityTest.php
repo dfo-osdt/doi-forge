@@ -54,7 +54,9 @@ test('signed-in pages have no accessibility issues', function (string $routeName
 test('Administration pages have no accessibility issues', function (string $page, string $locale, bool $isDark): void {
     $administrator = User::factory()->administrator()->create(['locale' => $locale]);
     $user = User::factory()->create();
-    $this->actingAs($administrator);
+    SignInEvent::factory()->for($user)->create();
+    SignInEvent::factory()->for($user)->refused()->create();
+    $this->actingAs($administrator)->post(route('administration.users.administrator.store', $user));
 
     $visit = visit($page === 'users'
         ? route('administration.users.index')
