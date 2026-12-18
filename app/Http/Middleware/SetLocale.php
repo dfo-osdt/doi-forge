@@ -16,7 +16,7 @@ class SetLocale
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $locale = $request->user()?->locale?->value
+        $locale = $request->user()?->locale->value
             ?? $request->session()->get('locale')
             ?? config('app.locale');
 

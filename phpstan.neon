@@ -14,3 +14,6 @@ parameters:
     noEnvCallsOutsideOfConfig: true
     checkModelAppends: true
     checkModelProperties: true
+
+    # Read model casts from the body of casts(), not its array<string, string> PHPDoc
+    parseModelCastsMethod: true

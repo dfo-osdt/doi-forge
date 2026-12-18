@@ -77,6 +77,7 @@
     ],
     "refactor:check": "rector --dry-run",
     "refactor": "rector",
+    "stan": "phpstan analyse --memory-limit=1G",
     "ci:check": [
       "Composer\\Config::disableProcessTimeout",
       "pnpm run lint:check",
@@ -87,6 +88,7 @@
       "@php artisan config:clear --ansi",
       "@lint:check",
       "@refactor:check",
+      "@stan",
       "@php artisan test"
     ],
     "post-autoload-dump": [
