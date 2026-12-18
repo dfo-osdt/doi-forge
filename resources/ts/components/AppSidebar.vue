@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import type { NavItem } from '@/types'
 import { Link, usePage } from '@inertiajs/vue3'
-import { BookOpen, LayoutGrid, ShieldCheck } from '@lucide/vue'
+import { LayoutGrid, ShieldCheck } from '@lucide/vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppLogo from '@/components/AppLogo.vue'
-import NavFooter from '@/components/NavFooter.vue'
 import NavMain from '@/components/NavMain.vue'
 import NavUser from '@/components/NavUser.vue'
 import {
@@ -39,14 +38,6 @@ const mainNavItems = computed<NavItem[]>(() => [
       ]
     : []),
 ])
-
-const footerNavItems: NavItem[] = [
-  {
-    title: 'Documentation',
-    href: 'https://laravel.com/docs/starter-kits#vue',
-    icon: BookOpen,
-  },
-]
 </script>
 
 <template>
@@ -68,7 +59,6 @@ const footerNavItems: NavItem[] = [
     </SidebarContent>
 
     <SidebarFooter>
-      <NavFooter :items="footerNavItems" />
       <NavUser />
     </SidebarFooter>
   </Sidebar>
