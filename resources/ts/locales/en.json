@@ -86,7 +86,7 @@
     "users": {
       "nav": "Users",
       "head": "Users",
-      "description": "Find a User to change their Administrator access or deactivate them. Filter and export this list for the six-month account review.",
+      "description": "Find a User to change their Administrator access or deactivate them, or add a colleague from the directory. Filter and export this list for the six-month account review.",
       "search-label": "Search Users",
       "search-placeholder": "Name or email",
       "search": "Search",
@@ -101,6 +101,18 @@
       "deactivated": "Deactivated",
       "added-by": "Added by",
       "empty": "No Users found."
+    },
+    "directory": {
+      "title": "Add from the directory",
+      "description": "Find a colleague in the organization's directory, including someone who has never signed in, and add them as a User. They get no access until it is given to them.",
+      "search-label": "Search the directory",
+      "search-placeholder": "Name or email, at least 3 characters",
+      "search": "Search the directory",
+      "empty": "No one in the directory matches this search.",
+      "unavailable": "The directory can't be searched right now. Try again later.",
+      "already-user": "Already a User",
+      "add": "Add",
+      "add-person": "Add {name}"
     },
     "horizon": "Horizon queues",
     "user": {
@@ -156,6 +168,7 @@
     "expired_state": "Sign-in request expired"
   },
   "account-events": {
+    "added_from_directory": "Added from the directory",
     "administrator_granted": "Made Administrator",
     "administrator_removed": "Administrator removed",
     "user_deactivated": "Deactivated",

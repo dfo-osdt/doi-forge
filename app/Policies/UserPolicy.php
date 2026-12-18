@@ -22,6 +22,14 @@ class UserPolicy
         return $actor->is_administrator && $actor->active ? null : false;
     }
 
+    /**
+     * Add a person from the directory who has never signed in.
+     */
+    public function addFromDirectory(User $actor): bool
+    {
+        return true;
+    }
+
     public function grantAdministrator(User $actor, User $user): bool
     {
         return ! $user->is_administrator;

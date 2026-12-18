@@ -3,6 +3,10 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Services\Directory\Directory;
+use App\Services\Directory\FakeDirectory;
+use App\Services\Directory\Graph\GraphConnector;
+use App\Services\Directory\GraphDirectory;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -22,7 +26,41 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->registerDirectory();
+    }
+
+    /**
+     * The fake directory only in `testing`, and in `local` unless the Entra variables
+     * are set; Graph everywhere else, so no deployed environment can search fake people
+     * (design.md §11.3, CM-07).
+     */
+    protected function registerDirectory(): void
+    {
+        $this->app->bind(Directory::class, fn (): Directory => $this->usesFakeDirectory()
+            ? new FakeDirectory
+            : new GraphDirectory(new GraphConnector(
+                tenantId: (string) config('services.microsoft.tenant'),
+                clientId: (string) config('services.microsoft.client_id'),
+                clientSecret: (string) config('services.microsoft.client_secret'),
+            )));
+    }
+
+    /**
+     * Local development searches the real directory once it is connected to a
+     * development app registration, the same variables that make Entra sign-in work.
+     */
+    protected function usesFakeDirectory(): bool
+    {
+        if ($this->app->environment('testing')) {
+            return true;
+        }
+
+        $hasEntraCredentials = array_all(
+            ['tenant', 'client_id', 'client_secret'],
+            fn (string $key): bool => filled(config("services.microsoft.{$key}")),
+        );
+
+        return $this->app->environment('local') && ! $hasEntraCredentials;
     }
 
     /**

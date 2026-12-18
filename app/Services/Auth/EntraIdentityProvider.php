@@ -46,7 +46,7 @@ class EntraIdentityProvider
 
         /** @var array<string, mixed> $graph */
         $graph = $user->getRaw();
-        [$givenName, $surname] = $this->names($graph);
+        [$givenName, $surname] = EntraNames::fromGraph($graph);
 
         return new ProviderIdentity(
             provider: AuthProvider::Entra,
@@ -63,34 +63,6 @@ class EntraIdentityProvider
     private function driver(): Provider
     {
         return Socialite::driver('microsoft');
-    }
-
-    /**
-     * The given name and surname, falling back to splitting the display name when
-     * Entra has no value for one of them. A display name with a comma is read as
-     * "Surname, Given name".
-     *
-     * @param  array<string, mixed>  $graph
-     * @return array{string, string}
-     */
-    private function names(array $graph): array
-    {
-        $givenName = $this->stringOrNull($graph['givenName'] ?? null);
-        $surname = $this->stringOrNull($graph['surname'] ?? null);
-
-        if ($givenName !== null && $surname !== null) {
-            return [$givenName, $surname];
-        }
-
-        $displayName = trim((string) $this->stringOrNull($graph['displayName'] ?? null));
-
-        if (str_contains($displayName, ',')) {
-            [$splitSurname, $splitGivenName] = array_map(trim(...), explode(',', $displayName, 2));
-        } else {
-            [$splitGivenName, $splitSurname] = array_pad(explode(' ', $displayName, 2), 2, '');
-        }
-
-        return [$givenName ?? $splitGivenName, $surname ?? trim($splitSurname)];
     }
 
     /**

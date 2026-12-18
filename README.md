@@ -70,6 +70,15 @@ composer run dev
 php artisan test
 ```
 
+### Deployment
+
+DOI Forge signs people in with one Microsoft Entra ID app registration, configured with the `AZURE_*` variables in `.env.example`. Administrators also use that registration to search the institution's directory through Microsoft Graph, so they can add colleagues who have never signed in. Before you deploy:
+
+- Give the app registration a Microsoft Graph **application** permission (not delegated) that can read all users: **`User.Read.All`**, the least privileged one, or **`Directory.Read.All`**, which also covers it.
+- Ask a tenant administrator to **grant admin consent** for it.
+
+Nothing in the code checks for this consent. Without it, directory searches fail with a "directory can't be searched" message, but sign-in still works. The `local` and `testing` environments use a fake directory instead of Graph. See ADR-0014 and design.md §11.2.
+
 ## How to Contribute
 
 See [CONTRIBUTING.md](CONTRIBUTING.md)

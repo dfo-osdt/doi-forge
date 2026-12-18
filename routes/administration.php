@@ -8,6 +8,7 @@
 use App\Http\Controllers\Administration\AccountReviewExportController;
 use App\Http\Controllers\Administration\AdministratorController;
 use App\Http\Controllers\Administration\DeactivationController;
+use App\Http\Controllers\Administration\DirectoryPersonController;
 use App\Http\Controllers\Administration\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,6 +18,10 @@ Route::middleware(['auth', 'can:administer'])->prefix('administration')->group(f
     Route::name('administration.')->group(function () {
         Route::get('users', [UserController::class, 'index'])->name('users.index');
         Route::get('users/export', AccountReviewExportController::class)->name('users.export');
+
+        Route::get('directory/people', [DirectoryPersonController::class, 'index'])->name('directory.people.index');
+        Route::post('directory/people', [DirectoryPersonController::class, 'store'])->name('directory.people.store');
+
         Route::get('users/{user}', [UserController::class, 'show'])->name('users.show');
 
         Route::post('users/{user}/administrator', [AdministratorController::class, 'store'])->name('users.administrator.store');

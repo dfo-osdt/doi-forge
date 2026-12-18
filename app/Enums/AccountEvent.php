@@ -10,6 +10,7 @@ namespace App\Enums;
  */
 enum AccountEvent: string
 {
+    case AddedFromDirectory = 'added_from_directory';
     case AdministratorGranted = 'administrator_granted';
     case AdministratorRemoved = 'administrator_removed';
     case UserDeactivated = 'user_deactivated';

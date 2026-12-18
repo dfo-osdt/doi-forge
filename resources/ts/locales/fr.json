@@ -86,7 +86,7 @@
     "users": {
       "nav": "Utilisateurs",
       "head": "Utilisateurs",
-      "description": "Trouvez un utilisateur pour modifier son accès administrateur ou le désactiver. Filtrez et exportez cette liste pour l'examen semestriel des comptes.",
+      "description": "Trouvez un utilisateur pour modifier son accès administrateur ou le désactiver, ou ajoutez un collègue à partir de l'annuaire. Filtrez et exportez cette liste pour l'examen semestriel des comptes.",
       "search-label": "Rechercher des utilisateurs",
       "search-placeholder": "Nom ou courriel",
       "search": "Rechercher",
@@ -101,6 +101,18 @@
       "deactivated": "Désactivé",
       "added-by": "Ajouté par",
       "empty": "Aucun utilisateur trouvé."
+    },
+    "directory": {
+      "title": "Ajouter à partir de l'annuaire",
+      "description": "Trouvez un collègue dans l'annuaire de l'organisation, même une personne qui ne s'est jamais connectée, et ajoutez-le comme utilisateur. Il n'obtient aucun accès tant qu'on ne lui en donne pas.",
+      "search-label": "Rechercher dans l'annuaire",
+      "search-placeholder": "Nom ou courriel, au moins 3 caractères",
+      "search": "Rechercher dans l'annuaire",
+      "empty": "Personne dans l'annuaire ne correspond à cette recherche.",
+      "unavailable": "Impossible de chercher dans l'annuaire pour l'instant. Réessayez plus tard.",
+      "already-user": "Déjà utilisateur",
+      "add": "Ajouter",
+      "add-person": "Ajouter {name}"
     },
     "horizon": "Files d'attente Horizon",
     "user": {
@@ -156,6 +168,7 @@
     "expired_state": "Demande de connexion expirée"
   },
   "account-events": {
+    "added_from_directory": "Ajouté à partir de l'annuaire",
     "administrator_granted": "Nommé administrateur",
     "administrator_removed": "Accès administrateur retiré",
     "user_deactivated": "Désactivé",

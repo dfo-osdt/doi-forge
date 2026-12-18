@@ -7,6 +7,7 @@ import { computed, h } from 'vue'
 import { useI18n } from 'vue-i18n'
 import UserController from '@/actions/App/Http/Controllers/Administration/UserController'
 import DataTable from '@/components/DataTable.vue'
+import DirectorySearch from '@/components/DirectorySearch.vue'
 import Heading from '@/components/Heading.vue'
 import TextLink from '@/components/TextLink.vue'
 import TimeStamp from '@/components/TimeStamp.vue'
@@ -183,6 +184,8 @@ const columns = computed<DataTableColumn<UserSummary, any>[]>(() => [
           </template>
         </DataTable>
       </div>
+
+      <DirectorySearch />
     </AdministrationLayout>
   </AppLayout>
 </template>
