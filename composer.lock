@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "91dab49286d090edd0bf07bd0c3de442",
+    "content-hash": "011552075bcb27bf1caec921e2ad62a3",
     "packages": [
         {
             "name": "brick/math",
@@ -4619,16 +4619,16 @@
         },
         {
             "name": "socialiteproviders/microsoft",
-            "version": "4.14.1",
+            "version": "5.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/SocialiteProviders/Microsoft.git",
-                "reference": "7e270e8bcc0916c66954011c1579848b602ecb1b"
+                "reference": "5079be92eec88ba9455e8d9390b18c35640fa4b6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/SocialiteProviders/Microsoft/zipball/7e270e8bcc0916c66954011c1579848b602ecb1b",
-                "reference": "7e270e8bcc0916c66954011c1579848b602ecb1b",
+                "url": "https://api.github.com/repos/SocialiteProviders/Microsoft/zipball/5079be92eec88ba9455e8d9390b18c35640fa4b6",
+                "reference": "5079be92eec88ba9455e8d9390b18c35640fa4b6",
                 "shasum": ""
             },
             "require": {
@@ -4665,8 +4665,8 @@
                 "issues": "https://github.com/socialiteproviders/providers/issues",
                 "source": "https://github.com/socialiteproviders/providers"
             },
-            "time": "2026-12-13T06:18:48+00:00",
-            "published-time": "2026-12-13T06:20:53+00:00"
+            "time": "2026-12-19T10:06:32+00:00",
+            "published-time": "2026-12-19T10:18:58+00:00"
         },
         {
             "name": "spatie/file-system-watcher",
