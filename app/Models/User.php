@@ -26,6 +26,7 @@ class User extends Authenticatable
      *
      * @var string
      */
+    #[\Override]
     protected $rememberTokenName = '';
 
     /**
@@ -34,6 +35,7 @@ class User extends Authenticatable
      *
      * @var array<string, mixed>
      */
+    #[\Override]
     protected $attributes = [
         'active' => true,
         'is_administrator' => false,

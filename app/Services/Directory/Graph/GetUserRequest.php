@@ -17,6 +17,7 @@ class GetUserRequest extends Request
      */
     public const string SELECT = 'id,displayName,givenName,surname,mail,userPrincipalName,preferredLanguage,jobTitle';
 
+    #[\Override]
     protected Method $method = Method::GET;
 
     public function __construct(private readonly string $objectId) {}

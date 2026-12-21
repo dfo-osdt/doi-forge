@@ -15,6 +15,7 @@ class SearchUsersRequest extends Request
 {
     public const int PAGE_SIZE = 10;
 
+    #[\Override]
     protected Method $method = Method::GET;
 
     public function __construct(private readonly string $search) {}
