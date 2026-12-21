@@ -8,7 +8,7 @@ on:
     branches:
       - main
     paths-ignore:
-      - '*.md'
+      - "*.md"
 
 permissions: {}
 
@@ -34,7 +34,7 @@ jobs:
       - name: Use Node.js 26.x
         uses: actions/setup-node@v6
         with:
-          node-version: '26'
+          node-version: "26"
       - name: pnpm
         uses: pnpm/action-setup@v5
 
@@ -118,7 +118,7 @@ jobs:
             sudo chown -R forge.nginx $ACTIVE_RELEASE_PATH/
             sudo chown -R forge.nginx $STORAGE_PATH
             sudo chmod -R 771 $STORAGE_PATH
-            sudo systemctl reload php8.4-fpm.service
+            sudo systemctl reload php8.5-fpm.service
             php artisan horizon:terminate
 
   deploy-on-production:
@@ -178,7 +178,7 @@ jobs:
             sudo chown -R forge:nginx $ACTIVE_RELEASE_PATH/
             sudo chown -R forge:nginx $STORAGE_PATH
             sudo chmod -R 771 $STORAGE_PATH
-            sudo systemctl reload php8.4-fpm.service
+            sudo systemctl reload php8.5-fpm.service
             php artisan horizon:terminate
 
       - name: Delete local artifact
