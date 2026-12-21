@@ -24,7 +24,7 @@ DOI Forge is **not** a DOI registry. DataCite remains the system of record for a
 
 | Component      | Technology                              |
 | -------------- | --------------------------------------- |
-| Backend        | Laravel 13, PHP 8.4                     |
+| Backend        | Laravel 13, PHP 8.5                     |
 | Frontend       | Vue 3 + Inertia.js, TypeScript          |
 | UI             | shadcn-vue                              |
 | Database       | SQLite                                  |
@@ -38,7 +38,7 @@ See [`docs/design.md`](docs/design.md) for the full system design document.
 
 ### Requirements
 
-- PHP 8.4+
+- PHP 8.5+
 - Node.js 20+
 - Redis (for Horizon queue worker)
 - Composer
