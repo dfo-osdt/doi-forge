@@ -25,7 +25,7 @@ class MakeAdministrator extends Command
     public function handle(AccountChanges $accountChanges): int
     {
         $email = $this->argument('email');
-        $user = User::query()->where('email', $email)->first();
+        $user = User::query()->whereRaw('lower(email) = lower(?)', [$email])->first();
 
         if (! $user instanceof User) {
             $this->error("No User has the email {$email}. They must sign in to DOI Forge once first.");
@@ -34,14 +34,14 @@ class MakeAdministrator extends Command
         }
 
         if ($user->is_administrator) {
-            $this->info("{$email} is already an Administrator.");
+            $this->info("{$user->email} is already an Administrator.");
 
             return self::SUCCESS;
         }
 
         $accountChanges->grantAdministrator($user, causer: null);
 
-        $this->info("{$email} is now an Administrator.");
+        $this->info("{$user->email} is now an Administrator.");
 
         return self::SUCCESS;
     }

@@ -18,6 +18,16 @@ test('users:make-administrator makes an existing User an Administrator and recor
         ->and($activity->causer)->toBeNull();
 });
 
+test('users:make-administrator finds the User whatever the letter case of the email', function (): void {
+    $user = User::factory()->create(['email' => 'Ada.Lovelace@example.com']);
+
+    $this->artisan('users:make-administrator', ['email' => 'ada.lovelace@EXAMPLE.com'])
+        ->expectsOutputToContain('Ada.Lovelace@example.com is now an Administrator.')
+        ->assertSuccessful();
+
+    expect($user->refresh()->is_administrator)->toBeTrue();
+});
+
 test('users:make-administrator fails with a clear message when no User has that email', function (): void {
     User::factory()->create(['email' => 'ada@example.com']);
 

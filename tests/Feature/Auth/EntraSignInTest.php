@@ -207,8 +207,21 @@ test('a failed exchange with Entra sends the person back to sign in with a messa
     $this->assertGuest();
 });
 
-test('a person whose email belongs to another User is refused', function (): void {
-    $other = User::factory()->create(['email' => 'jane.doe@example.org']);
+test('a User whose email changes only in letter case in Entra still signs in', function (): void {
+    $user = User::factory()->create([
+        'auth_provider_id' => '0f9d8c7b-6a5e-4d3c-2b1a-0f9e8d7c6b5a',
+        'email' => 'jane.doe@example.org',
+    ]);
+    fakeEntraUser(['mail' => 'Jane.Doe@example.org']);
+
+    $this->get(route('entra.callback'));
+
+    $this->assertAuthenticatedAs($user);
+    expect($user->refresh()->email)->toBe('Jane.Doe@example.org');
+});
+
+test('a person whose email belongs to another User, in any letter case, is refused', function (string $existingEmail): void {
+    $other = User::factory()->create(['email' => $existingEmail]);
     fakeEntraUser(['id' => 'a1b2c3d4-0000-4000-8000-000000000000', 'mail' => 'jane.doe@example.org']);
 
     $response = $this->get(route('entra.callback'));
@@ -218,7 +231,10 @@ test('a person whose email belongs to another User is refused', function (): voi
     $this->assertGuest();
     expect(User::query()->count())->toBe(1)
         ->and($other->refresh()->auth_provider_id)->not->toBe('a1b2c3d4-0000-4000-8000-000000000000');
-});
+})->with([
+    'same case' => ['jane.doe@example.org'],
+    'different case' => ['Jane.Doe@example.org'],
+]);
 
 test('a User already signed in goes straight into the app', function (): void {
     $user = User::factory()->create();
