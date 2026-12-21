@@ -11,7 +11,7 @@ use Laravel\Socialite\Facades\Socialite;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\OAuth2\GetClientCredentialsTokenRequest;
-use SocialiteProviders\Microsoft\MicrosoftUser as SocialiteUser;
+use SocialiteProviders\Manager\OAuth2\User as SocialiteUser;
 use Tests\TestCase;
 
 /*
