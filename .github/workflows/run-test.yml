@@ -9,7 +9,32 @@ permissions:
   contents: read
 
 jobs:
+  # run-tests is a required check, so the workflow always starts. A pull request
+  # that only changes Markdown skips the job, which GitHub counts as passing.
+  changes:
+    runs-on: ubuntu-22.04
+    permissions:
+      pull-requests: read
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - id: diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          files=$(gh pr diff "$PR_NUMBER" --repo "$REPO" --name-only)
+          if grep -qv '\.md$' <<< "$files"; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+
   run-tests:
+    needs: changes
+    # Runs unless changes found only Markdown, so a failed changes job still runs the tests.
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-22.04
 
     steps:
