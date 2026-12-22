@@ -11,7 +11,7 @@ A DataCite Repository: an account registered with DataCite that issues DOIs unde
 _Avoid_: Team, client, DataCite account
 
 **Prefix**:
-The `10.xxxx` namespace a Repository issues DOIs under. Each Repository has one.
+The `10.xxxx` namespace a Repository issues DOIs under in DOI Forge. A DataCite Repository can hold several; DOI Forge uses the one chosen when the Repository is added, and it never changes.
 _Avoid_: Repository (as a synonym)
 
 **DOI**:

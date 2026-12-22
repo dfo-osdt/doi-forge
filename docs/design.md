@@ -288,12 +288,14 @@ A DataCite repository (one-to-one with a DataCite prefix). Holds encrypted crede
 
 Each repository is assigned a single metadata standard validator — the quality gate for every DOI published under that prefix. This keeps governance simple: one prefix, one set of credentials, one standard. Institutions that publish across different resource types (publications, data, maps) should use separate repositories with separate prefixes, each enforcing the appropriate standard.
 
+An Administrator adds a repository by its DataCite Repository ID. DOI Forge looks it up on DataCite's public API to confirm it exists and to pre-fill its names and prefixes; everything else stays in DataCite. When the DataCite repository holds several prefixes, the Administrator picks the one DOI Forge uses. Repositories are never deleted, and the repository ID and prefix cannot change once added.
+
 **Key fields:**
 
-- `name_en`, `name_fr` — human-readable name
-- `datacite_prefix` — e.g. `10.1234`
-- `datacite_repository_id` — encrypted
-- `datacite_password` — encrypted
+- `name_en`, `name_fr` — human-readable name, required and editable; pre-filled from DataCite's `name` and `alternateName`, because DataCite holds only one name
+- `datacite_repository_id` — e.g. `DFO.OSP`; also the DataCite API username, so not secret
+- `datacite_prefix` — e.g. `10.1234`, chosen from the repository's DataCite prefixes
+- `datacite_password` — encrypted, required when the repository is added and checked against DataCite before it is saved; write-only (never sent back to the browser, shown only as when and by whom it was last set) and replaceable
 - `validator_id` — FK to `validators`, nullable (the metadata standard enforced for this repository)
 - `active` — boolean
 
@@ -581,7 +583,7 @@ Validator results and acknowledged warnings are captured in two places: the `doi
 
 ### 4.4 User
 
-Created on first Entra ID sign-in, or earlier when an administrator or a requester adds the person from the directory (see §11). On creation the user is given the `submitter` role on every active repository (ADR-0011); an administrator can remove it, or add `observer`, `editor` and `approver`, per repository. Users are never deleted, because the accountability chain refers to them: an administrator deactivates them instead.
+Created on first Entra ID sign-in, or earlier when an administrator or a requester adds the person from the directory (see §11). On creation the user is given the `submitter` role on every repository, active or not (ADR-0011); an administrator can remove it, or add `observer`, `editor` and `approver`, per repository. Users are never deleted, because the accountability chain refers to them: an administrator deactivates them instead.
 
 ### 4.5 DOI Record
 
@@ -824,7 +826,7 @@ A role is a named collection of permissions. Roles are independent, not a ladder
 
 Administrator is not a role: it is global access to manage repositories, assign roles, issue API tokens and reach the monitoring tools, held by a user rather than scoped to a repository. It includes no approving rights (§11.5). The first administrator is made on the server with `php artisan users:make-administrator {email}` after that person has signed in once; administrators grant it to others from the UI.
 
-A user can hold different roles on different repositories (e.g. approver on publications, editor on data), and several on one (e.g. editor and approver). New users get `submitter` on every active repository, and every user gets it on a newly added repository; an admin can remove it per user per repository. An approver may approve a DOI on which they are also a Requester: they are accountable for every DOI they approve.
+A user can hold different roles on different repositories (e.g. approver on publications, editor on data), and several on one (e.g. editor and approver). New users get `submitter` on every repository, active or not, and every user gets it on a newly added repository; an Administrator can remove it per user per repository. An approver may approve a DOI on which they are also a Requester: they are accountable for every DOI they approve.
 
 ### 5.2 Permission Events (Activity Log)
 
@@ -845,7 +847,7 @@ A focused REST API for specific integration scenarios. Not a full DataCite proxy
 
 ### 6.1 Authentication
 
-Sanctum personal access tokens, issued by a global admin and scoped to a repository and ability set.
+Sanctum personal access tokens, issued by an Administrator and scoped to a repository and ability set.
 
 ```
 POST /api/v1/repositories/{repository}/doi-records/draft
@@ -1001,9 +1003,9 @@ DataCite API calls are dispatched as queued jobs with retries. If DataCite is te
 
 - The job retries with exponential backoff
 - No state is recorded until the API call succeeds
-- After retries are exhausted, a failure is logged and the repository admin is notified
+- After retries are exhausted, a failure is logged and Administrators are notified
 
-The Horizon dashboard is available to global admins only, behind a Gate check.
+The Horizon dashboard is available to Administrators only, behind a Gate check.
 
 ---
 
@@ -1020,7 +1022,7 @@ A scheduled job runs daily against all published DOIs, checking that the target 
 Schedule::command('dois:monitor-urls')->daily()->at('04:00');
 ```
 
-The job updates `url_resolves`, `url_resolves_checked_at`, and `url_resolves_error` on each record. If a URL fails the check a notification is sent to the repository admin.
+The job updates `url_resolves`, `url_resolves_checked_at`, and `url_resolves_error` on each record. If a URL fails the check a notification is sent to the repository's Approvers.
 
 ### 10.2 Failure Escalation
 
@@ -1028,15 +1030,15 @@ A single failure is treated as transient — network blips happen. The job track
 
 ```
 1 failure  → log only
-2 failures → notify repository admin
-3+ failures → notify global admin, flag DOI in UI as requiring attention
+2 failures → notify the repository's Approvers
+3+ failures → notify Administrators, flag DOI in UI as requiring attention
 ```
 
 The DOI remains `published` — its DataCite state is not changed — but it is flagged in the UI so the responsible team can investigate and update the URL if needed.
 
 ### 10.3 Manual Trigger
 
-A repository admin can trigger a URL check on demand from the DOI detail view, useful after a server migration or URL update.
+An Approver on the repository can trigger a URL check on demand from the DOI detail view, useful after a server migration or URL update.
 
 ---
 
@@ -1562,7 +1564,7 @@ Schedule::call(function () {
 })->hourly();
 ```
 
-Only batch integrations use scheduling. Lookup integrations are triggered on demand from the form editor. Batch integrations without a schedule can be triggered manually from the repository admin UI.
+Only batch integrations use scheduling. Lookup integrations are triggered on demand from the form editor. Batch integrations without a schedule can be triggered manually from the repository's page in the Administration section.
 
 ---
 
@@ -1672,6 +1674,7 @@ A `CONTRIBUTING.md` and a seed command for example profiles will be provided. A 
 - OSP (Open Science Portal) integration handler — architecture supports it via `repository_integrations` but not built in v1
 - CSAS publication profiles — will be added as additional profile classes post-MVP
 - Metadata completeness scoring / dashboard — natural follow-on from validator architecture, deferred to v2
+- RAiD (Research Activity Identifier) registries and IGSN catalogues — DataCite repositories of these types are refused when added; RAiD uses its own metadata schema, so governing project identifiers would need a separate model
 
 ---
 
