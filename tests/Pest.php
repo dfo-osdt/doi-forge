@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Services\Directory\Directory;
 use App\Services\Directory\Graph\GraphConnector;
 use App\Services\Directory\GraphDirectory;
+use App\Services\Repositories\DataCiteRepositories;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Vite;
 use Laravel\Socialite\Facades\Socialite;
@@ -13,6 +14,7 @@ use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\OAuth2\GetClientCredentialsTokenRequest;
 use SocialiteProviders\Manager\OAuth2\User as SocialiteUser;
 use Tests\TestCase;
+use VincentAuger\DataCiteSdk\DataCite;
 
 /*
 |--------------------------------------------------------------------------
@@ -92,6 +94,60 @@ function fakeGraphDirectory(array $responses): MockClient
     app()->instance(Directory::class, new GraphDirectory($connector));
 
     return $mockClient;
+}
+
+/**
+ * Binds the DataCite Repositories lookup, with its SDK connector answered by a Saloon
+ * MockClient instead of DataCite, and returns the mock to assert the requests sent.
+ *
+ * @param  array<class-string, MockResponse>  $responses
+ */
+function fakeDataCite(array $responses): MockClient
+{
+    $mockClient = new MockClient($responses);
+    $connector = new DataCite(baseUrl: 'https://api.test.datacite.org');
+    $connector->withMockClient($mockClient);
+
+    app()->instance(DataCiteRepositories::class, new DataCiteRepositories($connector));
+
+    return $mockClient;
+}
+
+/**
+ * DataCite's public API answer for a Repository, shaped like its recorded answer for
+ * `GET /repositories/{id}`: an active repository with one Prefix unless told otherwise.
+ *
+ * @param  array<string, mixed>  $attributes
+ * @param  list<string>  $prefixes
+ */
+function dataCiteRepositoryResponse(array $attributes = [], array $prefixes = ['10.80240']): MockResponse
+{
+    $attributes = [
+        'name' => 'Open Science Portal',
+        'symbol' => 'DFO.OSP',
+        're3data' => null,
+        'alternateName' => 'Portail de la science ouverte',
+        'clientType' => 'repository',
+        'domains' => '*',
+        'url' => null,
+        'created' => '2024-03-07T13:43:39.000Z',
+        'updated' => '2026-09-29T12:32:23.000Z',
+        'isActive' => true,
+        ...$attributes,
+    ];
+
+    return MockResponse::make([
+        'data' => [
+            'id' => strtolower((string) $attributes['symbol']),
+            'type' => 'repositories',
+            'attributes' => $attributes,
+            'relationships' => [
+                'provider' => ['data' => ['id' => 'dfo', 'type' => 'providers']],
+                'prefixes' => ['data' => array_map(fn (string $prefix): array => ['id' => $prefix, 'type' => 'prefixes'], $prefixes)],
+            ],
+        ],
+        'meta' => ['doiCount' => 12, 'prefixCount' => count($prefixes)],
+    ]);
 }
 
 /**

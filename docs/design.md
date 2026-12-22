@@ -184,7 +184,7 @@ DOI browsing and detail views query the DataCite API directly via the SDK.
 
 ### 3.5 DataCite Service Layer
 
-The `DataCiteService` is the single boundary between DOI Forge and the `datacite-php-sdk`. It translates between Spatie Data objects (used throughout DOI Forge) and the SDK's framework-agnostic DTOs. No other code in DOI Forge touches SDK DTOs directly.
+The `DataCiteService` is the single boundary between DOI Forge and the `datacite-php-sdk`. It translates between Spatie Data objects (used throughout DOI Forge) and the SDK's framework-agnostic DTOs. No other code in DOI Forge touches SDK DTOs directly, except `DataCiteRepositories`, which looks Repositories up on DataCite's public API and checks their passwords when an Administrator adds one.
 
 **Why a parallel set of Data classes?**
 
