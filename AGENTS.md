@@ -216,6 +216,10 @@ Vue components must have a single root element.
 
 Issues are tracked in GitHub Issues for dfo-osdt/doi-forge, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
+### DataCite SDK
+
+`vincentauger/datacite-php-sdk` is first-party, checked out at `../datacite-php-sdk`. A missing DataCite request goes there, as an issue on vincentauger/datacite-php-sdk, not as a request in doi-forge.
+
 ### Triage labels
 
 Uses the default triage labels: needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix. See `docs/agents/triage-labels.md`.
