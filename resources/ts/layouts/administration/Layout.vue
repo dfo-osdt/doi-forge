@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { NavItem } from '@/types'
 import { Link } from '@inertiajs/vue3'
-import { Activity, Users } from '@lucide/vue'
+import { Activity, Database, Users } from '@lucide/vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Heading from '@/components/Heading.vue'
@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { useCurrentUrl } from '@/composables/useCurrentUrl'
 import { toUrl } from '@/lib/utils'
+import { index as repositoriesIndex } from '@/routes/administration/repositories'
 import { index as usersIndex } from '@/routes/administration/users'
 import { index as horizon } from '@/routes/horizon'
 
@@ -23,6 +24,11 @@ const sectionNavItems = computed<NavItem[]>(() => [
     title: t('administration.users.nav'),
     href: usersIndex(),
     icon: Users,
+  },
+  {
+    title: t('administration.repositories.nav'),
+    href: repositoriesIndex(),
+    icon: Database,
   },
 ])
 

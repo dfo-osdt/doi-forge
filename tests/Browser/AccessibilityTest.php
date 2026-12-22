@@ -1,7 +1,9 @@
 <?php
 
+use App\Models\Repository;
 use App\Models\SignInEvent;
 use App\Models\User;
+use VincentAuger\DataCiteSdk\Requests\Repositories\GetRepository;
 
 /*
 | Every page is checked with axe-core for WCAG and WAI-ARIA violations, in light and
@@ -86,6 +88,47 @@ test('Administration pages have no accessibility issues', function (string $page
     'Users index' => ['users'],
     'User page' => ['user'],
     'own User page' => ['own account'],
+])->with([
+    'English' => ['en'],
+    'French' => ['fr'],
+])->with('appearances');
+
+test('Repository pages have no accessibility issues', function (string $page, string $locale, bool $isDark): void {
+    $this->actingAs(User::factory()->administrator()->create(['locale' => $locale]));
+    $repository = Repository::factory()->create(['datacite_repository_id' => 'DFO.EXISTING']);
+    fakeDataCite([GetRepository::class => match ($page) {
+        'refused' => dataCiteRepositoryResponse(['isActive' => false]),
+        default => dataCiteRepositoryResponse(prefixes: ['10.80240', '10.80241']),
+    }]);
+
+    $visit = visit(match ($page) {
+        'index' => route('administration.repositories.index'),
+        'show' => route('administration.repositories.show', $repository),
+        'add' => route('administration.repositories.create'),
+        'complete' => route('administration.repositories.create', ['repository_id' => 'DFO.OSP']),
+        'refused' => route('administration.repositories.create', ['repository_id' => 'DFO.OSP']),
+        'already added' => route('administration.repositories.create', ['repository_id' => 'DFO.EXISTING']),
+    });
+
+    if ($isDark) {
+        $visit->inDarkMode();
+    }
+
+    $visit->assertPresent(match ($page) {
+        'index' => '[data-test="repositories"]',
+        'show' => '[data-test="repository-details"]',
+        'add' => '[data-test="look-up-repository"]',
+        'complete' => '[data-test="save-repository"]',
+        'refused' => '[data-test="refusal"]',
+        'already added' => '[data-test="already-added"]',
+    })->assertNoJavaScriptErrors()->assertNoAccessibilityIssues();
+})->with([
+    'Repositories index' => ['index'],
+    'Repository page' => ['show'],
+    'add form' => ['add'],
+    'add form with DataCite details' => ['complete'],
+    'add form with a refusal' => ['refused'],
+    'add form for a Repository already added' => ['already added'],
 ])->with([
     'English' => ['en'],
     'French' => ['fr'],

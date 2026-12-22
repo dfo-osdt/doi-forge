@@ -82,7 +82,7 @@
   },
   "administration": {
     "head": "Administration",
-    "description": "Gérez les utilisateurs et leurs accès, et surveillez DOI Forge.",
+    "description": "Gérez les utilisateurs, leurs accès et les dépôts, et surveillez DOI Forge.",
     "users": {
       "nav": "Utilisateurs",
       "head": "Utilisateurs",
@@ -115,6 +115,34 @@
       "add-person": "Ajouter {name}"
     },
     "horizon": "Files d'attente Horizon",
+    "repositories": {
+      "nav": "Dépôts",
+      "head": "Dépôts",
+      "description": "Les dépôts DataCite que DOI Forge gouverne. Les rôles et les dossiers DOI appartiennent à un dépôt.",
+      "add": "Ajouter un dépôt",
+      "add-description": "Entrez l'identifiant de dépôt DataCite, tel qu'il figure dans DataCite Fabrica. DOI Forge le cherche dans DataCite avant de rien enregistrer.",
+      "repository-id": "Identifiant de dépôt DataCite",
+      "look-up": "Chercher dans DataCite",
+      "already-added": "{repository} est déjà dans DOI Forge.",
+      "view": "Voir {repository}",
+      "details-title": "Compléter {repository}",
+      "details-description": "Les noms sont tirés de DataCite et peuvent être modifiés. L'identifiant de dépôt et le préfixe ne peuvent plus changer une fois le dépôt ajouté.",
+      "prefix": "Préfixe",
+      "prefix-only": "DataCite n'indique que ce préfixe pour le dépôt.",
+      "prefix-pick": "DataCite indique plusieurs préfixes pour le dépôt. Choisissez celui sous lequel DOI Forge attribue les DOI.",
+      "name-en": "Nom anglais",
+      "name-fr": "Nom français",
+      "name-fr-hint": "Tiré du nom secondaire dans DataCite, s'il y en a un.",
+      "password": "Mot de passe DataCite",
+      "password-hint": "DataCite le vérifie avant qu'il soit enregistré. Il est conservé chiffré et n'est plus jamais affiché.",
+      "save": "Ajouter le dépôt",
+      "empty": "Aucun dépôt pour l'instant.",
+      "status": "État",
+      "active": "Actif",
+      "inactive": "Inactif",
+      "added": "Ajouté à DOI Forge",
+      "added-by": "par {name}"
+    },
     "user": {
       "details-title": "Renseignements de l'annuaire",
       "details-description": "Tirés du compte organisationnel de l'utilisateur et mis à jour à chaque connexion.",

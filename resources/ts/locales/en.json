@@ -82,7 +82,7 @@
   },
   "administration": {
     "head": "Administration",
-    "description": "Manage Users and their access, and monitor DOI Forge.",
+    "description": "Manage Users, their access and Repositories, and monitor DOI Forge.",
     "users": {
       "nav": "Users",
       "head": "Users",
@@ -115,6 +115,34 @@
       "add-person": "Add {name}"
     },
     "horizon": "Horizon queues",
+    "repositories": {
+      "nav": "Repositories",
+      "head": "Repositories",
+      "description": "The DataCite Repositories DOI Forge governs. Roles and DOI Records belong to a Repository.",
+      "add": "Add a Repository",
+      "add-description": "Enter the Repository's DataCite Repository ID, as DataCite Fabrica shows it. DOI Forge looks it up on DataCite before anything is saved.",
+      "repository-id": "DataCite Repository ID",
+      "look-up": "Look up on DataCite",
+      "already-added": "{repository} is already in DOI Forge.",
+      "view": "View {repository}",
+      "details-title": "Complete {repository}",
+      "details-description": "The names are pre-filled from DataCite and can be changed. The Repository ID and Prefix can't be changed once the Repository is added.",
+      "prefix": "Prefix",
+      "prefix-only": "DataCite lists only this Prefix for the Repository.",
+      "prefix-pick": "DataCite lists several Prefixes for the Repository. Pick the one DOI Forge issues DOIs under.",
+      "name-en": "English name",
+      "name-fr": "French name",
+      "name-fr-hint": "Pre-filled from DataCite's alternate name, when it has one.",
+      "password": "DataCite password",
+      "password-hint": "DataCite checks it before it is saved. It is stored encrypted and never shown again.",
+      "save": "Add Repository",
+      "empty": "No Repositories yet.",
+      "status": "Status",
+      "active": "Active",
+      "inactive": "Inactive",
+      "added": "Added to DOI Forge",
+      "added-by": "by {name}"
+    },
     "user": {
       "details-title": "Directory details",
       "details-description": "From the User's organization account, updated at each sign-in.",
