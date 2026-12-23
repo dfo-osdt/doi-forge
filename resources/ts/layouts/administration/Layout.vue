@@ -17,6 +17,13 @@ import { index as horizon } from '@/routes/horizon'
  * The Administration section, for Administrators only. Horizon is its
  * own app, so its link leaves DOI Forge's pages.
  */
+withDefaults(defineProps<{
+  /** Widens the content for pages with many-column tables, such as the Users index. */
+  wide?: boolean
+}>(), {
+  wide: false,
+})
+
 const { t } = useI18n()
 
 const sectionNavItems = computed<NavItem[]>(() => [
@@ -87,8 +94,8 @@ const { isCurrentOrParentUrl } = useCurrentUrl()
 
       <Separator class="my-6 lg:hidden" />
 
-      <div class="min-w-0 flex-1 md:max-w-4xl">
-        <section class="flex max-w-4xl flex-col gap-12">
+      <div class="min-w-0 flex-1" :class="wide ? 'max-w-7xl' : 'max-w-4xl'">
+        <section class="flex flex-col gap-12">
           <slot />
         </section>
       </div>
