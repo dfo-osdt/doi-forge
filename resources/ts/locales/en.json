@@ -155,10 +155,8 @@
       "password-set": "Password last set",
       "role-holders-title": "Editors and Approvers",
       "role-holders-description": "The Users who hold these Roles on this Repository. An Administrator changes them on each User's page.",
-      "editors": "Editors",
-      "no-editors": "No Editors",
-      "approvers": "Approvers",
-      "no-approvers": "No Approvers"
+      "role-holders-empty": "No Editors or Approvers yet.",
+      "no-active-approver": "This Repository has no active Approver, so no DOI can be approved."
     },
     "user": {
       "details-title": "Directory details",

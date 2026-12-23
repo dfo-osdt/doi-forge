@@ -34,6 +34,7 @@ test('signed-in pages have no accessibility issues', function (string $routeName
     $user = User::factory()
         ->withRole(RepositoryRole::Submitter, Repository::factory()->create())
         ->withRole(RepositoryRole::Editor, Repository::factory()->inactive()->create())
+        ->withRole(RepositoryRole::Approver, Repository::factory()->create())
         ->create(['locale' => $locale]);
     SignInEvent::factory()->for($user)->create();
     SignInEvent::factory()->for($user)->signOut()->create();

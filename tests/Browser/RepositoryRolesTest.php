@@ -90,10 +90,24 @@ test('the Repository page links each Approver to their User page', function (): 
 
     $page = visit(route('administration.repositories.show', $repository));
 
-    $page->assertSeeIn('[data-test="editors"]', 'No Editors')
+    $page->assertSeeIn('[data-test="role-holders"]', 'Approver')
+        ->assertMissing('[data-test="no-active-approver"]')
         ->click('Grace Hopper')
         ->assertPresent('[data-test="change-roles"]')
         ->assertPathIs(route('administration.users.show', $approver, absolute: false))
+        ->assertNoJavaScriptErrors();
+});
+
+test('the Repository page says when no active User can approve', function (): void {
+    $repository = Repository::factory()->create();
+    User::factory()->deactivated()->withRole(RepositoryRole::Approver, $repository)->create();
+    User::factory()->withRole(RepositoryRole::Editor, $repository)->create();
+    $this->actingAs(User::factory()->administrator()->create(['locale' => 'en']));
+
+    $page = visit(route('administration.repositories.show', $repository));
+
+    $page->assertPresent('[data-test="no-active-approver"]')
+        ->assertSeeIn('[data-test="role-holders"]', 'Deactivated')
         ->assertNoJavaScriptErrors();
 });
 
