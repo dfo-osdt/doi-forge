@@ -93,7 +93,7 @@ const hasOnePrefix = computed(() => props.dataCiteRepository?.prefixes.length ==
           </p>
           <p v-else-if="existingRepository" class="text-sm" data-test="already-added">
             {{ t('administration.repositories.already-added', { repository: existingRepository.datacite_repository_id }) }}
-            <TextLink :href="show(existingRepository.id)">
+            <TextLink :href="show(existingRepository.datacite_repository_id)">
               {{ t('administration.repositories.view', { repository: existingRepository.datacite_repository_id }) }}
             </TextLink>
           </p>

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 use LogicException;
 
 /**
@@ -45,6 +46,23 @@ class Repository extends Model
                 throw new LogicException("A Repository's Repository ID and Prefix can't be changed once it is added.");
             }
         });
+    }
+
+    /**
+     * Repository IDs are stored in capitals, and DataCite treats them as case-insensitive,
+     * so a URL with `dfo.osp` finds `DFO.OSP`.
+     *
+     * @param  mixed  $value
+     * @param  string|null  $field
+     */
+    #[\Override]
+    public function resolveRouteBinding($value, $field = null): ?Model
+    {
+        if ($field === 'datacite_repository_id' && is_string($value)) {
+            $value = Str::upper($value);
+        }
+
+        return parent::resolveRouteBinding($value, $field);
     }
 
     /**

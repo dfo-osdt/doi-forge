@@ -171,6 +171,18 @@ test('an Administrator adds a Repository with its Prefix, names and checked pass
             ->where('repository.added_by_name', 'Ada Lovelace'));
 });
 
+test('a Repository page is at its Repository ID, in any letter case', function (string $repositoryId): void {
+    Repository::factory()->create(['datacite_repository_id' => 'DFO.OSP']);
+
+    expect(route('administration.repositories.show', Repository::query()->sole()))
+        ->toEndWith('/administration/repositories/DFO.OSP');
+    $this->actingAs(User::factory()->administrator()->create())
+        ->get("/administration/repositories/{$repositoryId}")
+        ->assertOk()
+        ->assertInertia(fn (Assert $page): Assert => $page
+            ->where('repository.datacite_repository_id', 'DFO.OSP'));
+})->with(['DFO.OSP', 'dfo.osp']);
+
 test('AU-12 records who added a Repository in the repository log', function (): void {
     fakeDataCite([
         GetRepository::class => dataCiteRepositoryResponse(),
