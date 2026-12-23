@@ -33,7 +33,7 @@ DOI Forge's record of one DOI being governed: its DOI Forge State, metadata, Req
 _Avoid_: DOI, submission, draft (for the record itself)
 
 **Requester**:
-A User a DOI Record belongs to. A record has one or more Requesters: its Primary Requester and anyone they add. Being a Requester is a link to one record, not a Role.
+A User a DOI Record belongs to. A record has one or more Requesters: its Primary Requester and anyone they add. Being a Requester is a link to one record, not a Role: a User without the Submitter Role on the Repository can still be added to a record there, and can edit and submit it.
 _Avoid_: requestor, owner, author, creator, submitter
 
 **Primary Requester**:
@@ -138,11 +138,8 @@ _Avoid_: account (for the User themselves), member, staff, invitee
 Allows one action, such as submitting a DOI Record for approval. Permissions apply within one Repository.
 
 **Role**:
-A named collection of Permissions, given to a User on one Repository. A User can hold several Roles on the same Repository, and Roles do not include one another.
+A named collection of Permissions, given to a User on one Repository. Every Role can view all of the Repository's DOI Records and their activity. A User can hold several Roles on the same Repository, and Roles do not include one another.
 _Avoid_: team role, access level, rank
-
-**Observer**:
-A Role that can view a Repository's DOI Records and their activity.
 
 **Submitter**:
 A Role that can start new DOI Records and submit them for approval. Every User holds it on every Repository by default, until an Administrator removes it.
