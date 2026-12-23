@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import type { BreadcrumbItem } from '@/types'
 import { Form, Head } from '@inertiajs/vue3'
+import { Info } from '@lucide/vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AdministratorController from '@/actions/App/Http/Controllers/Administration/AdministratorController'
 import DeactivationController from '@/actions/App/Http/Controllers/Administration/DeactivationController'
 import AccountChangesTable from '@/components/AccountChangesTable.vue'
 import Heading from '@/components/Heading.vue'
-import RepositoryRolesTable from '@/components/RepositoryRolesTable.vue'
+import RepositoryRolesForm from '@/components/RepositoryRolesForm.vue'
 import SignInHistoryTable from '@/components/SignInHistoryTable.vue'
 import TimeStamp from '@/components/TimeStamp.vue'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import AdministrationLayout from '@/layouts/administration/Layout.vue'
 import AppLayout from '@/layouts/AppLayout.vue'
@@ -17,7 +19,7 @@ import { index, show } from '@/routes/administration/users'
 
 /*
  * A User's page in the Administration section: their directory details, their access,
- * their Roles on each Repository, the account actions the Administrator can take, their
+ * the form for their Roles on each Repository, the account actions the Administrator can take, their
  * sign-in history with refusal reasons, and the changes made to their account. The
  * server checks each action again (UserPolicy).
  */
@@ -180,7 +182,14 @@ const accountActions = computed(() => [
           :description="t('administration.user.roles-description')"
         />
 
-        <RepositoryRolesTable :repository-roles="repositoryRoles" />
+        <Alert v-if="!user.last_signed_in_at" role="note" data-test="entra-assignment">
+          <Info class="size-4" aria-hidden="true" />
+          <AlertDescription>
+            <p>{{ t('administration.user.entra-assignment') }}</p>
+          </AlertDescription>
+        </Alert>
+
+        <RepositoryRolesForm :user-id="user.id" :repository-roles="repositoryRoles" />
       </div>
 
       <div class="flex flex-col gap-6">

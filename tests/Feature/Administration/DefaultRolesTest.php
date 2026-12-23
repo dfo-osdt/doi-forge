@@ -11,16 +11,6 @@ use VincentAuger\DataCiteSdk\Requests\Auth\CheckCredentials;
 use VincentAuger\DataCiteSdk\Requests\Repositories\GetRepository;
 
 /**
- * The names of the Roles the User holds on the Repository.
- *
- * @return list<string>
- */
-function rolesOn(Repository $repository, User $user): array
-{
-    return runOnAnotherTeam($repository, $user, fn (): array => $user->getRoleNames()->all());
-}
-
-/**
  * Runs the one-off backfill migration again, as on a database that already has Users and
  * Repositories.
  */

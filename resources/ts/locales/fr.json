@@ -88,7 +88,7 @@
     "users": {
       "nav": "Utilisateurs",
       "head": "Utilisateurs",
-      "description": "Trouvez un utilisateur pour modifier son accès administrateur ou le désactiver, ou ajoutez un collègue à partir de l'annuaire. Filtrez et exportez cette liste pour l'examen semestriel des comptes.",
+      "description": "Trouvez un utilisateur pour modifier ses rôles ou son accès administrateur ou le désactiver, ou ajoutez un collègue à partir de l'annuaire. Filtrez et exportez cette liste pour l'examen semestriel des comptes.",
       "search-label": "Rechercher des utilisateurs",
       "search-placeholder": "Nom ou courriel",
       "search": "Rechercher",
@@ -152,7 +152,13 @@
       "password-description": "Remplacez le mot de passe après l'avoir changé dans DataCite Fabrica. DataCite vérifie le nouveau avant qu'il soit enregistré. Le mot de passe actuel n'est jamais affiché.",
       "new-password": "Nouveau mot de passe DataCite",
       "replace-password": "Remplacer le mot de passe",
-      "password-set": "Dernière définition du mot de passe"
+      "password-set": "Dernière définition du mot de passe",
+      "role-holders-title": "Rédacteurs et approbateurs",
+      "role-holders-description": "Les utilisateurs qui détiennent ces rôles dans ce dépôt. Un administrateur les modifie sur la page de chaque utilisateur.",
+      "editors": "Rédacteurs",
+      "no-editors": "Aucun rédacteur",
+      "approvers": "Approbateurs",
+      "no-approvers": "Aucun approbateur"
     },
     "user": {
       "details-title": "Renseignements de l'annuaire",
@@ -187,7 +193,10 @@
       "no": "Non",
       "active": "Actif",
       "deactivated": "Désactivé : cette personne ne peut pas se connecter.",
-      "roles-description": "Les rôles que cet utilisateur détient dans chaque dépôt. Par défaut, chaque utilisateur est déposant dans tous les dépôts.",
+      "roles-description": "Les rôles que cet utilisateur détient dans chaque dépôt. Par défaut, chaque utilisateur est déposant dans tous les dépôts. DOI Forge n'envoie aucun courriel au sujet d'une modification : avisez vous-même l'utilisateur.",
+      "save-roles": "Enregistrer les rôles",
+      "roles-saved": "Enregistré.",
+      "entra-assignment": "Cet utilisateur ne s'est jamais connecté. Si l'inscription d'application de DOI Forge dans Microsoft Entra exige une affectation, vérifiez qu'il y est affecté. Sinon, Microsoft refusera sa connexion.",
       "own-account": "Vous ne pouvez pas retirer votre propre accès administrateur ni vous désactiver. Un autre administrateur peut le faire.",
       "actions-title": "Actions sur le compte",
       "actions-description": "Chaque modification est consignée dans le journal d'activité avec votre nom.",
@@ -216,6 +225,7 @@
       "editor": "Rédacteur",
       "approver": "Approbateur"
     },
+    "role-on-repository": "{role} dans {repository}",
     "none": "Aucun rôle",
     "inactive": "Inactif",
     "empty": "Aucun dépôt pour l'instant."
@@ -225,7 +235,9 @@
     "administrator_granted": "Nommé administrateur",
     "administrator_removed": "Accès administrateur retiré",
     "user_deactivated": "Désactivé",
-    "user_reactivated": "Réactivé"
+    "user_reactivated": "Réactivé",
+    "role_granted": "Rôle accordé",
+    "role_removed": "Rôle retiré"
   },
   "data-table": {
     "pages": "Pages",

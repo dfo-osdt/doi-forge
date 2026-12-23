@@ -88,7 +88,7 @@
     "users": {
       "nav": "Users",
       "head": "Users",
-      "description": "Find a User to change their Administrator access or deactivate them, or add a colleague from the directory. Filter and export this list for the six-month account review.",
+      "description": "Find a User to change their Roles or Administrator access or deactivate them, or add a colleague from the directory. Filter and export this list for the six-month account review.",
       "search-label": "Search Users",
       "search-placeholder": "Name or email",
       "search": "Search",
@@ -152,7 +152,13 @@
       "password-description": "Replace the password after it is changed in DataCite Fabrica. DataCite checks the new one before it is saved. The current password is never shown.",
       "new-password": "New DataCite password",
       "replace-password": "Replace password",
-      "password-set": "Password last set"
+      "password-set": "Password last set",
+      "role-holders-title": "Editors and Approvers",
+      "role-holders-description": "The Users who hold these Roles on this Repository. An Administrator changes them on each User's page.",
+      "editors": "Editors",
+      "no-editors": "No Editors",
+      "approvers": "Approvers",
+      "no-approvers": "No Approvers"
     },
     "user": {
       "details-title": "Directory details",
@@ -187,7 +193,10 @@
       "no": "No",
       "active": "Active",
       "deactivated": "Deactivated: they can't sign in.",
-      "roles-description": "The Roles this User holds on each Repository. Every User is a Submitter on every Repository by default.",
+      "roles-description": "The Roles this User holds on each Repository. Every User is a Submitter on every Repository by default. DOI Forge sends no email about a change, so tell them yourself.",
+      "save-roles": "Save Roles",
+      "roles-saved": "Saved.",
+      "entra-assignment": "This User has never signed in. If DOI Forge's app registration in Microsoft Entra requires assignment, check that they are assigned to it. Otherwise Microsoft refuses their sign-in.",
       "own-account": "You can't remove your own Administrator access or deactivate yourself. Another Administrator can.",
       "actions-title": "Account actions",
       "actions-description": "Every change is recorded in the activity log with your name.",
@@ -216,6 +225,7 @@
       "editor": "Editor",
       "approver": "Approver"
     },
+    "role-on-repository": "{role} on {repository}",
     "none": "No Role",
     "inactive": "Inactive",
     "empty": "No Repositories yet."
@@ -225,7 +235,9 @@
     "administrator_granted": "Made Administrator",
     "administrator_removed": "Administrator removed",
     "user_deactivated": "Deactivated",
-    "user_reactivated": "Reactivated"
+    "user_reactivated": "Reactivated",
+    "role_granted": "Role granted",
+    "role_removed": "Role removed"
   },
   "data-table": {
     "pages": "Pages",

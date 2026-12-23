@@ -3,6 +3,7 @@ import type { DataTableColumn } from '@/lib/dataTable'
 import { computed, h } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DataTable from '@/components/DataTable.vue'
+import RepositoryLabel from '@/components/RepositoryLabel.vue'
 import { Badge } from '@/components/ui/badge'
 import { dataTableColumnHelper } from '@/lib/dataTable'
 
@@ -25,15 +26,11 @@ const columns = computed<DataTableColumn<RepositoryRoles, any>[]>(() => [
     : row.name_en, {
     id: 'name',
     header: () => t('repository-roles.repository'),
-    cell: ({ row, getValue }) => h('div', { class: 'flex flex-col gap-1' }, [
-      h('div', { class: 'flex flex-wrap items-center gap-2' }, [
-        h('span', { class: 'font-medium' }, getValue()),
-        row.original.active
-          ? null
-          : h(Badge, { variant: 'outline' }, () => t('repository-roles.inactive')),
-      ]),
-      h('span', { class: 'font-mono text-xs text-muted-foreground' }, row.original.datacite_repository_id),
-    ]),
+    cell: ({ row, getValue }) => h(RepositoryLabel, {
+      name: getValue(),
+      dataciteRepositoryId: row.original.datacite_repository_id,
+      active: row.original.active,
+    }),
   }),
   column.accessor('roles', {
     header: () => t('repository-roles.roles'),

@@ -19,4 +19,5 @@ test('a deactivated Administrator can take no account action', function (string 
     'remove Administrator' => ['removeAdministrator', ['is_administrator' => true]],
     'deactivate' => ['deactivate', []],
     'reactivate' => ['reactivate', ['active' => false]],
+    'change Roles' => ['changeRoles', []],
 ]);
