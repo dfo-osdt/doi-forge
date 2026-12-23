@@ -72,7 +72,7 @@ const breadcrumbItems = computed<BreadcrumbItem[]>(() => [
               id="name_en"
               name="name_en"
               :default-value="repository.name_en"
-              required
+              aria-required="true"
               aria-describedby="name_en-error"
             />
             <InputError id="name_en-error" :message="errors.name_en" />
@@ -85,7 +85,7 @@ const breadcrumbItems = computed<BreadcrumbItem[]>(() => [
               name="name_fr"
               lang="fr"
               :default-value="repository.name_fr"
-              required
+              aria-required="true"
               aria-describedby="name_fr-error"
             />
             <InputError id="name_fr-error" :message="errors.name_fr" />
@@ -127,7 +127,7 @@ const breadcrumbItems = computed<BreadcrumbItem[]>(() => [
               name="password"
               type="password"
               autocomplete="off"
-              required
+              aria-required="true"
               aria-describedby="password-error"
             />
             <InputError id="password-error" :message="errors.password" />

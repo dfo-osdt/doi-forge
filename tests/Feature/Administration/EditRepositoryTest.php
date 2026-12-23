@@ -140,6 +140,19 @@ test('a password DataCite rejects, or can\'t check, leaves the current password 
     'DataCite unavailable' => [MockResponse::make('', 503), "DataCite can't be reached to check the password, so the current one stays in place. Try again later."],
 ]);
 
+test('a missing name or password is reported in the Administrator\'s language, naming the field', function (string $locale, string $routeName, string $field, string $message): void {
+    fakeDataCite([]);
+    $repository = Repository::factory()->create();
+
+    $this->actingAs(User::factory()->administrator()->create(['locale' => $locale]))
+        ->put(route($routeName, $repository), ['name_en' => 'Forge Repository', 'name_fr' => 'Dépôt Forge', $field => ''])
+        ->assertSessionHasErrors([$field => $message]);
+})->with([
+    'English password' => ['en', 'administration.repositories.password.update', 'password', 'The DataCite password field is required.'],
+    'French password' => ['fr', 'administration.repositories.password.update', 'password', 'Le champ mot de passe DataCite est obligatoire.'],
+    'French name' => ['fr', 'administration.repositories.names.update', 'name_fr', 'Le champ nom français est obligatoire.'],
+]);
+
 test('a new password is required', function (): void {
     $mockClient = fakeDataCite([]);
     $repository = Repository::factory()->create(['datacite_password' => 'old-password']);
