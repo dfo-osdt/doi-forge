@@ -583,7 +583,7 @@ Validator results and acknowledged warnings are captured in two places: the `doi
 
 ### 4.4 User
 
-Created on first Entra ID sign-in, or earlier when an administrator or a requester adds the person from the directory (see §11). On creation the user is given the `submitter` role on every repository, active or not (ADR-0011); an administrator can remove it, or add `observer`, `editor` and `approver`, per repository. Users are never deleted, because the accountability chain refers to them: an administrator deactivates them instead.
+Created on first Entra ID sign-in, or earlier when an administrator or a requester adds the person from the directory (see §11). On creation the user is given the `submitter` role on every repository, active or not (ADR-0011); an administrator can remove it, or add `editor` and `approver`, per repository. Users are never deleted, because the accountability chain refers to them: an administrator deactivates them instead.
 
 ### 4.5 DOI Record
 
@@ -815,14 +815,13 @@ Built on Spatie Laravel Permission with the Teams feature enabled. Teams map dir
 
 ### 5.1 Roles
 
-A role is a named collection of permissions. Roles are independent, not a ladder: a user can hold several roles on the same repository, and their permissions there are the union of those roles.
+A role is a named collection of permissions. Roles are independent, not a ladder: a user can hold several roles on the same repository, and their permissions there are the union of those roles. Every role can view all DOI records and activity on the repository, so people can see that a DOI has already been started before starting a duplicate. A user with no role on a repository sees only the DOI records there on which they are a Requester. They can edit and submit those, but can't start new ones.
 
 | Role        | Scope          | Capabilities                                                                                        |
 | ----------- | -------------- | --------------------------------------------------------------------------------------------------- |
 | `submitter` | Per repository | Start DOI records and submit them for approval. Given to every user on every repository by default |
 | `editor`    | Per repository | Modify any DOI record in the repository, except while it is pending approval                       |
 | `approver`  | Per repository | Review, edit while pending approval, and approve or reject DOIs                                    |
-| `observer`  | Per repository | View all DOI records and activity on the repository                                                |
 
 Administrator is not a role: it is global access to manage repositories, assign roles, issue API tokens and reach the monitoring tools, held by a user rather than scoped to a repository. It includes no approving rights (§11.5). The first administrator is made on the server with `php artisan users:make-administrator {email}` after that person has signed in once; administrators grant it to others from the UI.
 
@@ -836,6 +835,8 @@ All permission changes are recorded in the Spatie activity log with attribution:
 - User role revoked (by whom)
 - API token issued (by whom, for which repository, with which abilities)
 - API token revoked
+
+Each role entry names the role and the repository. The `submitter` role given by default is not logged per user, because it follows from when the user was created and when the repository was added; the one-off backfill for users who existed before roles gets a single entry.
 
 This provides a complete access audit trail answering "who had what access, and when" — a common GC compliance requirement.
 
@@ -1059,7 +1060,7 @@ Laravel Socialite with the `socialiteproviders/microsoft` provider handles sign-
 
 ### 11.2 Directory Search
 
-Administrators (granting roles) and requesters (adding a requester to a DOI record) can find people who have never signed in. A small Saloon connector calls Microsoft Graph with client credentials on the same app registration, which needs the `User.Read.All` application permission with tenant admin consent. It searches by name or email with `$search`, escapes the input and hard-codes no email domain. Picking a person creates their user immediately with their object ID, name and email: there is no invitation record or pending state. They receive a queued notification of what they were given, the same one existing users receive when granted a role or added as a requester.
+Administrators (granting roles) and requesters (adding a requester to a DOI record) can find people who have never signed in. A small Saloon connector calls Microsoft Graph with client credentials on the same app registration, which needs the `User.Read.All` application permission with tenant admin consent. It searches by name or email with `$search`, escapes the input and hard-codes no email domain. Picking a person creates their user immediately with their object ID, name and email: there is no invitation record or pending state. Being added or granted a role sends no notification: the administrator tells them. Being added as a requester to a DOI record does send one, to new and existing users alike.
 
 ### 11.3 Local Development and Tests
 
@@ -1086,8 +1087,8 @@ These implement the ITSG-33 controls DOI Forge is assessed against (AC-07, AC-09
 - **Sign-out.** Ends the DOI Forge session only, not the user's Entra session, and shows a page confirming the session ended, saying so specifically after an idle sign-out (AC-12).
 - **Account events.** Granting or removing Administrator, deactivating or reactivating a user, and adding a user from the directory are recorded in the Spatie activity log with who did it (AU-12).
 - **Administration section.** A section of the Inertia app, gated to administrators, not a separate panel. An administrator can neither remove their own Administrator access nor deactivate themselves, and DOI Forge refuses to leave itself without an active administrator. Horizon, and Pulse or Telescope if added, sit behind the same gate and are linked from the section.
-- **Account review.** Administrators get a user list for the six-month account review (AC-02): name, email, Administrator or not, deactivated or not, last sign-in, and when and by whom the user was added. Roles are added to the list once they exist. The list exports to CSV.
-- **Separation of duties.** Administrator does not include approving: an Administrator approves only where they hold the Approver role. Self-approval stays allowed under ADR-0011; the AC-05 evidence is that every approval names its Approver in the accountability chain.
+- **Account review.** Administrators get a user list for the six-month account review (AC-02): name, email, Administrator or not, deactivated or not, last sign-in, and when and by whom the user was added. The list shows only roles that differ from the default (Editor or Approver held, Submitter removed), so unusual access stands out, and can be filtered to users who hold Editor or Approver. The CSV export is complete: one row per user and one column per repository, listing every role the user holds there.
+- **Separation of duties.** Administrator does not include approving: an Administrator approves only where they hold the Approver role. They may grant that role to themselves, which is logged like any other grant. Self-approval stays allowed under ADR-0011; the AC-05 evidence is that every approval names its Approver in the accountability chain.
 
 The authenticated user is shared to the frontend as a `UserData` class with generated TypeScript (ADR-0009), exposing only what pages need.
 
