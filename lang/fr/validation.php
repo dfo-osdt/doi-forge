@@ -163,5 +163,8 @@ return [
         'name_en' => 'nom anglais',
         'name_fr' => 'nom français',
         'password' => 'mot de passe DataCite',
+        'changes.*.datacite_repository_id' => 'identifiant de dépôt DataCite',
+        'changes.*.role' => 'rôle',
+        'changes.*.granted' => 'changement de rôle',
     ],
 ];

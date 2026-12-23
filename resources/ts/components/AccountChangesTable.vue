@@ -10,7 +10,8 @@ type AccountChange = App.Data.Administration.AccountChangeData
 
 /*
  * The changes made to a User's account, from the `account` activity log, with who made
- * each one. A change with no causer was made on the server.
+ * each one, and the Role and Repository when a Role was granted or removed. A change
+ * with no causer was made on the server.
  */
 defineProps<{
   accountChanges: AccountChange[]
@@ -22,7 +23,19 @@ const column = dataTableColumnHelper<AccountChange>()
 const columns = computed<DataTableColumn<AccountChange, any>[]>(() => [
   column.accessor('event', {
     header: () => t('administration.user.change'),
-    cell: ({ getValue }) => h('span', { class: 'font-medium' }, t(`account-events.${getValue()}`)),
+    cell: ({ row, getValue }) => {
+      const { role, datacite_repository_id: repository } = row.original
+
+      return h('div', { class: 'flex flex-col gap-1' }, [
+        h('span', { class: 'font-medium' }, t(`account-events.${getValue()}`)),
+        role && repository
+          ? h('span', { class: 'text-muted-foreground' }, t('repository-roles.role-on-repository', {
+              role: t(`repository-roles.names.${role}`),
+              repository,
+            }))
+          : null,
+      ])
+    },
   }),
   column.accessor('causer_name', {
     header: () => t('administration.user.changed-by'),

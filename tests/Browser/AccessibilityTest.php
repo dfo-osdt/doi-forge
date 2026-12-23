@@ -81,10 +81,16 @@ test('Administration pages have no accessibility issues', function (string $page
     SignInEvent::factory()->for($user)->create();
     SignInEvent::factory()->for($user)->refused()->create();
     $this->actingAs($administrator)->post(route('administration.users.administrator.store', $user));
+    $this->actingAs($administrator)->put(route('administration.users.roles.update', $user), ['changes' => [
+        ['datacite_repository_id' => Repository::query()->firstOrFail()->datacite_repository_id, 'role' => 'approver', 'granted' => true],
+    ]]);
 
-    $visit = visit($page === 'users'
-        ? route('administration.users.index')
-        : route('administration.users.show', $page === 'own account' ? $administrator : $user));
+    $visit = visit(match ($page) {
+        'users' => route('administration.users.index'),
+        'user' => route('administration.users.show', $user),
+        'never signed in' => route('administration.users.show', User::factory()->neverSignedIn()->create()),
+        'own account' => route('administration.users.show', $administrator),
+    });
 
     if ($isDark) {
         $visit->inDarkMode();
@@ -94,6 +100,7 @@ test('Administration pages have no accessibility issues', function (string $page
 })->with([
     'Users index' => ['users'],
     'User page' => ['user'],
+    'User page of someone who has never signed in' => ['never signed in'],
     'own User page' => ['own account'],
 ])->with([
     'English' => ['en'],
@@ -103,6 +110,7 @@ test('Administration pages have no accessibility issues', function (string $page
 test('Repository pages have no accessibility issues', function (string $page, string $locale, bool $isDark): void {
     $this->actingAs(User::factory()->administrator()->create(['locale' => $locale]));
     $repository = Repository::factory()->create(['datacite_repository_id' => 'FORGE.EXISTING']);
+    User::factory()->deactivated()->withRole(RepositoryRole::Approver, $repository)->create();
     fakeDataCite([GetRepository::class => match ($page) {
         'refused' => dataCiteRepositoryResponse(['isActive' => false]),
         default => dataCiteRepositoryResponse(prefixes: ['10.80240', '10.80241']),

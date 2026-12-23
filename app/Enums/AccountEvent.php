@@ -14,4 +14,6 @@ enum AccountEvent: string
     case AdministratorRemoved = 'administrator_removed';
     case UserDeactivated = 'user_deactivated';
     case UserReactivated = 'user_reactivated';
+    case RoleGranted = 'role_granted';
+    case RoleRemoved = 'role_removed';
 }

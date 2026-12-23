@@ -201,6 +201,9 @@ return [
         'name_en' => 'English name',
         'name_fr' => 'French name',
         'password' => 'DataCite password',
+        'changes.*.datacite_repository_id' => 'DataCite Repository ID',
+        'changes.*.role' => 'Role',
+        'changes.*.granted' => 'Role change',
     ],
 
 ];

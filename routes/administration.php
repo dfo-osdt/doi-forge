@@ -12,6 +12,7 @@ use App\Http\Controllers\Administration\DirectoryPersonController;
 use App\Http\Controllers\Administration\RepositoryController;
 use App\Http\Controllers\Administration\RepositoryNameController;
 use App\Http\Controllers\Administration\RepositoryPasswordController;
+use App\Http\Controllers\Administration\RepositoryRolesController;
 use App\Http\Controllers\Administration\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -32,6 +33,8 @@ Route::middleware(['auth', 'can:administer'])->prefix('administration')->group(f
 
         Route::post('users/{user}/deactivation', [DeactivationController::class, 'store'])->name('users.deactivation.store');
         Route::delete('users/{user}/deactivation', [DeactivationController::class, 'destroy'])->name('users.deactivation.destroy');
+
+        Route::put('users/{user}/roles', [RepositoryRolesController::class, 'update'])->name('users.roles.update');
 
         Route::get('repositories', [RepositoryController::class, 'index'])->name('repositories.index');
         Route::get('repositories/create', [RepositoryController::class, 'create'])->name('repositories.create');

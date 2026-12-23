@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Administration;
 
 use App\Data\Administration\AdministeredRepositoryData;
 use App\Data\Administration\RepositorySummaryData;
+use App\Data\Administration\RoleHolderData;
+use App\Enums\RepositoryRole;
 use App\Http\Controllers\Controller;
 use App\Models\Repository;
 use App\Services\Repositories\DataCiteRepositories;
@@ -155,12 +157,15 @@ class RepositoryController extends Controller
     }
 
     /**
-     * Show a Repository and who added it.
+     * Show a Repository, who added it, and its Editors and Approvers. Submitters aren't
+     * listed, because nearly every User is one.
      */
     public function show(Repository $repository): Response
     {
         return Inertia::render('administration/Repository', [
             'repository' => AdministeredRepositoryData::fromModel($repository),
+            'editors' => RoleHolderData::forRepository($repository, RepositoryRole::Editor),
+            'approvers' => RoleHolderData::forRepository($repository, RepositoryRole::Approver),
         ]);
     }
 

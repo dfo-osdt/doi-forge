@@ -79,6 +79,8 @@ DOI Forge signs people in with one Microsoft Entra ID app registration, configur
 
 Nothing in the code checks for this consent. Without it, directory searches fail with a "directory can't be searched" message, but sign-in still works. The `local` and `testing` environments use a fake directory instead of Graph. See ADR-0014 and design.md §11.2.
 
+**Who can sign in.** If the app registration's enterprise application has **Assignment required** turned on, Microsoft refuses the sign-in of anyone who isn't assigned to it, even if an Administrator has already added them to DOI Forge and granted them a Role. A new Approver then needs both: the Role in DOI Forge and the assignment in Entra. Assign a group instead of individual people, so that giving someone access only means adding them to the group. For a User who has never signed in, their page in the Administration section reminds Administrators to check this.
+
 ## How to Contribute
 
 See [CONTRIBUTING.md](CONTRIBUTING.md)

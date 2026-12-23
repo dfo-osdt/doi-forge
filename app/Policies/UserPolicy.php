@@ -8,8 +8,10 @@ use App\Models\User;
 
 /**
  * Who may change a User's account in the Administration section. Only an active
- * Administrator may, never on their own account, and never in a way that leaves DOI
- * Forge without an active Administrator. An action that would change nothing is refused.
+ * Administrator may. They can change anyone's Roles, their own included, but never their
+ * own Administrator access or deactivation, and never in a way that leaves DOI Forge
+ * without an active Administrator. Changing Administrator access or deactivation to what
+ * it already is is refused.
  */
 class UserPolicy
 {
@@ -52,6 +54,15 @@ class UserPolicy
     public function reactivate(User $actor, User $user): bool
     {
         return ! $user->active;
+    }
+
+    /**
+     * Grant and remove Roles on any Repository. An Administrator who makes themselves an
+     * Approver is recorded like any other grant, and a Repository may be left without one.
+     */
+    public function changeRoles(User $actor, User $user): bool
+    {
+        return true;
     }
 
     /**

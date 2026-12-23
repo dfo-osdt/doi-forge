@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Models\Repository;
+use App\Models\User;
 use App\Services\Directory\Directory;
 use App\Services\Directory\Graph\GraphConnector;
 use App\Services\Directory\GraphDirectory;
@@ -64,6 +66,16 @@ expect()->extend('toBeOne', fn () => $this->toBe(1));
 */
 
 const INSTITUTION_TENANT_ID = '6b1f4e2a-0c3d-4e5f-8a9b-1c2d3e4f5a6b';
+
+/**
+ * The names of the Roles the User holds on the Repository, in alphabetical order.
+ *
+ * @return list<string>
+ */
+function rolesOn(Repository $repository, User $user): array
+{
+    return runOnAnotherTeam($repository, $user, fn (): array => $user->getRoleNames()->sort()->values()->all());
+}
 
 /**
  * Configures Entra sign-in for the institution's tenant, with guest accounts refused.

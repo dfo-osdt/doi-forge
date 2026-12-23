@@ -9,6 +9,7 @@ use App\Enums\SupportedLocale;
 use App\Models\User;
 use App\Services\Directory\DirectoryPerson;
 use App\Services\Roles\DefaultRoles;
+use App\Services\Roles\RoleChange;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
@@ -87,6 +88,43 @@ final readonly class AccountChanges
     }
 
     /**
+     * Grant and remove Roles, all or none. Each Role granted or removed gets its own log
+     * entry; a change that is already so gets none. The User is locked until the end, so
+     * when two Administrators save at once, the second sees what the first saved.
+     *
+     * @param  array<int, RoleChange>  $roleChanges
+     */
+    public function changeRoles(User $user, array $roleChanges, User $causer): void
+    {
+        DB::transaction(function () use ($user, $roleChanges, $causer): void {
+            User::query()->whereKey($user->id)->lockForUpdate()->sole();
+
+            foreach ($roleChanges as $roleChange) {
+                runOnAnotherTeam($roleChange->repository, $user, function () use ($user, $roleChange, $causer): void {
+                    $this->changeRole($user, $roleChange, $causer);
+                });
+            }
+        });
+    }
+
+    /**
+     * Call it with the Repository set as Spatie's team, which its Role methods act on.
+     */
+    private function changeRole(User $user, RoleChange $roleChange, User $causer): void
+    {
+        if ($user->hasRole($roleChange->role) === $roleChange->isGranted) {
+            return;
+        }
+
+        $roleChange->isGranted ? $user->assignRole($roleChange->role) : $user->removeRole($roleChange->role);
+
+        $this->log($user, $roleChange->isGranted ? AccountEvent::RoleGranted : AccountEvent::RoleRemoved, $causer, [
+            'role' => $roleChange->role->value,
+            'datacite_repository_id' => $roleChange->repository->datacite_repository_id,
+        ]);
+    }
+
+    /**
      * @param  array<string, bool>  $attributes
      */
     private function change(User $user, array $attributes, AccountEvent $event, ?User $causer): void
@@ -98,11 +136,15 @@ final readonly class AccountChanges
         });
     }
 
-    private function log(User $user, AccountEvent $event, ?User $causer): void
+    /**
+     * @param  array<string, string>  $properties
+     */
+    private function log(User $user, AccountEvent $event, ?User $causer, array $properties = []): void
     {
         activity('account')
             ->performedOn($user)
             ->causedBy($causer)
+            ->withProperties($properties)
             ->event($event->value)
             ->log($event->value);
     }

@@ -142,8 +142,8 @@ test('the User page shows the changes made to the User\'s account and who made t
 
     $response->assertInertia(fn (Assert $page): Assert => $page
         ->where('accountChanges', [
-            ['event' => 'administrator_removed', 'causer_name' => 'Ada Lovelace', 'created_at' => '2026-12-02T09:00:00+00:00'],
-            ['event' => 'administrator_granted', 'causer_name' => null, 'created_at' => '2026-12-01T09:00:00+00:00'],
+            ['event' => 'administrator_removed', 'role' => null, 'datacite_repository_id' => null, 'causer_name' => 'Ada Lovelace', 'created_at' => '2026-12-02T09:00:00+00:00'],
+            ['event' => 'administrator_granted', 'role' => null, 'datacite_repository_id' => null, 'causer_name' => null, 'created_at' => '2026-12-01T09:00:00+00:00'],
         ]));
 });
 

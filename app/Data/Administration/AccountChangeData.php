@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Data\Administration;
 
 use App\Enums\AccountEvent;
+use App\Enums\RepositoryRole;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Spatie\Activitylog\Models\Activity;
@@ -23,6 +24,10 @@ class AccountChangeData extends Data
 {
     public function __construct(
         public AccountEvent $event,
+        /** The Role granted or removed. Null for any other change. */
+        public ?RepositoryRole $role,
+        /** The Repository the Role is on. Null for any other change. */
+        public ?string $dataciteRepositoryId,
         public ?string $causerName,
         #[WithTransformer(DateTimeInterfaceTransformer::class, format: DATE_ATOM)]
         public CarbonImmutable $createdAt,
@@ -30,8 +35,12 @@ class AccountChangeData extends Data
 
     public static function fromModel(Activity $activity): self
     {
+        $role = $activity->getProperty('role');
+
         return new self(
             event: AccountEvent::from((string) $activity->event),
+            role: $role === null ? null : RepositoryRole::from($role),
+            dataciteRepositoryId: $activity->getProperty('datacite_repository_id'),
             causerName: $activity->causer instanceof User ? $activity->causer->name : null,
             createdAt: CarbonImmutable::instance($activity->created_at),
         );
