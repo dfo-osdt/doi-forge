@@ -195,6 +195,12 @@ return [
     |
     */
 
-    'attributes' => [],
+    'attributes' => [
+        'repository_id' => 'DataCite Repository ID',
+        'prefix' => 'Prefix',
+        'name_en' => 'English name',
+        'name_fr' => 'French name',
+        'password' => 'DataCite password',
+    ],
 
 ];

@@ -156,4 +156,12 @@ return [
     'uppercase' => 'Le champ :attribute doit être en majuscules.',
     'url' => 'Le format de l\'URL de :attribute n\'est pas valide.',
     'uuid' => 'Le champ :attribute doit être un UUID valide',
+
+    'attributes' => [
+        'repository_id' => 'identifiant de dépôt DataCite',
+        'prefix' => 'préfixe',
+        'name_en' => 'nom anglais',
+        'name_fr' => 'nom français',
+        'password' => 'mot de passe DataCite',
+    ],
 ];

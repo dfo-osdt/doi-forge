@@ -263,7 +263,7 @@ test('only a Prefix DataCite lists for the Repository, and not one already taken
     expect(Repository::query()->where('datacite_repository_id', 'FORGE.REPO')->exists())->toBeFalse();
     $mockClient->assertNotSent(CheckCredentials::class);
 })->with([
-    'none picked' => [['prefix' => null], ['10.80240', '10.80241'], null, 'The prefix field is required.'],
+    'none picked' => [['prefix' => null], ['10.80240', '10.80241'], null, 'The Prefix field is required.'],
     'not listed by DataCite' => [['prefix' => '10.99999'], ['10.80240', '10.80241'], null, "DataCite doesn't list this Prefix for FORGE.REPO. Pick one of its Prefixes."],
     'taken by another Repository' => [['prefix' => '10.80240'], ['10.80240'], '10.80240', 'Another Repository in DOI Forge already uses this Prefix.'],
 ]);

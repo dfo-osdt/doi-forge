@@ -148,7 +148,7 @@ const hasOnePrefix = computed(() => props.dataCiteRepository?.prefixes.length ==
               id="name_en"
               name="name_en"
               :default-value="dataCiteRepository.name"
-              required
+              aria-required="true"
               aria-describedby="name_en-error"
             />
             <InputError id="name_en-error" :message="errors.name_en" />
@@ -161,7 +161,7 @@ const hasOnePrefix = computed(() => props.dataCiteRepository?.prefixes.length ==
               name="name_fr"
               lang="fr"
               :default-value="dataCiteRepository.alternate_name ?? ''"
-              required
+              aria-required="true"
               aria-describedby="name_fr-hint name_fr-error"
             />
             <p id="name_fr-hint" class="text-sm text-muted-foreground">
@@ -177,7 +177,7 @@ const hasOnePrefix = computed(() => props.dataCiteRepository?.prefixes.length ==
               name="password"
               type="password"
               autocomplete="off"
-              required
+              aria-required="true"
               aria-describedby="password-hint password-error"
             />
             <p id="password-hint" class="text-sm text-muted-foreground">
