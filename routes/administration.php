@@ -34,6 +34,6 @@ Route::middleware(['auth', 'can:administer'])->prefix('administration')->group(f
         Route::get('repositories', [RepositoryController::class, 'index'])->name('repositories.index');
         Route::get('repositories/create', [RepositoryController::class, 'create'])->name('repositories.create');
         Route::post('repositories', [RepositoryController::class, 'store'])->name('repositories.store');
-        Route::get('repositories/{repository}', [RepositoryController::class, 'show'])->name('repositories.show');
+        Route::get('repositories/{repository:datacite_repository_id}', [RepositoryController::class, 'show'])->name('repositories.show');
     });
 });

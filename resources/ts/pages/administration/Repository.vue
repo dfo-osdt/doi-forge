@@ -30,7 +30,7 @@ const breadcrumbItems = computed<BreadcrumbItem[]>(() => [
   },
   {
     title: props.repository.datacite_repository_id,
-    href: show(props.repository.id),
+    href: show(props.repository.datacite_repository_id),
   },
 ])
 </script>

@@ -37,7 +37,7 @@ const columns = computed<DataTableColumn<RepositorySummary, any>[]>(() => [
   column.accessor('datacite_repository_id', {
     header: () => t('administration.repositories.repository-id'),
     cell: ({ row, getValue }) => h(TextLink, {
-      href: show(row.original.id),
+      href: show(row.original.datacite_repository_id),
       class: 'font-mono text-xs',
     }, () => getValue()),
   }),
