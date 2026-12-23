@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\User;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
@@ -30,7 +29,7 @@ return new class extends Migration
                 foreach ($userIds->chunk(500) as $chunk) {
                     DB::table('model_has_roles')->insertOrIgnore($chunk->map(fn (int $userId): array => [
                         'role_id' => $submitterId,
-                        'model_type' => User::class,
+                        'model_type' => 'App\Models\User',
                         'model_id' => $userId,
                         'repository_id' => $repositoryId,
                     ])->values()->all());

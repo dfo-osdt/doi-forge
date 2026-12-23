@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
 {
@@ -12,7 +13,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         if (app()->environment('local', 'testing')) {
-            $this->call([DevelopmentUserSeeder::class, DevelopmentRepositorySeeder::class, DevelopmentRoleSeeder::class]);
+            DB::transaction(fn () => $this->call([DevelopmentUserSeeder::class, DevelopmentRepositorySeeder::class, DevelopmentRoleSeeder::class]));
         }
     }
 }

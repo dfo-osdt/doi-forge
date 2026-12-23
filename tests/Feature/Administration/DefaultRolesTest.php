@@ -132,5 +132,7 @@ test('the backfill makes existing Users Submitters on existing Repositories and 
 });
 
 test('the backfill logs nothing on a new installation', function (): void {
+    runSubmitterBackfill();
+
     expect(Activity::query()->count())->toBe(0);
 });

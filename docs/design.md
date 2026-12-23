@@ -1053,7 +1053,7 @@ Laravel Socialite with the `socialiteproviders/microsoft` provider handles sign-
 
 - **Identity.** A user is identified by `auth_provider` + `auth_provider_id` (for Entra, the object ID), never by email. An email change on the same object ID overwrites the stored email, which keeps the letter case Entra sends. A sign-in whose email already belongs, in any letter case, to a user with a different object ID is refused, and support resolves it: emails are never matched, merged or moved between users.
 - **Fields kept.** Object ID, given name, surname and email, overwritten from Entra at every sign-in. No Entra access or refresh tokens are stored. The locale is set once, on creation: the provider's preferred language if DOI Forge supports it, otherwise the browser's `Accept-Language`, otherwise the app default. After that the user changes it themselves.
-- **First sign-in.** Creates the user if they were not already added from the directory, and gives them `submitter` on every active repository (ADR-0011).
+- **First sign-in.** Creates the user if they were not already added from the directory, and gives them `submitter` on every repository, active or not (ADR-0011).
 - **Errors.** An `error` returned by Entra, a failed token exchange or Graph call, an ID token that fails validation, or an expired OAuth state (back button, stale tab) returns the user to the sign-in page with a message and is logged.
 - **Deactivated users.** They cannot sign in even if Entra lets them through, and deactivation ends their open sessions.
 - **Provider seam.** Only Entra is supported in v1. Claim mapping and directory search sit behind one adapter per provider.
