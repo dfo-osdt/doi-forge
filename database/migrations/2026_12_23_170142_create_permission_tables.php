@@ -29,7 +29,7 @@ return new class extends Migration
         Schema::create('roles', function (Blueprint $table) {
             $table->id();
             // Null for a Role that can be given on any Repository, as all three are.
-            $table->foreignId('repository_id')->nullable()->index('roles_team_foreign_key_index')->constrained()->cascadeOnDelete();
+            $table->foreignId('repository_id')->nullable()->constrained()->cascadeOnDelete();
             $table->string('name');
             $table->string('guard_name');
             $table->timestamps();
@@ -41,7 +41,7 @@ return new class extends Migration
             $table->foreignId('permission_id')->constrained()->cascadeOnDelete();
             $table->string('model_type');
             $table->unsignedBigInteger('model_id');
-            $table->foreignId('repository_id')->index('model_has_permissions_team_foreign_key_index')->constrained()->cascadeOnDelete();
+            $table->foreignId('repository_id')->constrained()->cascadeOnDelete();
 
             $table->index(['model_id', 'model_type'], 'model_has_permissions_model_id_model_type_index');
             $table->primary(['repository_id', 'permission_id', 'model_id', 'model_type'], 'model_has_permissions_permission_model_type_primary');
@@ -51,7 +51,7 @@ return new class extends Migration
             $table->foreignId('role_id')->constrained()->cascadeOnDelete();
             $table->string('model_type');
             $table->unsignedBigInteger('model_id');
-            $table->foreignId('repository_id')->index('model_has_roles_team_foreign_key_index')->constrained()->cascadeOnDelete();
+            $table->foreignId('repository_id')->constrained()->cascadeOnDelete();
 
             $table->index(['model_id', 'model_type'], 'model_has_roles_model_id_model_type_index');
             $table->primary(['repository_id', 'role_id', 'model_id', 'model_type'], 'model_has_roles_role_model_type_primary');
