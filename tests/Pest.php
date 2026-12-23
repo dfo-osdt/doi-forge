@@ -123,10 +123,10 @@ function fakeDataCite(array $responses): MockClient
 function dataCiteRepositoryResponse(array $attributes = [], array $prefixes = ['10.80240']): MockResponse
 {
     $attributes = [
-        'name' => 'Open Science Portal',
-        'symbol' => 'DFO.OSP',
+        'name' => 'Forge Repository',
+        'symbol' => 'FORGE.REPO',
         're3data' => null,
-        'alternateName' => 'Portail de la science ouverte',
+        'alternateName' => 'Dépôt Forge',
         'clientType' => 'repository',
         'domains' => '*',
         'url' => null,

@@ -14,9 +14,9 @@ use VincentAuger\DataCiteSdk\Requests\Repositories\GetRepository;
 
 test('the Repositories page lists each Repository with its names, Repository ID and Prefix', function (): void {
     Repository::factory()->create([
-        'name_en' => 'Open Science Portal',
-        'name_fr' => 'Portail de la science ouverte',
-        'datacite_repository_id' => 'DFO.OSP',
+        'name_en' => 'Forge Repository',
+        'name_fr' => 'Dépôt Forge',
+        'datacite_repository_id' => 'FORGE.REPO',
         'datacite_prefix' => '10.80240',
     ]);
 
@@ -25,9 +25,9 @@ test('the Repositories page lists each Repository with its names, Repository ID 
     $response->assertInertia(fn (Assert $page): Assert => $page
         ->component('administration/Repositories')
         ->has('repositories', 1)
-        ->where('repositories.0.name_en', 'Open Science Portal')
-        ->where('repositories.0.name_fr', 'Portail de la science ouverte')
-        ->where('repositories.0.datacite_repository_id', 'DFO.OSP')
+        ->where('repositories.0.name_en', 'Forge Repository')
+        ->where('repositories.0.name_fr', 'Dépôt Forge')
+        ->where('repositories.0.datacite_repository_id', 'FORGE.REPO')
         ->where('repositories.0.datacite_prefix', '10.80240'));
 });
 
@@ -35,20 +35,20 @@ test('looking up a Repository ID shows its names and Prefixes from DataCite, in 
     $mockClient = fakeDataCite([GetRepository::class => dataCiteRepositoryResponse(prefixes: ['10.80240', '10.80241'])]);
 
     $response = $this->actingAs(User::factory()->administrator()->create())
-        ->get(route('administration.repositories.create', ['repository_id' => 'dfo.osp']));
+        ->get(route('administration.repositories.create', ['repository_id' => 'forge.repo']));
 
     $response->assertInertia(fn (Assert $page): Assert => $page
         ->component('administration/AddRepository')
-        ->where('repositoryId', 'DFO.OSP')
+        ->where('repositoryId', 'FORGE.REPO')
         ->where('dataCiteRepository', [
-            'repository_id' => 'DFO.OSP',
-            'name' => 'Open Science Portal',
-            'alternate_name' => 'Portail de la science ouverte',
+            'repository_id' => 'FORGE.REPO',
+            'name' => 'Forge Repository',
+            'alternate_name' => 'Dépôt Forge',
             'prefixes' => ['10.80240', '10.80241'],
         ])
         ->where('refusal', null)
         ->where('existingRepository', null));
-    $mockClient->assertSent(fn (Request $request): bool => $request->resolveEndpoint() === '/repositories/DFO.OSP');
+    $mockClient->assertSent(fn (Request $request): bool => $request->resolveEndpoint() === '/repositories/FORGE.REPO');
 });
 
 test('the add page asks for a Repository ID without calling DataCite', function (): void {
@@ -67,7 +67,7 @@ test('looking up a Repository DOI Forge can\'t add gives the reason', function (
     fakeDataCite([GetRepository::class => $dataCiteResponse]);
 
     $response = $this->actingAs(User::factory()->administrator()->create(['locale' => 'en']))
-        ->get(route('administration.repositories.create', ['repository_id' => 'DFO.OSP']));
+        ->get(route('administration.repositories.create', ['repository_id' => 'FORGE.REPO']));
 
     $response->assertInertia(fn (Assert $page): Assert => $page
         ->where('dataCiteRepository', null)
@@ -86,24 +86,24 @@ test('a periodical can be added', function (): void {
     fakeDataCite([GetRepository::class => dataCiteRepositoryResponse(['clientType' => 'periodical', 'alternateName' => null])]);
 
     $response = $this->actingAs(User::factory()->administrator()->create())
-        ->get(route('administration.repositories.create', ['repository_id' => 'DFO.OSP']));
+        ->get(route('administration.repositories.create', ['repository_id' => 'FORGE.REPO']));
 
     $response->assertInertia(fn (Assert $page): Assert => $page
-        ->where('dataCiteRepository.repository_id', 'DFO.OSP')
+        ->where('dataCiteRepository.repository_id', 'FORGE.REPO')
         ->where('dataCiteRepository.alternate_name', null)
         ->where('refusal', null));
 });
 
 test('looking up a Repository ID already added links to it without calling DataCite', function (): void {
-    $repository = Repository::factory()->create(['datacite_repository_id' => 'DFO.OSP']);
+    $repository = Repository::factory()->create(['datacite_repository_id' => 'FORGE.REPO']);
     $mockClient = fakeDataCite([]);
 
     $response = $this->actingAs(User::factory()->administrator()->create())
-        ->get(route('administration.repositories.create', ['repository_id' => 'dfo.osp']));
+        ->get(route('administration.repositories.create', ['repository_id' => 'forge.repo']));
 
     $response->assertInertia(fn (Assert $page): Assert => $page
         ->where('existingRepository.id', $repository->id)
-        ->where('existingRepository.datacite_repository_id', 'DFO.OSP')
+        ->where('existingRepository.datacite_repository_id', 'FORGE.REPO')
         ->where('dataCiteRepository', null));
     $mockClient->assertNothingSent();
 });
@@ -118,12 +118,12 @@ test('SI-10 rejects a Repository ID that isn\'t a DataCite symbol before calling
     $mockClient->assertNothingSent();
 })->with([
     'a path' => ['../dois'],
-    'spaces' => ['DFO OSP'],
+    'spaces' => ['FORGE REPO'],
     'too long' => [str_repeat('A', 101)],
 ]);
 
 /**
- * What an Administrator submits to add DFO.OSP, as the add form sends it.
+ * What an Administrator submits to add FORGE.REPO, as the add form sends it.
  *
  * @param  array<string, mixed>  $overrides
  * @return array<string, mixed>
@@ -131,10 +131,10 @@ test('SI-10 rejects a Repository ID that isn\'t a DataCite symbol before calling
 function repositoryForm(array $overrides = []): array
 {
     return [
-        'repository_id' => 'DFO.OSP',
+        'repository_id' => 'FORGE.REPO',
         'prefix' => '10.80240',
-        'name_en' => 'Open Science Portal',
-        'name_fr' => 'Portail de la science ouverte',
+        'name_en' => 'Forge Repository',
+        'name_fr' => 'Dépôt Forge',
         'password' => 'correct-horse-battery-staple',
         ...$overrides,
     ];
@@ -148,40 +148,40 @@ test('an Administrator adds a Repository with its Prefix, names and checked pass
     $administrator = User::factory()->administrator()->create(['first_name' => 'Ada', 'last_name' => 'Lovelace']);
 
     $response = $this->actingAs($administrator)->post(route('administration.repositories.store'), repositoryForm([
-        'repository_id' => 'dfo.osp',
+        'repository_id' => 'forge.repo',
         'prefix' => '10.80241',
-        'name_en' => 'DFO Open Science Portal',
-        'name_fr' => 'Portail de la science ouverte du MPO',
+        'name_en' => 'Forge Research Repository',
+        'name_fr' => 'Dépôt de recherche Forge',
     ]));
 
     $repository = Repository::query()->sole();
     $response->assertRedirect(route('administration.repositories.show', $repository));
     expect($repository)
-        ->datacite_repository_id->toBe('DFO.OSP')
+        ->datacite_repository_id->toBe('FORGE.REPO')
         ->datacite_prefix->toBe('10.80241')
-        ->name_en->toBe('DFO Open Science Portal')
-        ->name_fr->toBe('Portail de la science ouverte du MPO')
+        ->name_en->toBe('Forge Research Repository')
+        ->name_fr->toBe('Dépôt de recherche Forge')
         ->datacite_password->toBe('correct-horse-battery-staple')
         ->active->toBeTrue();
     $mockClient->assertSent(CheckCredentials::class);
     $this->get(route('administration.repositories.show', $repository))
         ->assertInertia(fn (Assert $page): Assert => $page
             ->component('administration/Repository')
-            ->where('repository.datacite_repository_id', 'DFO.OSP')
+            ->where('repository.datacite_repository_id', 'FORGE.REPO')
             ->where('repository.added_by_name', 'Ada Lovelace'));
 });
 
 test('a Repository page is at its Repository ID, in any letter case', function (string $repositoryId): void {
-    Repository::factory()->create(['datacite_repository_id' => 'DFO.OSP']);
+    Repository::factory()->create(['datacite_repository_id' => 'FORGE.REPO']);
 
     expect(route('administration.repositories.show', Repository::query()->sole()))
-        ->toEndWith('/administration/repositories/DFO.OSP');
+        ->toEndWith('/administration/repositories/FORGE.REPO');
     $this->actingAs(User::factory()->administrator()->create())
         ->get("/administration/repositories/{$repositoryId}")
         ->assertOk()
         ->assertInertia(fn (Assert $page): Assert => $page
-            ->where('repository.datacite_repository_id', 'DFO.OSP'));
-})->with(['DFO.OSP', 'dfo.osp']);
+            ->where('repository.datacite_repository_id', 'FORGE.REPO'));
+})->with(['FORGE.REPO', 'forge.repo']);
 
 test('AU-12 records who added a Repository in the repository log', function (): void {
     fakeDataCite([
@@ -200,11 +200,11 @@ test('AU-12 records who added a Repository in the repository log', function (): 
 });
 
 test('a Repository\'s Repository ID and Prefix can\'t be changed once it is added', function (string $attribute): void {
-    $repository = Repository::factory()->create(['datacite_repository_id' => 'DFO.OSP', 'datacite_prefix' => '10.80240']);
+    $repository = Repository::factory()->create(['datacite_repository_id' => 'FORGE.REPO', 'datacite_prefix' => '10.80240']);
 
     expect(fn () => $repository->update([$attribute => 'CHANGED']))->toThrow(LogicException::class);
     expect($repository->refresh())
-        ->datacite_repository_id->toBe('DFO.OSP')
+        ->datacite_repository_id->toBe('FORGE.REPO')
         ->datacite_prefix->toBe('10.80240');
 })->with(['datacite_repository_id', 'datacite_prefix']);
 
@@ -235,7 +235,7 @@ test('a password DataCite rejects, or can\'t check, is refused and nothing is st
         GetRepository::class => dataCiteRepositoryResponse(),
         CheckCredentials::class => $checkResponse,
     ]);
-    $createUrl = route('administration.repositories.create', ['repository_id' => 'DFO.OSP']);
+    $createUrl = route('administration.repositories.create', ['repository_id' => 'FORGE.REPO']);
 
     $response = $this->actingAs(User::factory()->administrator()->create(['locale' => 'en']))
         ->from($createUrl)
@@ -246,7 +246,7 @@ test('a password DataCite rejects, or can\'t check, is refused and nothing is st
     expect(Repository::query()->count())->toBe(0)
         ->and(Activity::query()->count())->toBe(0);
 })->with([
-    'rejected' => [MockResponse::make(['errors' => [['status' => '400', 'title' => 'Wrong account ID or password.']]], 400), "DataCite didn't accept this password for DFO.OSP."],
+    'rejected' => [MockResponse::make(['errors' => [['status' => '400', 'title' => 'Wrong account ID or password.']]], 400), "DataCite didn't accept this password for FORGE.REPO."],
     'DataCite unavailable' => [MockResponse::make('', 503), "DataCite can't be reached to check the password, so nothing was saved. Try again later."],
 ]);
 
@@ -260,11 +260,11 @@ test('only a Prefix DataCite lists for the Repository, and not one already taken
         ->post(route('administration.repositories.store'), repositoryForm($form));
 
     $response->assertSessionHasErrors(['prefix' => $message]);
-    expect(Repository::query()->where('datacite_repository_id', 'DFO.OSP')->exists())->toBeFalse();
+    expect(Repository::query()->where('datacite_repository_id', 'FORGE.REPO')->exists())->toBeFalse();
     $mockClient->assertNotSent(CheckCredentials::class);
 })->with([
     'none picked' => [['prefix' => null], ['10.80240', '10.80241'], null, 'The prefix field is required.'],
-    'not listed by DataCite' => [['prefix' => '10.99999'], ['10.80240', '10.80241'], null, "DataCite doesn't list this Prefix for DFO.OSP. Pick one of its Prefixes."],
+    'not listed by DataCite' => [['prefix' => '10.99999'], ['10.80240', '10.80241'], null, "DataCite doesn't list this Prefix for FORGE.REPO. Pick one of its Prefixes."],
     'taken by another Repository' => [['prefix' => '10.80240'], ['10.80240'], '10.80240', 'Another Repository in DOI Forge already uses this Prefix.'],
 ]);
 
@@ -291,13 +291,13 @@ test('saving a Repository DataCite now refuses gives the reason and stores nothi
 });
 
 test('saving a Repository ID already added shows it instead of adding it again', function (): void {
-    Repository::factory()->create(['datacite_repository_id' => 'DFO.OSP']);
+    Repository::factory()->create(['datacite_repository_id' => 'FORGE.REPO']);
     $mockClient = fakeDataCite([]);
 
     $response = $this->actingAs(User::factory()->administrator()->create())
-        ->post(route('administration.repositories.store'), repositoryForm(['repository_id' => 'dfo.osp']));
+        ->post(route('administration.repositories.store'), repositoryForm(['repository_id' => 'forge.repo']));
 
-    $response->assertRedirect(route('administration.repositories.create', ['repository_id' => 'DFO.OSP']));
+    $response->assertRedirect(route('administration.repositories.create', ['repository_id' => 'FORGE.REPO']));
     expect(Repository::query()->count())->toBe(1)
         ->and(Activity::query()->count())->toBe(0);
     $mockClient->assertNothingSent();
@@ -322,7 +322,7 @@ test('a User who is not an Administrator gets 403 on the Repositories pages', fu
     $repository = Repository::factory()->create();
 
     $response = $this->actingAs(User::factory()->create())
-        ->{$method}(route($routeName, ['repository' => $repository]), ['repository_id' => 'DFO.OSP']);
+        ->{$method}(route($routeName, ['repository' => $repository]), ['repository_id' => 'FORGE.REPO']);
 
     $response->assertForbidden();
     expect(Repository::query()->count())->toBe(1);

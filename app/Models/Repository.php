@@ -50,7 +50,7 @@ class Repository extends Model
 
     /**
      * Repository IDs are stored in capitals, and DataCite treats them as case-insensitive,
-     * so a URL with `dfo.osp` finds `DFO.OSP`.
+     * so a URL with `forge.repo` finds `FORGE.REPO`.
      *
      * @param  mixed  $value
      * @param  string|null  $field

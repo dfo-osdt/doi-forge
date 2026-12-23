@@ -73,7 +73,7 @@ const hasOnePrefix = computed(() => props.dataCiteRepository?.prefixes.length ==
                 id="lookup-repository-id"
                 name="repository_id"
                 :default-value="repositoryId ?? ''"
-                placeholder="DFO.OSP"
+                placeholder="FORGE.REPO"
                 autocomplete="off"
                 spellcheck="false"
                 :aria-invalid="refusal ? true : undefined"

@@ -28,7 +28,7 @@ use Inertia\Response;
 class RepositoryController extends Controller
 {
     /**
-     * DataCite symbols are letters, digits, dots and hyphens, such as `DFO.OSP`.
+     * DataCite symbols are letters, digits, dots and hyphens, such as `FORGE.REPO`.
      */
     private const array REPOSITORY_ID_RULES = ['string', 'max:100', 'regex:/^[A-Za-z0-9][A-Za-z0-9.\-]*$/'];
 

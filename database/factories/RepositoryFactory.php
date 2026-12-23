@@ -23,7 +23,7 @@ class RepositoryFactory extends Factory
         return [
             'name_en' => Str::title($name),
             'name_fr' => Str::title($name).' (FR)',
-            'datacite_repository_id' => 'DFO.'.Str::upper(Str::slug($name, '')),
+            'datacite_repository_id' => 'FORGE.'.Str::upper(Str::slug($name, '')),
             'datacite_prefix' => '10.'.fake()->unique()->numberBetween(90000, 98999),
             'datacite_password' => fake()->password(16),
         ];

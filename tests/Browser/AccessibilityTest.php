@@ -95,7 +95,7 @@ test('Administration pages have no accessibility issues', function (string $page
 
 test('Repository pages have no accessibility issues', function (string $page, string $locale, bool $isDark): void {
     $this->actingAs(User::factory()->administrator()->create(['locale' => $locale]));
-    $repository = Repository::factory()->create(['datacite_repository_id' => 'DFO.EXISTING']);
+    $repository = Repository::factory()->create(['datacite_repository_id' => 'FORGE.EXISTING']);
     fakeDataCite([GetRepository::class => match ($page) {
         'refused' => dataCiteRepositoryResponse(['isActive' => false]),
         default => dataCiteRepositoryResponse(prefixes: ['10.80240', '10.80241']),
@@ -105,9 +105,9 @@ test('Repository pages have no accessibility issues', function (string $page, st
         'index' => route('administration.repositories.index'),
         'show' => route('administration.repositories.show', $repository),
         'add' => route('administration.repositories.create'),
-        'complete' => route('administration.repositories.create', ['repository_id' => 'DFO.OSP']),
-        'refused' => route('administration.repositories.create', ['repository_id' => 'DFO.OSP']),
-        'already added' => route('administration.repositories.create', ['repository_id' => 'DFO.EXISTING']),
+        'complete' => route('administration.repositories.create', ['repository_id' => 'FORGE.REPO']),
+        'refused' => route('administration.repositories.create', ['repository_id' => 'FORGE.REPO']),
+        'already added' => route('administration.repositories.create', ['repository_id' => 'FORGE.EXISTING']),
     });
 
     if ($isDark) {

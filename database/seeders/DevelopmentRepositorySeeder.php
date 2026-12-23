@@ -18,7 +18,7 @@ class DevelopmentRepositorySeeder extends Seeder
     public function run(): void
     {
         Repository::query()->updateOrCreate(
-            ['datacite_repository_id' => 'DFO.SAMPLE'],
+            ['datacite_repository_id' => 'FORGE.SAMPLE'],
             [
                 'datacite_prefix' => '10.80000',
                 'name_en' => 'Sample Repository',
