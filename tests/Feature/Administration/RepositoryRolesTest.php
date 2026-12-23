@@ -49,7 +49,7 @@ test('AC-02 the User page lists the User\'s Roles on every Repository', function
     $response->assertInertia(fn (Assert $page): Assert => $page->where('repositoryRoles', EXPECTED_REPOSITORY_ROLES));
 });
 
-test('AC-02 the Repository page lists its Editors and Approvers by name, not its Submitters', function (): void {
+test('AC-02 the Repository page lists its Approvers, then its other Editors, but not its Submitters', function (): void {
     $repository = Repository::factory()->create();
     $otherRepository = Repository::factory()->create();
     $grace = User::factory()
@@ -59,6 +59,10 @@ test('AC-02 the Repository page lists its Editors and Approvers by name, not its
     $ada = User::factory()->deactivated()
         ->withRole(RepositoryRole::Approver, $repository)
         ->create(['first_name' => 'Ada', 'last_name' => 'Lovelace']);
+    $aaron = User::factory()
+        ->withRole(RepositoryRole::Submitter, $repository)
+        ->withRole(RepositoryRole::Editor, $repository)
+        ->create(['first_name' => 'Aaron', 'last_name' => 'Swartz']);
     User::factory()->withRole(RepositoryRole::Submitter, $repository)->create();
     User::factory()->withRole(RepositoryRole::Editor, $otherRepository)->create();
 
@@ -66,12 +70,10 @@ test('AC-02 the Repository page lists its Editors and Approvers by name, not its
         ->get(route('administration.repositories.show', $repository));
 
     $response->assertInertia(fn (Assert $page): Assert => $page
-        ->where('editors', [
-            ['id' => $grace->id, 'name' => 'Grace Hopper', 'active' => true],
-        ])
-        ->where('approvers', [
-            ['id' => $ada->id, 'name' => 'Ada Lovelace', 'active' => false],
-            ['id' => $grace->id, 'name' => 'Grace Hopper', 'active' => true],
+        ->where('roleHolders', [
+            ['id' => $ada->id, 'name' => 'Ada Lovelace', 'active' => false, 'roles' => ['approver']],
+            ['id' => $grace->id, 'name' => 'Grace Hopper', 'active' => true, 'roles' => ['editor', 'approver']],
+            ['id' => $aaron->id, 'name' => 'Aaron Swartz', 'active' => true, 'roles' => ['editor']],
         ]));
 });
 

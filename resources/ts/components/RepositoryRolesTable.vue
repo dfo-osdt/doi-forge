@@ -4,7 +4,7 @@ import { computed, h } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DataTable from '@/components/DataTable.vue'
 import RepositoryLabel from '@/components/RepositoryLabel.vue'
-import { Badge } from '@/components/ui/badge'
+import RoleBadge from '@/components/RoleBadge.vue'
 import { dataTableColumnHelper } from '@/lib/dataTable'
 
 type RepositoryRoles = App.Data.Auth.RepositoryRolesData
@@ -35,8 +35,7 @@ const columns = computed<DataTableColumn<RepositoryRoles, any>[]>(() => [
   column.accessor('roles', {
     header: () => t('repository-roles.roles'),
     cell: ({ row }) => row.original.roles.length
-      ? h('div', { class: 'flex flex-wrap gap-1' }, row.original.roles.map(role =>
-          h(Badge, { key: role, variant: 'secondary' }, () => t(`repository-roles.names.${role}`))))
+      ? h('div', { class: 'flex flex-wrap gap-1' }, row.original.roles.map(role => h(RoleBadge, { key: role, role })))
       : h('span', { class: 'text-muted-foreground' }, t('repository-roles.none')),
   }),
 ])

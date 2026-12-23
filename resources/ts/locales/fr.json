@@ -155,10 +155,8 @@
       "password-set": "Dernière définition du mot de passe",
       "role-holders-title": "Rédacteurs et approbateurs",
       "role-holders-description": "Les utilisateurs qui détiennent ces rôles dans ce dépôt. Un administrateur les modifie sur la page de chaque utilisateur.",
-      "editors": "Rédacteurs",
-      "no-editors": "Aucun rédacteur",
-      "approvers": "Approbateurs",
-      "no-approvers": "Aucun approbateur"
+      "role-holders-empty": "Aucun rédacteur ni approbateur pour l'instant.",
+      "no-active-approver": "Ce dépôt n'a aucun approbateur actif : aucun DOI ne peut être approuvé."
     },
     "user": {
       "details-title": "Renseignements de l'annuaire",
