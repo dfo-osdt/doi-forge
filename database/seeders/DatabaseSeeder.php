@@ -12,7 +12,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         if (app()->environment('local', 'testing')) {
-            $this->call([DevelopmentUserSeeder::class, DevelopmentRepositorySeeder::class]);
+            $this->call([DevelopmentUserSeeder::class, DevelopmentRepositorySeeder::class, DevelopmentRoleSeeder::class]);
         }
     }
 }

@@ -7,6 +7,7 @@ use App\Data\Administration\AccountChangeData;
 use App\Data\Administration\AdministeredUserData;
 use App\Data\Administration\UserFiltersData;
 use App\Data\Administration\UserSummaryData;
+use App\Data\Auth\RepositoryRolesData;
 use App\Data\Auth\SignInEventData;
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -36,8 +37,9 @@ class UserController extends Controller
     }
 
     /**
-     * Show a User, the account actions an Administrator can take on them, their sign-in
-     * history with refusal reasons, and the changes made to their account.
+     * Show a User, the account actions an Administrator can take on them, their Roles on
+     * each Repository, their sign-in history with refusal reasons, and the changes made
+     * to their account.
      */
     public function show(Request $request, User $user): Response
     {
@@ -45,6 +47,7 @@ class UserController extends Controller
             'user' => AdministeredUserData::fromModel($user),
             'actions' => AccountActionsData::for($request->user(), $user),
             'isOwnAccount' => $request->user()->is($user),
+            'repositoryRoles' => RepositoryRolesData::forUser($user),
             'signIns' => SignInEventData::collect(
                 $user->signInEvents()->latest()->latest('id')->paginate(20),
                 PaginatedDataCollection::class,

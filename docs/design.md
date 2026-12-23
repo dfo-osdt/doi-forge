@@ -1075,7 +1075,7 @@ Administrators (granting roles) and requesters (adding a requester to a DOI reco
 
 - **Profile.** Shows name and email read-only, because Entra owns them, and keeps language editable.
 - **Appearance.** Unchanged.
-- **Account security.** Replaces the starter kit's Security page; there are no passwords or 2FA to manage. It lists the user's sign-in history and their current access (Administrator, and Roles per repository once roles exist).
+- **Account security.** Replaces the starter kit's Security page; there are no passwords or 2FA to manage. It lists the user's sign-in history and their current access (Administrator, and their roles on each repository).
 
 ### 11.5 Sign-in Log and Session End
 
@@ -1805,13 +1805,13 @@ erDiagram
     int id PK
     string name
     string guard_name
-    int team_id
+    int repository_id FK
   }
   model_has_roles {
     int role_id FK
     string model_type
     int model_id
-    int team_id
+    int repository_id FK
   }
   validators ||--o{ repositories : "enforces"
   repositories ||--o{ profiles : "has"

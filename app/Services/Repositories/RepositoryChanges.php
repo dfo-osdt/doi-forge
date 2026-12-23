@@ -8,6 +8,7 @@ use App\Data\Administration\DataCiteRepositoryData;
 use App\Enums\RepositoryEvent;
 use App\Models\Repository;
 use App\Models\User;
+use App\Services\Roles\DefaultRoles;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
@@ -18,8 +19,11 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class RepositoryChanges
 {
+    public function __construct(private DefaultRoles $defaultRoles) {}
+
     /**
-     * Add the Repository DataCite listed, under the Prefix the Administrator chose.
+     * Add the Repository DataCite listed, under the Prefix the Administrator chose, and
+     * give every User their default Roles on it.
      *
      * @throws UniqueConstraintViolationException when its Repository ID or Prefix was added meanwhile
      */
@@ -39,6 +43,7 @@ final readonly class RepositoryChanges
                 'name_fr' => $nameFr,
                 'datacite_password' => $password,
             ]);
+            $this->defaultRoles->grantOnNewRepository($repository);
 
             $this->log($repository, RepositoryEvent::Added, $causer);
 

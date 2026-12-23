@@ -3,6 +3,8 @@
 namespace Database\Factories;
 
 use App\Enums\AuthProvider;
+use App\Enums\RepositoryRole;
+use App\Models\Repository;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -67,5 +69,16 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'last_signed_in_at' => null,
         ]);
+    }
+
+    /**
+     * Give the User a Role on a Repository. A factory User holds no Role otherwise, not
+     * even Submitter.
+     */
+    public function withRole(RepositoryRole $role, Repository $repository): static
+    {
+        return $this->afterCreating(function (User $user) use ($role, $repository): void {
+            runOnAnotherTeam($repository, $user, fn (): User => $user->assignRole($role));
+        });
     }
 }

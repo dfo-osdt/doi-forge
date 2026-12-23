@@ -58,6 +58,7 @@
       "access-description": "What you can do in DOI Forge.",
       "administrator": "Administrator: you manage Users and their access in the Administration section. Approving DOIs needs the Approver Role on a Repository.",
       "not-administrator": "You are not an Administrator.",
+      "roles-description": "The Roles you hold on each Repository. An Administrator can change them.",
       "history-title": "Sign-in history",
       "history-description": "Every time you signed in or out, newest first. If you don't recognize one, contact support.",
       "history-empty": "No sign-ins recorded yet.",
@@ -105,7 +106,7 @@
     },
     "directory": {
       "title": "Add from the directory",
-      "description": "Find a colleague in the organization's directory, including someone who has never signed in, and add them as a User. They get no access until it is given to them.",
+      "description": "Find a colleague in the organization's directory, including someone who has never signed in, and add them as a User. They become a Submitter on every Repository.",
       "search-label": "Search the directory",
       "search-placeholder": "Name or email, at least 3 characters",
       "search": "Search the directory",
@@ -186,6 +187,7 @@
       "no": "No",
       "active": "Active",
       "deactivated": "Deactivated: they can't sign in.",
+      "roles-description": "The Roles this User holds on each Repository. Every User is a Submitter on every Repository by default.",
       "own-account": "You can't remove your own Administrator access or deactivate yourself. Another Administrator can.",
       "actions-title": "Account actions",
       "actions-description": "Every change is recorded in the activity log with your name.",
@@ -204,6 +206,19 @@
     "email_held_by_another_user": "Email held by another User",
     "entra_error": "Error from Microsoft Entra",
     "expired_state": "Sign-in request expired"
+  },
+  "repository-roles": {
+    "title": "Roles on Repositories",
+    "repository": "Repository",
+    "roles": "Roles",
+    "names": {
+      "submitter": "Submitter",
+      "editor": "Editor",
+      "approver": "Approver"
+    },
+    "none": "No Role",
+    "inactive": "Inactive",
+    "empty": "No Repositories yet."
   },
   "account-events": {
     "added_from_directory": "Added from the directory",

@@ -8,6 +8,7 @@ use App\Enums\AccountEvent;
 use App\Enums\SupportedLocale;
 use App\Models\User;
 use App\Services\Directory\DirectoryPerson;
+use App\Services\Roles\DefaultRoles;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
@@ -18,12 +19,14 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class AccountChanges
 {
+    public function __construct(private DefaultRoles $defaultRoles) {}
+
     /**
      * Create the User for a person from the directory who has never signed in, with
-     * their provider ID so their first sign-in matches this User (ADR-0014). Their
-     * language is their directory language when DOI Forge supports it, otherwise the
-     * configured fallback locale: `app.locale` is the adding Administrator's language
-     * during the request (SetLocale).
+     * their provider ID so their first sign-in matches this User (ADR-0014), and give
+     * them their default Roles. Their language is their directory language when DOI Forge
+     * supports it, otherwise the configured fallback locale: `app.locale` is the adding
+     * Administrator's language during the request (SetLocale).
      *
      * @throws UniqueConstraintViolationException when another User holds their email
      */
@@ -39,6 +42,7 @@ final readonly class AccountChanges
                 'locale' => SupportedLocale::fromLanguageTag($person->preferredLanguage) ?? SupportedLocale::from(config('app.fallback_locale')),
             ]);
             $user->addedBy()->associate($causer)->save();
+            $this->defaultRoles->grantToNewUser($user);
 
             $this->log($user, AccountEvent::AddedFromDirectory, $causer);
 

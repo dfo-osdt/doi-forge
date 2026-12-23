@@ -7,6 +7,7 @@ import AdministratorController from '@/actions/App/Http/Controllers/Administrati
 import DeactivationController from '@/actions/App/Http/Controllers/Administration/DeactivationController'
 import AccountChangesTable from '@/components/AccountChangesTable.vue'
 import Heading from '@/components/Heading.vue'
+import RepositoryRolesTable from '@/components/RepositoryRolesTable.vue'
 import SignInHistoryTable from '@/components/SignInHistoryTable.vue'
 import TimeStamp from '@/components/TimeStamp.vue'
 import { Button } from '@/components/ui/button'
@@ -15,15 +16,16 @@ import AppLayout from '@/layouts/AppLayout.vue'
 import { index, show } from '@/routes/administration/users'
 
 /*
- * A User's page in the Administration section: their directory details, their access
- * and the account actions the Administrator can take, their sign-in history with
- * refusal reasons, and the changes made to their account. The server checks each
- * action again (UserPolicy).
+ * A User's page in the Administration section: their directory details, their access,
+ * their Roles on each Repository, the account actions the Administrator can take, their
+ * sign-in history with refusal reasons, and the changes made to their account. The
+ * server checks each action again (UserPolicy).
  */
 const props = defineProps<{
   user: App.Data.Administration.AdministeredUserData
   actions: App.Data.Administration.AccountActionsData
   isOwnAccount: boolean
+  repositoryRoles: App.Data.Auth.RepositoryRolesData[]
   signIns: Spatie.LaravelData.PaginatedDataCollection<number, App.Data.Auth.SignInEventData>
   accountChanges: App.Data.Administration.AccountChangeData[]
 }>()
@@ -169,6 +171,16 @@ const accountActions = computed(() => [
             </dd>
           </div>
         </dl>
+      </div>
+
+      <div class="flex flex-col gap-6">
+        <Heading
+          variant="small"
+          :title="t('repository-roles.title')"
+          :description="t('administration.user.roles-description')"
+        />
+
+        <RepositoryRolesTable :repository-roles="repositoryRoles" />
       </div>
 
       <div class="flex flex-col gap-6">

@@ -9,12 +9,14 @@ use App\Models\User;
 use App\Services\Auth\EntraIdentityProvider;
 use App\Services\Auth\ProviderIdentity;
 use App\Services\Auth\SignInLog;
+use App\Services\Roles\DefaultRoles;
 use Carbon\CarbonImmutable;
 use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Laravel\Socialite\Two\InvalidStateException;
@@ -30,6 +32,7 @@ class EntraSignInController extends Controller
     public function __construct(
         private readonly EntraIdentityProvider $entra,
         private readonly SignInLog $signInLog,
+        private readonly DefaultRoles $defaultRoles,
     ) {}
 
     /**
@@ -97,7 +100,13 @@ class EntraSignInController extends Controller
         ]);
 
         try {
-            $user->forceFill(['last_signed_in_at' => now()])->save();
+            DB::transaction(function () use ($user): void {
+                $user->forceFill(['last_signed_in_at' => now()])->save();
+
+                if ($user->wasRecentlyCreated) {
+                    $this->defaultRoles->grantToNewUser($user);
+                }
+            });
         } catch (UniqueConstraintViolationException) {
             return $this->refuse(SignInRefusalReason::EmailHeldByAnotherUser, $identity, $user->exists ? $user : null);
         }

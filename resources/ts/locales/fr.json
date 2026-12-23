@@ -58,6 +58,7 @@
       "access-description": "Ce que vous pouvez faire dans DOI Forge.",
       "administrator": "Administrateur : vous gérez les utilisateurs et leurs accès dans la section Administration. L'approbation des DOI exige le rôle d'approbateur dans un dépôt.",
       "not-administrator": "Vous n'êtes pas administrateur.",
+      "roles-description": "Les rôles que vous détenez dans chaque dépôt. Un administrateur peut les modifier.",
       "history-title": "Historique des connexions",
       "history-description": "Chacune de vos connexions et déconnexions, de la plus récente à la plus ancienne. Si vous n'en reconnaissez pas une, communiquez avec le soutien.",
       "history-empty": "Aucune connexion enregistrée pour l'instant.",
@@ -105,7 +106,7 @@
     },
     "directory": {
       "title": "Ajouter à partir de l'annuaire",
-      "description": "Trouvez un collègue dans l'annuaire de l'organisation, même une personne qui ne s'est jamais connectée, et ajoutez-le comme utilisateur. Il n'obtient aucun accès tant qu'on ne lui en donne pas.",
+      "description": "Trouvez un collègue dans l'annuaire de l'organisation, même une personne qui ne s'est jamais connectée, et ajoutez-le comme utilisateur. Il devient déposant dans tous les dépôts.",
       "search-label": "Rechercher dans l'annuaire",
       "search-placeholder": "Nom ou courriel, au moins 3 caractères",
       "search": "Rechercher dans l'annuaire",
@@ -186,6 +187,7 @@
       "no": "Non",
       "active": "Actif",
       "deactivated": "Désactivé : cette personne ne peut pas se connecter.",
+      "roles-description": "Les rôles que cet utilisateur détient dans chaque dépôt. Par défaut, chaque utilisateur est déposant dans tous les dépôts.",
       "own-account": "Vous ne pouvez pas retirer votre propre accès administrateur ni vous désactiver. Un autre administrateur peut le faire.",
       "actions-title": "Actions sur le compte",
       "actions-description": "Chaque modification est consignée dans le journal d'activité avec votre nom.",
@@ -204,6 +206,19 @@
     "email_held_by_another_user": "Courriel détenu par un autre utilisateur",
     "entra_error": "Erreur de Microsoft Entra",
     "expired_state": "Demande de connexion expirée"
+  },
+  "repository-roles": {
+    "title": "Rôles dans les dépôts",
+    "repository": "Dépôt",
+    "roles": "Rôles",
+    "names": {
+      "submitter": "Déposant",
+      "editor": "Rédacteur",
+      "approver": "Approbateur"
+    },
+    "none": "Aucun rôle",
+    "inactive": "Inactif",
+    "empty": "Aucun dépôt pour l'instant."
   },
   "account-events": {
     "added_from_directory": "Ajouté à partir de l'annuaire",

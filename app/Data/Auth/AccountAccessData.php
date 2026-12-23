@@ -10,8 +10,8 @@ use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
- * A User's current access, as the Account security page shows it, so they can spot an
- * unexpected change. Roles per Repository are added once Roles exist.
+ * A User's current access across all Repositories, as the Account security page shows it,
+ * so they can spot an unexpected change. RepositoryRolesData holds their Roles.
  */
 #[MapName(SnakeCaseMapper::class)]
 class AccountAccessData extends Data

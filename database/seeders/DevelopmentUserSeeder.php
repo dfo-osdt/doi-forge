@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\AuthProvider;
 use App\Models\User;
+use App\Services\Roles\DefaultRoles;
 use Illuminate\Database\Seeder;
 
 /**
@@ -12,6 +13,8 @@ use Illuminate\Database\Seeder;
  */
 class DevelopmentUserSeeder extends Seeder
 {
+    public function __construct(private readonly DefaultRoles $defaultRoles) {}
+
     /**
      * Run the database seeds.
      */
@@ -22,6 +25,9 @@ class DevelopmentUserSeeder extends Seeder
         $this->seedUser('00000000-0000-4000-8000-000000000003', 'Nico', 'Never-Signed-In', hasSignedIn: false);
         $this->seedUser('00000000-0000-4000-8000-000000000004', 'Olivia', 'Ordinary');
         $this->seedUser('00000000-0000-4000-8000-000000000005', 'Omar', 'Ordinary', locale: 'fr');
+        $this->seedUser('00000000-0000-4000-8000-000000000006', 'Erin', 'Editor');
+        $this->seedUser('00000000-0000-4000-8000-000000000007', 'Avery', 'Approver');
+        $this->seedUser('00000000-0000-4000-8000-000000000008', 'Tara', 'Two-Roles');
     }
 
     private function seedUser(
@@ -33,7 +39,7 @@ class DevelopmentUserSeeder extends Seeder
         bool $hasSignedIn = true,
         string $locale = 'en',
     ): void {
-        User::query()->updateOrCreate(
+        $user = User::query()->updateOrCreate(
             ['auth_provider' => AuthProvider::Entra, 'auth_provider_id' => $authProviderId],
             [
                 'first_name' => $firstName,
@@ -41,10 +47,15 @@ class DevelopmentUserSeeder extends Seeder
                 'email' => strtolower("{$firstName}.{$lastName}@example.com"),
                 'locale' => $locale,
             ],
-        )->forceFill([
+        );
+        $user->forceFill([
             'is_administrator' => $isAdministrator,
             'active' => $active,
             'last_signed_in_at' => $hasSignedIn ? now()->subDay() : null,
         ])->save();
+
+        if ($user->wasRecentlyCreated) {
+            $this->defaultRoles->grantToNewUser($user);
+        }
     }
 }
