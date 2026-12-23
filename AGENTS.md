@@ -227,3 +227,7 @@ Uses the default triage labels: needs-triage, needs-info, ready-for-agent, ready
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+## Forms
+
+Don't use the `required` attribute in Vue templates: the browser's message for an empty field is in the browser's language, not the page's. Mark the field `aria-required="true"` and let the server's validation report it, translated and naming the field (field names are in `lang/*/validation.php` under `attributes`). ESLint enforces this.
