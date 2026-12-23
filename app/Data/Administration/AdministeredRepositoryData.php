@@ -16,8 +16,8 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 use Spatie\LaravelData\Transformers\DateTimeInterfaceTransformer;
 
 /**
- * A Repository as an Administrator sees it on its own page, with who added it. It never
- * holds the Repository's password.
+ * A Repository as an Administrator sees it on its own page, with who added it and who
+ * last set its password. It never holds the password itself.
  */
 #[MapName(SnakeCaseMapper::class)]
 class AdministeredRepositoryData extends Data
@@ -33,16 +33,27 @@ class AdministeredRepositoryData extends Data
         public CarbonImmutable $createdAt,
         /** Null when the `repository` log has no record of who added it, as for seeded data. */
         public ?string $addedByName,
+        #[WithTransformer(DateTimeInterfaceTransformer::class, format: DATE_ATOM)]
+        public CarbonImmutable $passwordSetAt,
+        /** Null when the `repository` log has no record of who set it, as for seeded data. */
+        public ?string $passwordSetByName,
     ) {}
 
+    /**
+     * The password was last set when it was last replaced, or else when the Repository
+     * was added. The `repository` log is kept for good, so it holds both.
+     */
     public static function fromModel(Repository $repository): self
     {
-        $added = Activity::query()
+        $entries = Activity::query()
             ->inLog('repository')
             ->forSubject($repository)
-            ->forEvent(RepositoryEvent::Added->value)
+            ->whereIn('event', [RepositoryEvent::Added->value, RepositoryEvent::CredentialsChanged->value])
             ->with('causer')
-            ->first();
+            ->latest('id')
+            ->get();
+        $added = $entries->firstWhere('event', RepositoryEvent::Added->value);
+        $passwordSet = $entries->first();
 
         return new self(
             id: $repository->id,
@@ -52,7 +63,14 @@ class AdministeredRepositoryData extends Data
             datacitePrefix: $repository->datacite_prefix,
             active: $repository->active,
             createdAt: CarbonImmutable::instance($repository->created_at),
-            addedByName: $added?->causer instanceof User ? $added->causer->name : null,
+            addedByName: self::causerName($added),
+            passwordSetAt: CarbonImmutable::instance($passwordSet->created_at ?? $repository->created_at),
+            passwordSetByName: self::causerName($passwordSet),
         );
+    }
+
+    private static function causerName(?Activity $entry): ?string
+    {
+        return $entry?->causer instanceof User ? $entry->causer->name : null;
     }
 }

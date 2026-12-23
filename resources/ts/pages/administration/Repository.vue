@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import type { BreadcrumbItem } from '@/types'
-import { Head } from '@inertiajs/vue3'
+import { Head, Link } from '@inertiajs/vue3'
+import { Pencil } from '@lucide/vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Heading from '@/components/Heading.vue'
-import TimeStamp from '@/components/TimeStamp.vue'
+import TimeStampBy from '@/components/TimeStampBy.vue'
+import { Button } from '@/components/ui/button'
 import AdministrationLayout from '@/layouts/administration/Layout.vue'
 import AppLayout from '@/layouts/AppLayout.vue'
-import { index, show } from '@/routes/administration/repositories'
+import { edit, index, show } from '@/routes/administration/repositories'
 
 /*
  * A Repository's page in the Administration section. Its Repository ID and Prefix never
@@ -97,13 +99,27 @@ const breadcrumbItems = computed<BreadcrumbItem[]>(() => [
               {{ t('administration.repositories.added') }}
             </dt>
             <dd class="text-muted-foreground">
-              <TimeStamp :value="repository.created_at" />
-              <template v-if="repository.added_by_name">
-                {{ t('administration.repositories.added-by', { name: repository.added_by_name }) }}
-              </template>
+              <TimeStampBy :value="repository.created_at" :name="repository.added_by_name" />
+            </dd>
+          </div>
+          <div class="grid gap-1">
+            <dt class="font-medium">
+              {{ t('administration.repositories.password-set') }}
+            </dt>
+            <dd class="text-muted-foreground" data-test="password-set">
+              <TimeStampBy :value="repository.password_set_at" :name="repository.password_set_by_name" />
             </dd>
           </div>
         </dl>
+
+        <div>
+          <Button as-child variant="secondary" data-test="edit-repository">
+            <Link :href="edit(repository.datacite_repository_id)">
+              <Pencil class="size-4" aria-hidden="true" />
+              {{ t('administration.repositories.edit') }}
+            </Link>
+          </Button>
+        </div>
       </div>
     </AdministrationLayout>
   </AppLayout>

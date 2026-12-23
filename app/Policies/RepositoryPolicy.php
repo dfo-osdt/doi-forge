@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use App\Models\Repository;
 use App\Models\User;
 
 /**
@@ -24,6 +25,14 @@ class RepositoryPolicy
      * Add a Repository from DataCite.
      */
     public function create(User $actor): bool
+    {
+        return true;
+    }
+
+    /**
+     * Correct a Repository's names or replace its DataCite password.
+     */
+    public function update(User $actor, Repository $repository): bool
     {
         return true;
     }

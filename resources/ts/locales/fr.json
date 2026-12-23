@@ -1,5 +1,6 @@
 {
   "log-in": "Se connecter",
+  "by-name": "par {name}",
   "appearance": {
     "label": "Apparence",
     "light": "Clair",
@@ -141,7 +142,16 @@
       "active": "Actif",
       "inactive": "Inactif",
       "added": "Ajouté à DOI Forge",
-      "added-by": "par {name}"
+      "edit": "Modifier",
+      "edit-head": "Modifier {repository}",
+      "names-title": "Noms",
+      "names-description": "DOI Forge affiche le nom anglais ou français selon la langue de chaque personne. Les deux sont obligatoires.",
+      "save-names": "Enregistrer les noms",
+      "password-title": "Mot de passe DataCite",
+      "password-description": "Remplacez le mot de passe après l'avoir changé dans DataCite Fabrica. DataCite vérifie le nouveau avant qu'il soit enregistré. Le mot de passe actuel n'est jamais affiché.",
+      "new-password": "Nouveau mot de passe DataCite",
+      "replace-password": "Remplacer le mot de passe",
+      "password-set": "Dernière définition du mot de passe"
     },
     "user": {
       "details-title": "Renseignements de l'annuaire",
