@@ -8,6 +8,6 @@ test('the development seeder creates a sample Repository, and re-running it keep
     $this->seed(DevelopmentRepositorySeeder::class);
 
     expect(Repository::query()->sole())
-        ->datacite_repository_id->toBe('DFO.SAMPLE')
+        ->datacite_repository_id->toBe('FORGE.SAMPLE')
         ->active->toBeTrue();
 });

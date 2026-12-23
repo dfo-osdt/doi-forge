@@ -293,7 +293,7 @@ An Administrator adds a repository by its DataCite Repository ID. DOI Forge look
 **Key fields:**
 
 - `name_en`, `name_fr` — human-readable name, required and editable; pre-filled from DataCite's `name` and `alternateName`, because DataCite holds only one name
-- `datacite_repository_id` — e.g. `DFO.OSP`; also the DataCite API username, so not secret
+- `datacite_repository_id` — e.g. `FORGE.REPO`; also the DataCite API username, so not secret, and the Repository's key in URLs (ADR-0015)
 - `datacite_prefix` — e.g. `10.1234`, chosen from the repository's DataCite prefixes
 - `datacite_password` — encrypted, required when the repository is added and checked against DataCite before it is saved; write-only (never sent back to the browser, shown only as when and by whom it was last set) and replaceable
 - `validator_id` — FK to `validators`, nullable (the metadata standard enforced for this repository)

@@ -19,7 +19,7 @@ class DataCiteRepositoryData extends Data
      * @param  list<string>  $prefixes
      */
     public function __construct(
-        /** DataCite's symbol for the Repository, such as `DFO.OSP`, always in capitals. */
+        /** DataCite's symbol for the Repository, such as `FORGE.REPO`, always in capitals. */
         public string $repositoryId,
         public string $name,
         /** Null when DataCite has no alternate name for the Repository. */
