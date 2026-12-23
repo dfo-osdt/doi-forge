@@ -3,27 +3,35 @@
 namespace App\Http\Controllers\Administration;
 
 use App\Data\Administration\UserFiltersData;
-use App\Data\Administration\UserSummaryData;
+use App\Enums\RepositoryRole;
 use App\Http\Controllers\Controller;
+use App\Models\Repository;
 use App\Models\User;
+use App\Services\Roles\RoleAssignments;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Exports the Users index as the account review CSV.
+ * Exports the Users index as the account review CSV, with every Role each User holds.
  */
 class AccountReviewExportController extends Controller
 {
     /**
      * Stream the Users index as CSV, with its search and filters, so an Administrator can
-     * file the six-month account review as evidence. The file
-     * starts with a byte order mark so Excel reads it as UTF-8 and French accents survive.
+     * file the six-month account review as evidence. Where the index lists only unusual
+     * Roles, the CSV has a column for every Repository, active or not. The file starts with
+     * a byte order mark so Excel reads it as UTF-8 and French accents survive.
      */
     public function __invoke(Request $request): StreamedResponse
     {
         $filters = UserFiltersData::fromRequest($request);
 
         return response()->streamDownload(function () use ($filters): void {
+            $repositories = Repository::query()
+                ->orderBy('datacite_repository_id')
+                ->get(['id', 'datacite_repository_id']);
+
             $output = fopen('php://output', 'w');
             fwrite($output, "\u{FEFF}");
 
@@ -35,26 +43,40 @@ class AccountReviewExportController extends Controller
                 __('administration.account-review.last-signed-in'),
                 __('administration.account-review.added'),
                 __('administration.account-review.added-by'),
+                ...$repositories->pluck('datacite_repository_id'),
             ]);
 
-            $filters->query()->lazy(500)->each(function (User $user) use ($output): void {
-                $row = UserSummaryData::fromModel($user);
+            $filters->query()->chunk(500, function (Collection $users) use ($output, $repositories): void {
+                $assignments = RoleAssignments::of($users);
 
-                $this->writeRow($output, [
-                    $row->name,
-                    $row->email,
-                    $this->yesNo($row->isAdministrator),
-                    $this->yesNo(! $row->active),
-                    $row->lastSignedInAt?->format(DATE_ATOM) ?? '',
-                    $row->createdAt->format(DATE_ATOM),
-                    $row->addedByName ?? '',
-                ]);
+                foreach ($users as $user) {
+                    $this->writeRow($output, [
+                        ...$this->accountCells($user),
+                        ...$repositories->map(fn (Repository $repository): string => $this->roleNames($assignments->rolesOn($repository, $user))),
+                    ]);
+                }
             });
 
             fclose($output);
         }, __('administration.account-review.filename', ['date' => now()->toDateString()]), [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function accountCells(User $user): array
+    {
+        return [
+            $user->name,
+            $user->email,
+            $this->yesNo($user->is_administrator),
+            $this->yesNo(! $user->active),
+            $user->last_signed_in_at?->format(DATE_ATOM) ?? '',
+            $user->created_at->format(DATE_ATOM),
+            $user->addedBy->name ?? '',
+        ];
     }
 
     /**
@@ -77,5 +99,16 @@ class AccountReviewExportController extends Controller
     private function yesNo(bool $value): string
     {
         return $value ? __('administration.account-review.yes') : __('administration.account-review.no');
+    }
+
+    /**
+     * @param  list<RepositoryRole>  $roles
+     */
+    private function roleNames(array $roles): string
+    {
+        return implode(', ', array_map(
+            fn (RepositoryRole $role): string => __("administration.account-review.roles.{$role->value}"),
+            $roles,
+        ));
     }
 }

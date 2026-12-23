@@ -14,6 +14,11 @@ return [
         'added-by' => 'Ajouté par',
         'yes' => 'Oui',
         'no' => 'Non',
+        'roles' => [
+            'submitter' => 'Déposant',
+            'editor' => 'Rédacteur',
+            'approver' => 'Approbateur',
+        ],
     ],
 
     'directory' => [

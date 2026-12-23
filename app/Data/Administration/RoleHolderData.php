@@ -7,7 +7,7 @@ namespace App\Data\Administration;
 use App\Enums\RepositoryRole;
 use App\Models\Repository;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
+use App\Services\Roles\RoleAssignments;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -38,9 +38,7 @@ class RoleHolderData extends Data
     {
         $listedRoles = [RepositoryRole::Editor, RepositoryRole::Approver];
 
-        $roleNames = DB::table('model_has_roles')
-            ->join('roles', 'roles.id', '=', 'model_has_roles.role_id')
-            ->where('model_has_roles.model_type', (new User)->getMorphClass())
+        $roleNames = RoleAssignments::query()
             ->where('model_has_roles.repository_id', $repository->id)
             ->whereIn('roles.name', $listedRoles)
             ->get(['model_has_roles.model_id', 'roles.name'])
