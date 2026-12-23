@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /*
 | The account review CSV an Administrator files as evidence of the six-month account
-| review. Its columns match the Users index.
+| review. Its columns match the Users index, except that it has one for each Repository.
 */
 
 return [
@@ -19,6 +19,11 @@ return [
         'added-by' => 'Added by',
         'yes' => 'Yes',
         'no' => 'No',
+        'roles' => [
+            'submitter' => 'Submitter',
+            'editor' => 'Editor',
+            'approver' => 'Approver',
+        ],
     ],
 
     /*

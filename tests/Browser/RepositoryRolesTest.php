@@ -111,6 +111,34 @@ test('the Repository page says when no active User can approve', function (): vo
         ->assertNoJavaScriptErrors();
 });
 
+test('the Users index shows Roles that differ from the default and filters to Editors and Approvers', function (string $locale, array $texts): void {
+    $publications = Repository::factory()->create(['datacite_repository_id' => 'FORGE.PUBS']);
+    $data = Repository::factory()->create(['datacite_repository_id' => 'FORGE.DATA']);
+    User::factory()
+        ->withRole(RepositoryRole::Submitter, $publications)
+        ->withRole(RepositoryRole::Approver, $publications)
+        ->create(['first_name' => 'Grace', 'last_name' => 'Hopper']);
+    $this->actingAs(User::factory()->administrator()
+        ->withRole(RepositoryRole::Submitter, $publications)
+        ->withRole(RepositoryRole::Submitter, $data)
+        ->create(['first_name' => 'Ada', 'last_name' => 'Lovelace', 'locale' => $locale]));
+
+    $page = visit(route('administration.users.index'));
+
+    $page->assertSeeIn('[data-test="users"]', $texts['approver'])
+        ->assertSeeIn('[data-test="users"]', $texts['removed'])
+        ->assertSeeIn('[data-test="users"]', $texts['default'])
+        ->click('[data-test="filter-editor_or_approver"]')
+        ->click('[data-test="search-users"]')
+        ->assertDontSeeIn('[data-test="users"]', 'Ada Lovelace')
+        ->assertSeeIn('[data-test="users"]', 'Grace Hopper')
+        ->assertAttributeContains('[data-test="export-users"]', 'href', 'editor_or_approver=1')
+        ->assertNoJavaScriptErrors();
+})->with([
+    'English' => ['en', ['approver' => 'Approver: FORGE.PUBS', 'removed' => 'Submitter removed: FORGE.DATA', 'default' => 'Default']],
+    'French' => ['fr', ['approver' => 'Approbateur : FORGE.PUBS', 'removed' => 'Déposant retiré : FORGE.DATA', 'default' => 'Par défaut']],
+]);
+
 test('Account security shows Roles and marks inactive Repositories in the User\'s language', function (string $locale, array $texts): void {
     $active = Repository::factory()->create(['name_en' => 'Publications', 'name_fr' => 'Publications scientifiques']);
     $inactive = Repository::factory()->inactive()->create(['name_en' => 'Old Data', 'name_fr' => 'Anciennes données']);

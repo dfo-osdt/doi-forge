@@ -94,6 +94,7 @@
       "search": "Rechercher",
       "filters": "Afficher seulement les utilisateurs",
       "filter-administrator": "Administrateurs",
+      "filter-editor-or-approver": "Rédacteurs ou approbateurs",
       "filter-deactivated": "Désactivés",
       "filter-never-signed-in": "Jamais connectés",
       "export": "Exporter en CSV",
@@ -102,6 +103,9 @@
       "administrator": "Administrateur",
       "deactivated": "Désactivé",
       "added-by": "Ajouté par",
+      "default-roles": "Par défaut",
+      "role-held": "{role} : {repository}",
+      "role-removed": "{role} retiré : {repository}",
       "empty": "Aucun utilisateur trouvé."
     },
     "directory": {

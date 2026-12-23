@@ -7,7 +7,7 @@ namespace App\Data\Auth;
 use App\Enums\RepositoryRole;
 use App\Models\Repository;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
+use App\Services\Roles\RoleAssignments;
 use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -29,20 +29,13 @@ class RepositoryRolesData extends Data
     ) {}
 
     /**
-     * One entry for every Repository, active or not, by Repository ID. It reads the
-     * assignments directly because Spatie's `roles` relation covers one Repository at a
-     * time.
+     * One entry for every Repository, active or not, by Repository ID.
      *
      * @return list<self>
      */
     public static function forUser(User $user): array
     {
-        $roleNames = DB::table('model_has_roles')
-            ->join('roles', 'roles.id', '=', 'model_has_roles.role_id')
-            ->where('model_has_roles.model_type', $user->getMorphClass())
-            ->where('model_has_roles.model_id', $user->id)
-            ->get(['model_has_roles.repository_id', 'roles.name'])
-            ->groupBy('repository_id');
+        $assignments = RoleAssignments::of(collect([$user]));
 
         return array_values(Repository::query()
             ->orderBy('datacite_repository_id')
@@ -52,10 +45,7 @@ class RepositoryRolesData extends Data
                 nameEn: $repository->name_en,
                 nameFr: $repository->name_fr,
                 active: $repository->active,
-                roles: array_values(array_filter(
-                    RepositoryRole::cases(),
-                    fn (RepositoryRole $role): bool => $roleNames->get($repository->id)?->contains('name', $role->value) ?? false,
-                )),
+                roles: $assignments->rolesOn($repository, $user),
             ))
             ->all());
     }

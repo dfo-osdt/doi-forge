@@ -9,6 +9,7 @@ import UserController from '@/actions/App/Http/Controllers/Administration/UserCo
 import DataTable from '@/components/DataTable.vue'
 import DirectorySearch from '@/components/DirectorySearch.vue'
 import Heading from '@/components/Heading.vue'
+import RoleDifferences from '@/components/RoleDifferences.vue'
 import TextLink from '@/components/TextLink.vue'
 import TimeStamp from '@/components/TimeStamp.vue'
 import { Button } from '@/components/ui/button'
@@ -25,8 +26,9 @@ type UserFilters = App.Data.Administration.UserFiltersData
 
 /*
  * The Users index, which Administrators use for the six-month account review:
- * each User's access, last sign-in, and when and by whom they were added. The CSV
- * export keeps the current search and filters, so the review can be filed as evidence.
+ * each User's access, last sign-in, and when and by whom they were added. It shows only
+ * the Roles that differ from the default; the CSV export lists them all and keeps the
+ * current search and filters, so the review can be filed as evidence.
  */
 const props = defineProps<{
   users: Spatie.LaravelData.PaginatedDataCollection<number, UserSummary>
@@ -38,6 +40,7 @@ const column = dataTableColumnHelper<UserSummary>()
 
 const filterOptions = [
   { name: 'administrator', label: 'administration.users.filter-administrator' },
+  { name: 'editor_or_approver', label: 'administration.users.filter-editor-or-approver' },
   { name: 'deactivated', label: 'administration.users.filter-deactivated' },
   { name: 'never_signed_in', label: 'administration.users.filter-never-signed-in' },
 ] as const
@@ -77,6 +80,10 @@ const columns = computed<DataTableColumn<UserSummary, any>[]>(() => [
     cell: ({ getValue }) => getValue()
       ? t('administration.user.yes')
       : t('administration.user.no'),
+  }),
+  column.accessor('role_differences', {
+    header: () => t('repository-roles.roles'),
+    cell: ({ row }) => h(RoleDifferences, { differences: row.original.role_differences }),
   }),
   column.accessor('active', {
     header: () => t('administration.users.deactivated'),

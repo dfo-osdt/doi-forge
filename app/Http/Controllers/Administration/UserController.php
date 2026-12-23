@@ -10,7 +10,9 @@ use App\Data\Administration\UserSummaryData;
 use App\Data\Auth\RepositoryRolesData;
 use App\Data\Auth\SignInEventData;
 use App\Http\Controllers\Controller;
+use App\Models\Repository;
 use App\Models\User;
+use App\Services\Roles\RoleAssignments;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -21,15 +23,21 @@ class UserController extends Controller
 {
     /**
      * List Users by name for the account review, finding them by any part of their
-     * name or email and filtering by their access and whether they've signed in.
+     * name or email and filtering by their access and whether they've signed in. Each is
+     * listed with how their Roles differ from the default.
      */
     public function index(Request $request): Response
     {
         $filters = UserFiltersData::fromRequest($request);
+        $users = $filters->query()->paginate(20)->withQueryString();
+        $assignments = RoleAssignments::of($users->getCollection());
+        $repositories = Repository::query()
+            ->orderBy('datacite_repository_id')
+            ->get(['id', 'datacite_repository_id']);
 
         return Inertia::render('administration/Users', [
             'users' => UserSummaryData::collect(
-                $filters->query()->paginate(20)->withQueryString(),
+                $users->through(fn (User $user): UserSummaryData => UserSummaryData::fromModel($user, $repositories, $assignments)),
                 PaginatedDataCollection::class,
             ),
             'filters' => $filters,
