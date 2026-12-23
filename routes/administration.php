@@ -10,6 +10,8 @@ use App\Http\Controllers\Administration\AdministratorController;
 use App\Http\Controllers\Administration\DeactivationController;
 use App\Http\Controllers\Administration\DirectoryPersonController;
 use App\Http\Controllers\Administration\RepositoryController;
+use App\Http\Controllers\Administration\RepositoryNameController;
+use App\Http\Controllers\Administration\RepositoryPasswordController;
 use App\Http\Controllers\Administration\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -35,5 +37,8 @@ Route::middleware(['auth', 'can:administer'])->prefix('administration')->group(f
         Route::get('repositories/create', [RepositoryController::class, 'create'])->name('repositories.create');
         Route::post('repositories', [RepositoryController::class, 'store'])->name('repositories.store');
         Route::get('repositories/{repository:datacite_repository_id}', [RepositoryController::class, 'show'])->name('repositories.show');
+        Route::get('repositories/{repository:datacite_repository_id}/edit', [RepositoryController::class, 'edit'])->name('repositories.edit');
+        Route::put('repositories/{repository:datacite_repository_id}/names', [RepositoryNameController::class, 'update'])->name('repositories.names.update');
+        Route::put('repositories/{repository:datacite_repository_id}/password', [RepositoryPasswordController::class, 'update'])->name('repositories.password.update');
     });
 });

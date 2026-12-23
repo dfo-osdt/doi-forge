@@ -14,7 +14,6 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -70,7 +69,7 @@ class RepositoryController extends Controller
             } catch (RepositoryRefused $exception) {
                 $refusal = $exception->reason->message();
             } catch (DataCiteUnavailable $exception) {
-                $this->logUnavailable($exception);
+                $exception->log();
                 $refusal = __('administration.repositories.unavailable');
             }
         }
@@ -94,8 +93,7 @@ class RepositoryController extends Controller
         $validated = $request->validate([
             'repository_id' => ['required', ...self::REPOSITORY_ID_RULES],
             'prefix' => ['required', 'string', 'max:100'],
-            'name_en' => ['required', 'string', 'max:255'],
-            'name_fr' => ['required', 'string', 'max:255'],
+            ...RepositoryNameController::NAME_RULES,
             'password' => ['required', 'string', 'max:255'],
         ]);
         $repositoryId = mb_strtoupper($validated['repository_id']);
@@ -109,7 +107,7 @@ class RepositoryController extends Controller
         } catch (RepositoryRefused $exception) {
             return back()->withErrors(['repository_id' => $exception->reason->message()]);
         } catch (DataCiteUnavailable $exception) {
-            $this->logUnavailable($exception);
+            $exception->log();
 
             return back()->withErrors(['repository_id' => __('administration.repositories.unavailable')]);
         }
@@ -127,7 +125,7 @@ class RepositoryController extends Controller
         try {
             $isPasswordAccepted = $this->dataCiteRepositories->acceptsPassword($dataCiteRepository->repositoryId, $validated['password']);
         } catch (DataCiteUnavailable $exception) {
-            $this->logUnavailable($exception);
+            $exception->log();
 
             return back()->withErrors(['password' => __('administration.repositories.password-unchecked')]);
         }
@@ -166,13 +164,21 @@ class RepositoryController extends Controller
         ]);
     }
 
+    /**
+     * The edit page: a form for the names and a separate one for the password, so a
+     * name correction never needs the password or DataCite.
+     */
+    public function edit(Repository $repository): Response
+    {
+        Gate::authorize('update', $repository);
+
+        return Inertia::render('administration/EditRepository', [
+            'repository' => AdministeredRepositoryData::fromModel($repository),
+        ]);
+    }
+
     private function findExisting(string $repositoryId): ?Repository
     {
         return Repository::query()->where('datacite_repository_id', $repositoryId)->first();
-    }
-
-    private function logUnavailable(DataCiteUnavailable $exception): void
-    {
-        Log::warning('DataCite could not be reached.', ['exception' => $exception->getPrevious()?->getMessage()]);
     }
 }

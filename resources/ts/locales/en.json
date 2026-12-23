@@ -1,5 +1,6 @@
 {
   "log-in": "Sign in",
+  "by-name": "by {name}",
   "appearance": {
     "label": "Appearance",
     "light": "Light",
@@ -141,7 +142,16 @@
       "active": "Active",
       "inactive": "Inactive",
       "added": "Added to DOI Forge",
-      "added-by": "by {name}"
+      "edit": "Edit",
+      "edit-head": "Edit {repository}",
+      "names-title": "Names",
+      "names-description": "DOI Forge shows the English or French name to match each person's language. Both are required.",
+      "save-names": "Save names",
+      "password-title": "DataCite password",
+      "password-description": "Replace the password after it is changed in DataCite Fabrica. DataCite checks the new one before it is saved. The current password is never shown.",
+      "new-password": "New DataCite password",
+      "replace-password": "Replace password",
+      "password-set": "Password last set"
     },
     "user": {
       "details-title": "Directory details",

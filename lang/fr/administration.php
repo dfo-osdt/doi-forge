@@ -35,5 +35,6 @@ return [
         'prefix-taken' => 'Un autre dépôt de DOI Forge utilise déjà ce préfixe.',
         'password-rejected' => "DataCite n'a pas accepté ce mot de passe pour :repository.",
         'password-unchecked' => "DataCite est inaccessible pour vérifier le mot de passe : rien n'a été enregistré. Réessayez plus tard.",
+        'password-unchecked-kept' => 'DataCite est inaccessible pour vérifier le mot de passe : le mot de passe actuel est conservé. Réessayez plus tard.',
     ],
 ];

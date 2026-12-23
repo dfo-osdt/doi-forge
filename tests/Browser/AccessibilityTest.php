@@ -108,6 +108,7 @@ test('Repository pages have no accessibility issues', function (string $page, st
         'complete' => route('administration.repositories.create', ['repository_id' => 'FORGE.REPO']),
         'refused' => route('administration.repositories.create', ['repository_id' => 'FORGE.REPO']),
         'already added' => route('administration.repositories.create', ['repository_id' => 'FORGE.EXISTING']),
+        'edit' => route('administration.repositories.edit', $repository),
     });
 
     if ($isDark) {
@@ -121,6 +122,7 @@ test('Repository pages have no accessibility issues', function (string $page, st
         'complete' => '[data-test="save-repository"]',
         'refused' => '[data-test="refusal"]',
         'already added' => '[data-test="already-added"]',
+        'edit' => '[data-test="replace-password"]',
     })->assertNoJavaScriptErrors()->assertNoAccessibilityIssues();
 })->with([
     'Repositories index' => ['index'],
@@ -129,6 +131,7 @@ test('Repository pages have no accessibility issues', function (string $page, st
     'add form with DataCite details' => ['complete'],
     'add form with a refusal' => ['refused'],
     'add form for a Repository already added' => ['already added'],
+    'edit page' => ['edit'],
 ])->with([
     'English' => ['en'],
     'French' => ['fr'],

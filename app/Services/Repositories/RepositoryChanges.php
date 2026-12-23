@@ -40,13 +40,59 @@ final readonly class RepositoryChanges
                 'datacite_password' => $password,
             ]);
 
-            activity('repository')
-                ->performedOn($repository)
-                ->causedBy($causer)
-                ->event(RepositoryEvent::Added->value)
-                ->log(RepositoryEvent::Added->value);
+            $this->log($repository, RepositoryEvent::Added, $causer);
 
             return $repository;
         });
+    }
+
+    /**
+     * Correct the Repository's names. The log entry keeps the old and new names; saving
+     * the same names changes and logs nothing.
+     */
+    public function rename(Repository $repository, string $nameEn, string $nameFr, User $causer): void
+    {
+        $repository->fill(['name_en' => $nameEn, 'name_fr' => $nameFr]);
+
+        if (! $repository->isDirty()) {
+            return;
+        }
+
+        $old = ['name_en' => $repository->getOriginal('name_en'), 'name_fr' => $repository->getOriginal('name_fr')];
+
+        DB::transaction(function () use ($repository, $old, $nameEn, $nameFr, $causer): void {
+            $repository->save();
+
+            $this->log($repository, RepositoryEvent::Renamed, $causer, [
+                'old' => $old,
+                'attributes' => ['name_en' => $nameEn, 'name_fr' => $nameFr],
+            ]);
+        });
+    }
+
+    /**
+     * Replace the Repository's DataCite password, once DataCite has accepted it. The log
+     * entry records who replaced it, never the old or new password.
+     */
+    public function replacePassword(Repository $repository, #[\SensitiveParameter] string $password, User $causer): void
+    {
+        DB::transaction(function () use ($repository, $password, $causer): void {
+            $repository->forceFill(['datacite_password' => $password])->save();
+
+            $this->log($repository, RepositoryEvent::CredentialsChanged, $causer);
+        });
+    }
+
+    /**
+     * @param  array<string, mixed>  $properties
+     */
+    private function log(Repository $repository, RepositoryEvent $event, User $causer, array $properties = []): void
+    {
+        activity('repository')
+            ->performedOn($repository)
+            ->causedBy($causer)
+            ->withProperties($properties)
+            ->event($event->value)
+            ->log($event->value);
     }
 }

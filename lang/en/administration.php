@@ -46,5 +46,6 @@ return [
         'prefix-taken' => 'Another Repository in DOI Forge already uses this Prefix.',
         'password-rejected' => "DataCite didn't accept this password for :repository.",
         'password-unchecked' => "DataCite can't be reached to check the password, so nothing was saved. Try again later.",
+        'password-unchecked-kept' => "DataCite can't be reached to check the password, so the current one stays in place. Try again later.",
     ],
 ];
