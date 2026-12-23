@@ -4,6 +4,7 @@ import { Head } from '@inertiajs/vue3'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Heading from '@/components/Heading.vue'
+import RepositoryRolesTable from '@/components/RepositoryRolesTable.vue'
 import SignInHistoryTable from '@/components/SignInHistoryTable.vue'
 import AppLayout from '@/layouts/AppLayout.vue'
 import SettingsLayout from '@/layouts/settings/Layout.vue'
@@ -12,6 +13,7 @@ import { show } from '@/routes/account-security'
 defineProps<{
   signIns: Spatie.LaravelData.PaginatedDataCollection<number, App.Data.Auth.SignInEventData>
   access: App.Data.Auth.AccountAccessData
+  repositoryRoles: App.Data.Auth.RepositoryRolesData[]
 }>()
 
 const { t } = useI18n()
@@ -45,6 +47,16 @@ const breadcrumbItems = computed<BreadcrumbItem[]>(() => [
             ? t('settings.account-security.administrator')
             : t('settings.account-security.not-administrator') }}
         </p>
+      </div>
+
+      <div class="flex flex-col gap-6">
+        <Heading
+          variant="small"
+          :title="t('repository-roles.title')"
+          :description="t('settings.account-security.roles-description')"
+        />
+
+        <RepositoryRolesTable :repository-roles="repositoryRoles" />
       </div>
 
       <div class="flex flex-col gap-6">

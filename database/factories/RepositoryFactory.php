@@ -28,4 +28,14 @@ class RepositoryFactory extends Factory
             'datacite_password' => fake()->password(16),
         ];
     }
+
+    /**
+     * Indicate that the Repository is inactive.
+     */
+    public function inactive(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'active' => false,
+        ]);
+    }
 }

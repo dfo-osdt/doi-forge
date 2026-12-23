@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\RepositoryRole;
 use App\Models\Repository;
 use App\Models\SignInEvent;
 use App\Models\User;
@@ -30,7 +31,10 @@ test('guest pages have no accessibility issues', function (string $routeName, bo
 ])->with('appearances');
 
 test('signed-in pages have no accessibility issues', function (string $routeName, string $locale, bool $isDark): void {
-    $user = User::factory()->create(['locale' => $locale]);
+    $user = User::factory()
+        ->withRole(RepositoryRole::Submitter, Repository::factory()->create())
+        ->withRole(RepositoryRole::Editor, Repository::factory()->inactive()->create())
+        ->create(['locale' => $locale]);
     SignInEvent::factory()->for($user)->create();
     SignInEvent::factory()->for($user)->signOut()->create();
     SignInEvent::factory()->for($user)->refused()->create();
@@ -70,7 +74,10 @@ test('the collapsed sidebar has no accessibility issues', function (bool $isDark
 
 test('Administration pages have no accessibility issues', function (string $page, string $locale, bool $isDark): void {
     $administrator = User::factory()->administrator()->create(['locale' => $locale]);
-    $user = User::factory()->create();
+    $user = User::factory()
+        ->withRole(RepositoryRole::Submitter, Repository::factory()->create())
+        ->withRole(RepositoryRole::Editor, Repository::factory()->inactive()->create())
+        ->create();
     SignInEvent::factory()->for($user)->create();
     SignInEvent::factory()->for($user)->refused()->create();
     $this->actingAs($administrator)->post(route('administration.users.administrator.store', $user));

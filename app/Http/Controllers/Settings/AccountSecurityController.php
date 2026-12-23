@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Settings;
 
 use App\Data\Auth\AccountAccessData;
+use App\Data\Auth\RepositoryRolesData;
 use App\Data\Auth\SignInEventData;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -13,8 +14,8 @@ use Spatie\LaravelData\PaginatedDataCollection;
 class AccountSecurityController extends Controller
 {
     /**
-     * Show the signed-in User their own sign-in history and current access, so they
-     * notice a sign-in or an access change that wasn't theirs.
+     * Show the signed-in User their own sign-in history, current access and Roles on each
+     * Repository, so they notice a sign-in or an access change that wasn't theirs.
      */
     public function show(Request $request): Response
     {
@@ -26,6 +27,7 @@ class AccountSecurityController extends Controller
                 PaginatedDataCollection::class,
             ),
             'access' => AccountAccessData::fromUser($user),
+            'repositoryRoles' => RepositoryRolesData::forUser($user),
         ]);
     }
 }
