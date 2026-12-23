@@ -115,7 +115,7 @@ const columns = computed<DataTableColumn<UserSummary, any>[]>(() => [
       {{ t('administration.users.head') }}
     </h1>
 
-    <AdministrationLayout>
+    <AdministrationLayout wide>
       <div class="flex flex-col gap-6">
         <Heading
           variant="small"
