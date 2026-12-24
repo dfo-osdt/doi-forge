@@ -23,7 +23,7 @@ jobs:
       VITE_AZURE_ENABLE_AUTH: false
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0
 
@@ -32,11 +32,11 @@ jobs:
         run: echo "value=$(git describe --tags --always)" >> $GITHUB_OUTPUT
 
       - name: Use Node.js 26.x
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '26'
       - name: pnpm
-        uses: pnpm/action-setup@v5
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -68,7 +68,7 @@ jobs:
     permissions: {}
     steps:
       - name: Upload to staging server
-        uses: appleboy/scp-action@v1
+        uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1
         with:
           source: /tmp/forge_${{github.sha}}.tar.gz
           target: /var/www/${{secrets.SERVER}}/html/artifacts
@@ -78,7 +78,7 @@ jobs:
           key: ${{ secrets.DEPLOY_SSH_KEY }}
 
       - name: Extract archive and create directories
-        uses: appleboy/ssh-action@v1
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1
         with:
           host: ${{secrets.SERVER}}
           port: 22
@@ -90,7 +90,7 @@ jobs:
             rm -rf /var/www/${{secrets.SERVER}}/html/releases/${{github.sha}}/storage
 
       - name: Run deploy hooks
-        uses: appleboy/ssh-action@v1
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1
         env:
           RELEASE_PATH: /var/www/${{secrets.SERVER}}/html/releases/${{github.sha}}
           ACTIVE_RELEASE_PATH: /var/www/${{secrets.SERVER}}/html/current
@@ -128,7 +128,7 @@ jobs:
     permissions: {}
     steps:
       - name: Upload to production server
-        uses: appleboy/scp-action@v1
+        uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1
         with:
           source: /tmp/forge_${{github.sha}}.tar.gz
           target: /var/www/${{secrets.SERVER}}/html/artifacts
@@ -138,7 +138,7 @@ jobs:
           key: ${{ secrets.DEPLOY_SSH_KEY }}
 
       - name: Extract archive and create directories
-        uses: appleboy/ssh-action@v1
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1
         with:
           host: ${{secrets.SERVER}}
           port: 22
@@ -150,7 +150,7 @@ jobs:
             rm -rf /var/www/${{secrets.SERVER}}/html/releases/${{github.sha}}/storage
 
       - name: Run deploy hooks
-        uses: appleboy/ssh-action@v1
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1
         env:
           RELEASE_PATH: /var/www/${{secrets.SERVER}}/html/releases/${{github.sha}}
           ACTIVE_RELEASE_PATH: /var/www/${{secrets.SERVER}}/html/current
