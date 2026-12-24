@@ -46,6 +46,7 @@ class DoiData extends Data
      * @param  DescriptionData[]  $descriptions
      * @param  GeoLocationData[]  $geoLocations
      * @param  FundingReferenceData[]  $fundingReferences
+     * @param  string[]|Optional  $contentUrl
      */
     public function __construct(
         #[Required, DataCollectionOf(CreatorData::class), Min(1)]
@@ -88,9 +89,18 @@ class DoiData extends Data
         public array $geoLocations = [],
         #[DataCollectionOf(FundingReferenceData::class)]
         public array $fundingReferences = [],
-        #[Url, Max(2048)]
-        public string|Optional $contentUrl = new Optional,
+        public array|Optional $contentUrl = new Optional,
     ) {}
+
+    /**
+     * @return array<string, list<string>>
+     */
+    public static function rules(): array
+    {
+        return [
+            'contentUrl.*' => ['string', 'url', 'max:2048'],
+        ];
+    }
 
     public static function fromSdk(SdkDOIData $doi): static
     {

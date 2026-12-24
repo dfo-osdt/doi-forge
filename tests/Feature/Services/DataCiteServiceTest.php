@@ -11,6 +11,7 @@ use App\Enums\DataCite\ResourceTypeGeneral;
 use App\Services\DataCiteService;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
+use Saloon\Http\Request;
 use VincentAuger\DataCiteSdk\Requests\DOIs\CreateDOI;
 use VincentAuger\DataCiteSdk\Requests\DOIs\DeleteDOI;
 use VincentAuger\DataCiteSdk\Requests\DOIs\GetDOI;
@@ -120,6 +121,53 @@ it('maps publisher as PublisherData object from response', function (): void {
 
     expect($result->publisher)->toBeInstanceOf(PublisherData::class)
         ->and($result->publisher->name)->toBe('Zenodo');
+});
+
+it('sends back unchanged the identifiers, polygon and content URLs it read from DataCite', function (): void {
+    $affiliation = [
+        'name' => 'Fisheries and Oceans Canada',
+        'affiliationIdentifier' => 'https://ror.org/02qa1x782',
+        'affiliationIdentifierScheme' => 'ROR',
+    ];
+    $publisher = [
+        'name' => 'Fisheries and Oceans Canada',
+        'publisherIdentifier' => 'https://ror.org/02qa1x782',
+        'publisherIdentifierScheme' => 'ROR',
+    ];
+    $polygon = [
+        ['polygonPoint' => ['pointLongitude' => -63.5, 'pointLatitude' => 44.5]],
+        ['polygonPoint' => ['pointLongitude' => -63.5, 'pointLatitude' => 45.5]],
+        ['polygonPoint' => ['pointLongitude' => -62.5, 'pointLatitude' => 45.5]],
+        ['polygonPoint' => ['pointLongitude' => -63.5, 'pointLatitude' => 44.5]],
+        ['inPolygonPoint' => ['pointLongitude' => -63.25, 'pointLatitude' => 45.25]],
+    ];
+    $contentUrl = ['https://example.com/report.pdf', 'https://example.com/report.xml'];
+
+    $response = doiFixture();
+    $response['data']['attributes']['creators'][0]['affiliation'] = [$affiliation];
+    $response['data']['attributes']['publisher'] = $publisher;
+    $response['data']['attributes']['geoLocations'] = [['geoLocationPolygon' => $polygon]];
+    $response['data']['attributes']['contentUrl'] = $contentUrl;
+
+    $mockClient = new MockClient([
+        GetDOI::class => MockResponse::make($response, 200),
+        UpdateDOI::class => MockResponse::make($response, 200),
+    ]);
+
+    $service = makeService();
+    $service->getClient()->withMockClient($mockClient);
+
+    $service->updateDoi('10.5281/zenodo.123456', $service->getDoi('10.5281/zenodo.123456'));
+
+    $mockClient->assertSent(fn (Request $request): bool => $request instanceof GetDOI
+        && $request->query()->all() === ['affiliation' => 'true', 'publisher' => 'true']);
+
+    $sent = $mockClient->getLastPendingRequest()->body()->all()['data']['attributes'];
+
+    expect($sent['creators'][0]['affiliation'])->toEqual([$affiliation])
+        ->and($sent['publisher'])->toEqual($publisher)
+        ->and($sent['geoLocations'])->toEqual([['geoLocationPolygon' => $polygon]])
+        ->and($sent['contentUrl'])->toBe($contentUrl);
 });
 
 it('datacite config resolves correctly', function (): void {

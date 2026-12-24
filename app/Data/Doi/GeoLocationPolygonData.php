@@ -2,20 +2,17 @@
 
 namespace App\Data\Doi;
 
-use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Attributes\Validation\Min;
-use Spatie\LaravelData\Attributes\Validation\Required;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 
+/**
+ * One entry in a geolocation's polygon. DataCite sends a polygon as a list of entries that
+ * each hold a single point: one of its corners, or a point inside it.
+ */
 class GeoLocationPolygonData extends Data
 {
-    /**
-     * @param  GeoLocationPointData[]  $polygonPoints
-     */
     public function __construct(
-        #[DataCollectionOf(GeoLocationPointData::class), Required, Min(4)]
-        public array $polygonPoints,
+        public GeoLocationPointData|Optional $polygonPoint = new Optional,
         public GeoLocationPointData|Optional $inPolygonPoint = new Optional,
     ) {}
 }

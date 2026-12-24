@@ -8,6 +8,7 @@ use App\Data\Doi\TitleData;
 use App\Enums\DataCite\NameType;
 use App\Enums\DataCite\ResourceTypeGeneral;
 use App\Enums\DataCite\TitleType;
+use Illuminate\Validation\ValidationException;
 use Spatie\LaravelData\Optional;
 
 function minimalDoiData(): DoiData
@@ -99,6 +100,19 @@ it('accepts publisher as string', function (): void {
     ]);
 
     expect($data->publisher)->toBe('Simple Publisher Name');
+});
+
+it('refuses a content URL that is not a URL', function (): void {
+    $metadata = [...minimalDoiData()->toArray(), 'contentUrl' => ['https://example.com/report.pdf', 'report.pdf']];
+
+    expect(function () use ($metadata): void {
+        DoiData::validate($metadata);
+    })
+        ->toThrow(function (ValidationException $exception): void {
+            expect(array_keys($exception->errors()))
+                ->toContain('contentUrl.1')
+                ->not->toContain('contentUrl.0');
+        });
 });
 
 it('round-trips through array serialization', function (): void {
