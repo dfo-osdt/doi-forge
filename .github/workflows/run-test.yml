@@ -12,7 +12,7 @@ jobs:
   # run-tests is a required check, so the workflow always starts. A pull request
   # that only changes Markdown skips the job, which GitHub counts as passing.
   changes:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
     permissions:
       pull-requests: read
     outputs:
@@ -35,11 +35,11 @@ jobs:
     needs: changes
     # Runs unless changes found only Markdown, so a failed changes job still runs the tests.
     if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -48,9 +48,9 @@ jobs:
       - name: Copy .env
         run: php -r "file_exists('.env') || copy('.env.ci', '.env');"
       - name: pnpm
-        uses: pnpm/action-setup@v5
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
       - name: Use Node.js 26.x
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '26'
           cache: pnpm
