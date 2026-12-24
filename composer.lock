@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ca68e2615eaff26bcafc0d7b9eee2a10",
+    "content-hash": "fb3bbd257c3f2df63d244acaae7db65d",
     "packages": [
         {
             "name": "brick/math",
@@ -8168,16 +8168,16 @@
         },
         {
             "name": "vincentauger/datacite-php-sdk",
-            "version": "v1.5.0",
+            "version": "v2.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/vincentauger/datacite-php-sdk.git",
-                "reference": "b8090b7c311eab205d2c575cdda54bb3a8fb1f03"
+                "reference": "7e340d9896f62b7bf8ece8ab79a40abe49e47ff8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/vincentauger/datacite-php-sdk/zipball/b8090b7c311eab205d2c575cdda54bb3a8fb1f03",
-                "reference": "b8090b7c311eab205d2c575cdda54bb3a8fb1f03",
+                "url": "https://api.github.com/repos/vincentauger/datacite-php-sdk/zipball/7e340d9896f62b7bf8ece8ab79a40abe49e47ff8",
+                "reference": "7e340d9896f62b7bf8ece8ab79a40abe49e47ff8",
                 "shasum": ""
             },
             "require": {
@@ -8222,8 +8222,8 @@
                 "issues": "https://github.com/vincentauger/datacite-php-sdk/issues",
                 "source": "https://github.com/vincentauger/datacite-php-sdk"
             },
-            "time": "2026-12-22T20:45:52+00:00",
-            "published-time": "2026-12-22T20:50:39+00:00"
+            "time": "2026-12-23T20:08:03+00:00",
+            "published-time": "2026-12-23T20:08:31+00:00"
         },
         {
             "name": "vlucas/phpdotenv",

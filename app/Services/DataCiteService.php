@@ -8,6 +8,10 @@ use VincentAuger\DataCiteSdk\DataCite;
 use VincentAuger\DataCiteSdk\Enums\ApiVersion;
 use VincentAuger\DataCiteSdk\Enums\DOIEvent;
 
+/**
+ * Every request asks DataCite for affiliation and publisher identifiers. Without them it returns
+ * only names, and sending that metadata back in an update would erase the identifiers.
+ */
 final class DataCiteService
 {
     private DataCite $client;
@@ -31,7 +35,7 @@ final class DataCiteService
     public function createDraft(DoiData $data): DoiData
     {
         /** @var SdkDOIData $doi */
-        $doi = $this->client->createDOI($data->toCreateInput($this->prefix))->dto();
+        $doi = $this->client->createDOI($data->toCreateInput($this->prefix), affiliation: true, publisher: true)->dto();
 
         return DoiData::fromSdk($doi);
     }
@@ -39,7 +43,7 @@ final class DataCiteService
     public function getDoi(string $doi): DoiData
     {
         /** @var SdkDOIData $doiData */
-        $doiData = $this->client->getDOI($doi)->dto();
+        $doiData = $this->client->getDOI($doi, affiliation: true, publisher: true)->dto();
 
         return DoiData::fromSdk($doiData);
     }
@@ -47,7 +51,7 @@ final class DataCiteService
     public function updateDoi(string $doi, DoiData $data): DoiData
     {
         /** @var SdkDOIData $doiData */
-        $doiData = $this->client->updateDOI($doi, $data->toUpdateInput())->dto();
+        $doiData = $this->client->updateDOI($doi, $data->toUpdateInput(), affiliation: true, publisher: true)->dto();
 
         return DoiData::fromSdk($doiData);
     }
@@ -55,7 +59,7 @@ final class DataCiteService
     public function publishDoi(string $doi, DoiData $data): DoiData
     {
         /** @var SdkDOIData $doiData */
-        $doiData = $this->client->updateDOI($doi, $data->toUpdateInput(DOIEvent::PUBLISH))->dto();
+        $doiData = $this->client->updateDOI($doi, $data->toUpdateInput(DOIEvent::PUBLISH), affiliation: true, publisher: true)->dto();
 
         return DoiData::fromSdk($doiData);
     }
@@ -63,7 +67,7 @@ final class DataCiteService
     public function registerDoi(string $doi, DoiData $data): DoiData
     {
         /** @var SdkDOIData $doiData */
-        $doiData = $this->client->updateDOI($doi, $data->toUpdateInput(DOIEvent::REGISTER))->dto();
+        $doiData = $this->client->updateDOI($doi, $data->toUpdateInput(DOIEvent::REGISTER), affiliation: true, publisher: true)->dto();
 
         return DoiData::fromSdk($doiData);
     }
@@ -71,7 +75,7 @@ final class DataCiteService
     public function hideDoi(string $doi, DoiData $data): DoiData
     {
         /** @var SdkDOIData $doiData */
-        $doiData = $this->client->updateDOI($doi, $data->toUpdateInput(DOIEvent::HIDE))->dto();
+        $doiData = $this->client->updateDOI($doi, $data->toUpdateInput(DOIEvent::HIDE), affiliation: true, publisher: true)->dto();
 
         return DoiData::fromSdk($doiData);
     }
